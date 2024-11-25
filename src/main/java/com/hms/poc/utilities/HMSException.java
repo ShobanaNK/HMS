@@ -2,11 +2,15 @@ package com.hms.poc.utilities;
 
 public abstract class HMSException extends RuntimeException{
 
-    private String exceptionCategory;
+    private final String exceptionCategory;
 
     public HMSException(String exceptionCategory) {
         this.exceptionCategory = exceptionCategory;
-        System.err.println(String.format("HMS Exception of catgeory %s occurred.", exceptionCategory));
+        System.err.printf("HMS Exception of catgeory %s occurred.%n", exceptionCategory);
+    }
+
+    public String getExceptionCategory() {
+        return this.exceptionCategory;
     }
 
     public abstract String getHMSMessageString();
