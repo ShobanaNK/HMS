@@ -21,7 +21,7 @@ public class HMSController {
      * @return ModelAndView
      */
     @ExceptionHandler(HMSException.class)
-    @ResponseStatus(value = HttpStatus.FORBIDDEN, reason="Do not have permission")
+    @ResponseStatus(value = HttpStatus.FORBIDDEN)
     public ModelAndView handleApplicationError(HttpServletRequest req, HMSException ex) {
 
         ModelAndView mav = new ModelAndView();

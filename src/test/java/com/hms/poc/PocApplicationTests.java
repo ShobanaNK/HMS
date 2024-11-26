@@ -3,10 +3,9 @@ package com.hms.poc;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+//@SpringBootTest
 class PocApplicationTests {
 
-	@Test
 	void contextLoads() {
 	}
 

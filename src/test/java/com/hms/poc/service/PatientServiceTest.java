@@ -1,0 +1,50 @@
+package com.hms.poc.service;
+
+import com.hms.poc.model.Patient;
+import com.hms.poc.repository.PatientRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class PatientServiceTest {
+
+    @InjectMocks
+    PatientService patientService;
+
+    @Mock
+    PatientRepository patientRepository;
+
+    private List<Patient> patients = new ArrayList<Patient>();
+
+    @BeforeEach
+    void setUp() {
+        patients = List.of(
+                new Patient(1, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323"),
+                new Patient(2, "Patient 2", "23/08/1990", "Female", "cds2-ffdf-2323-1111"),
+                new Patient(3, "Patient 3", "23/08/1990", "Female", "cds2-ffdf-2323-1111"),
+                new Patient(4, "Patient 4", "23/08/1980", "Male", "cds2-cccx-3465-1111")
+        );
+    }
+
+    @DisplayName("Patient Service - get all patients")
+    @Test
+    void shouldReturnAllPatients() {
+
+        // Mock patient repository
+        when(patientRepository.getAllPatients()).thenReturn(patients);
+
+        // Test will all patients returned by the service.
+        assertEquals(patients.size(), patientService.getPatients().size());
+    }
+}
