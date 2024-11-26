@@ -25,7 +25,7 @@ class PatientServiceTest {
     @Mock
     PatientRepository patientRepository;
 
-    private List<Patient> patients = new ArrayList<Patient>();
+    private List<Patient> patients = new ArrayList<>();
 
     @BeforeEach
     void setUp() {

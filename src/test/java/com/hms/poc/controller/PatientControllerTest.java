@@ -35,8 +35,8 @@ class PatientControllerTest {
     @Mock
     HMSSecurityService hmsSecurityService;
 
-    private List<Patient> patients = new ArrayList<Patient>();
-    private String user = "Test";
+    private List<Patient> patients = new ArrayList<>();
+    private final String user = "Test";
 
     @BeforeEach
     void setUp() {
