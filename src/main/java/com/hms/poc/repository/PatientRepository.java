@@ -8,6 +8,10 @@ import org.springframework.stereotype.Repository;
 import com.hms.poc.model.Patient;
 
 @Repository
+/**
+ * PatientRepository
+ * Deprecated in favour of PatientDBRepository
+ */
 public class PatientRepository {
 
     private List<Patient> patients = new ArrayList<>();
@@ -29,6 +33,6 @@ public class PatientRepository {
     }
 
     public List<Patient> findByAadharid(String aadharid){
-        return patients.stream().filter(a -> a.aadharid().equals(aadharid)).toList();
+        return patients.stream().filter(a -> a.aadharId().equals(aadharid)).toList();
     }
 }

@@ -1,7 +1,7 @@
 package com.hms.poc.service;
 
 import com.hms.poc.model.Patient;
-import com.hms.poc.repository.PatientRepository;
+import com.hms.poc.repository.PatientDBRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,7 +23,7 @@ class PatientServiceTest {
     PatientService patientService;
 
     @Mock
-    PatientRepository patientRepository;
+    PatientDBRepository patientRepository;
 
     private List<Patient> patients = new ArrayList<>();
 
@@ -42,7 +42,7 @@ class PatientServiceTest {
     void shouldReturnAllPatients() {
 
         // Mock patient repository
-        when(patientRepository.getAllPatients()).thenReturn(patients);
+        when(patientRepository.findAll()).thenReturn(patients);
 
         // Test will all patients returned by the service.
         assertEquals(patients.size(), patientService.getPatients().size());
