@@ -1,10 +1,19 @@
 services:
-  postgres:
+  app:
+    container_name: 'hms_app'
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+  db:
     image: 'postgres:latest'
-    container_name: 'hms_dev'
+    container_name: 'hms_db'
     environment:
       - 'POSTGRES_DB=mydatabase'
       - 'POSTGRES_PASSWORD=secret'
       - 'POSTGRES_USER=myuser'
     ports:
       - '5432'
+    profiles:
+      - 'dev'
