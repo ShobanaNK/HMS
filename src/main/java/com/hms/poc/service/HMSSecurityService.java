@@ -1,5 +1,9 @@
 package com.hms.poc.service;
 
+import jakarta.persistence.EntityManager;
+import org.hibernate.Filter;
+import org.hibernate.Session;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -7,6 +11,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class HMSSecurityService {
+    @Autowired
+   private EntityManager entityManager;
     /**
      * isAuthorised
      *
@@ -16,5 +22,10 @@ public class HMSSecurityService {
      */
     public boolean isAuthorised(String user, String resource) {
         return true;
+    }
+
+    public void enableFilters() {
+        Session session = entityManager.unwrap(Session.class);
+        //Filter filter = session.enableFilter("deletedPatientFilter");
     }
 }

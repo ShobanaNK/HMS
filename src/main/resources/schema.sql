@@ -22,5 +22,6 @@ CREATE TABLE patients.patient
     name VARCHAR(60) NOT NULL,
     dob VARCHAR(60) NOT NULL,
     gender VARCHAR(60) NOT NULL,
-    aadhar_id VARCHAR(60) NOT NULL
+    aadhar_id VARCHAR(60) NOT NULL,
+    deleted VARCHAR(60)
 );
