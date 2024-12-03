@@ -7,7 +7,9 @@ swagger - http://localhost:8080/swagger-ui/index.html
 - To run Unit tests run "./gradlew test"
 - To generate JavaDoc reference for the application run "./gradlew javadoc". The documentations are generated under "docs/javadoc" folder. Start viewing from index.html
 
-## Development Setup
+## Development Setup using Gradle
+
+Uses containerised postgres database from spring boot. Prevents external database setup and configuration.
 
 In IntelliJ IDEA:
 - Open Run > Edit Configurations.
@@ -18,7 +20,7 @@ Name: Run Spring Boot
 Gradle project: Select your project.
 Tasks: Enter "clean build bootRun -Pprofile=dev".
 
-## Deployment using docker containers.
+## Build and Deployment using docker containers for non-dev envs.
 ### build and push to local docker registry
 
 #### setup local registry
