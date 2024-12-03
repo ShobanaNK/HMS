@@ -2,14 +2,13 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '3.3.5'
 	id 'io.spring.dependency-management' version '1.1.6'
-	id 'com.avast.gradle.docker-compose' version '0.16.12'
 }
 
 group = 'com.hms'
 version = '0.0.1-SNAPSHOT'
 
 ext {
-	appProfile = project.hasProperty('profile') ? project.getProperty('profile') : 'dev'
+	appProfile = project.hasProperty('profile') ? project.getProperty('profile') : 'test'
 }
 
 javadoc {
@@ -22,12 +21,6 @@ java {
 	}
 	sourceCompatibility = JavaVersion.VERSION_23
 	targetCompatibility = JavaVersion.VERSION_23
-}
-
-jar {
-	manifest {
-		attributes 'Main-Class': 'com.hms.poc.PocApplication'
-	}
 }
 
 repositories {
@@ -53,7 +46,15 @@ tasks.named('test') {
 	useJUnitPlatform()
 }
 
+tasks.named('bootJar') {
+	if (appProfile == 'dev') {
+		enabled = false
+	}
+}
+
+// Run without docker in dev environment
 tasks.named('bootRun') {
+	enabled = appProfile == "dev" // Can be invoked only in dev profile
 	systemProperty 'spring.profiles.active', appProfile
-	environment 'COMPOSE_PROFILES', appProfile
+	environment 'COMPOSE_PROFILES', appProfile // Environment variables for dev can be placed here. For all other profiles/environment update the corresponding env file in environment/
 }

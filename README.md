@@ -7,6 +7,8 @@ swagger - http://localhost:8080/swagger-ui/index.html
 - To run Unit tests run "./gradlew test"
 - To generate JavaDoc reference for the application run "./gradlew javadoc". The documentations are generated under "docs/javadoc" folder. Start viewing from index.html
 
+## Development Setup
+
 In IntelliJ IDEA:
 - Open Run > Edit Configurations.
 - Click the + button and select Gradle.
@@ -14,9 +16,25 @@ In IntelliJ IDEA:
 
 Name: Run Spring Boot
 Gradle project: Select your project.
-Tasks: Enter "clean build test bootRun -Pprofile=dev".
+Tasks: Enter "clean build bootRun -Pprofile=dev".
 
+## Deployment using docker containers.
+### build and push to local docker registry
 
-./gradlew clean build test bootRun -Pprofile=dev
+#### setup local registry
+docker run -d -p 5000:5000 --name registry registry:2
 
-poc-0.0.1-SNAPSHOT
+#### build and push image to local registry 
+
+The following will build latest image, tag to a version and push to the registry with a version tag.
+- ./gradlew clean build -Pprofile=prod
+- docker-compose down
+- docker-compose --profile prod build
+- docker tag hms-app localhost:5000/hms-app:v2
+- docker push localhost:5000/hms-app:v2
+
+### deployment (hopefully - need to try)
+- update APP_VERSION in .env.prod to required version (v2)
+- docker-compose --profile prod --env-file environment/.env.prod up 
+
+The last step pulls the required version of docker image from the registry and starts the application
