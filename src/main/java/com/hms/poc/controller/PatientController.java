@@ -1,7 +1,10 @@
 package com.hms.poc.controller;
 
+import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.service.HMSSecurityService;
 import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
 import com.hms.poc.controller.common.HMSController;
@@ -12,7 +15,7 @@ import com.hms.poc.utilities.Exceptions.AccessException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
+@Api(tags = "Patient Management")
 @RestController
 @RequestMapping("/api/patients")
 public class PatientController extends HMSController{
@@ -28,8 +31,9 @@ public class PatientController extends HMSController{
         this.hmsSecurityService.enableFilters();
     }
 
+    @ApiOperation(value = "Get All Patient", notes = "Gets all patients info.")
     @GetMapping
-    public Iterable<Patient> getAllPatients() {
+    public Iterable<PatientDto> getAllPatients() {
 
         boolean isAuthorised = hmsSecurityService.isAuthorised("Test","VIEW_ALL_PATIENTS");
         if (!isAuthorised) throw new AccessException("VIEW_ALL_PATIENTS");
@@ -38,26 +42,40 @@ public class PatientController extends HMSController{
         return patientService.getPatients();
     }
 
+    @ApiOperation(value = "Get All patients", notes = "Gets the patient info corresponding to given id.")
     @GetMapping("/{patientId}")
-    public Patient getPatient(@PathVariable int patientId) {
+    public PatientDto getPatient(@PathVariable int patientId) {
         return patientService.getPatientById(patientId);
     }
 
+    /**
+     * Adds new patient. Patient.id should be set to null.
+     * @param patient to add
+     * @return new Patient with its newly created id which should be used for further updates.
+     */
+    @ApiOperation(value = "Add Patient", notes = "Adds new patient. id should be set to null.")
     @PostMapping
-    public Patient addPatient(Patient patient) {
-        if (patient.id() != null) throw new OperationNotPermitted("Patient Id Exists - Please use Update instead of add");
+    public Patient addPatient(PatientDto patient) {
+        if (patient.getId() != null) throw new OperationNotPermitted("Patient Id Exists - Please use Update instead of add");
         return patientService.addOrUpdatePatient(patient);
     }
 
+    /**
+     * Updates patient by its id. Id cannot be null or 0.
+     * @param patient Patient to be updated
+     * @return updated Patient data.
+     */
+    @ApiOperation(value = "Update Patient", notes = "Updates the patient info corresponding to given id. Partial update supported.")
     @PutMapping
-    public Patient updatePatient(Patient patient) {
-        if (patient.id() == null) throw new OperationNotPermitted("Patient Id not provided - Please use add instead of update");
+    public Patient updatePatient(PatientDto patient) {
+        if (patient.getId() == null || patient.getId() == 0) throw new OperationNotPermitted("Patient Id not provided - Please use add instead of update");
         return patientService.addOrUpdatePatient(patient);
     }
 
+    @ApiOperation(value = "Detele Patient", notes = "Deletes the patient info corresponding to given id. Currently hard deletes")
     @DeleteMapping
     public String deletePatient(int patientId) {
-        Patient patient = patientService.getPatientById(patientId);
+        PatientDto patient = patientService.getPatientById(patientId);
         if(patient == null) return "Patient does nit exist - cannot be deleted";
         patientService.deletePatient(patientId);
         return "Patient deleted successfully";

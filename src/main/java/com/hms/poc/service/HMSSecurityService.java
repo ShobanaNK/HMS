@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class HMSSecurityService {
-    @Autowired
-   private EntityManager entityManager;
+  //  @Autowired
+  // private EntityManager entityManager;
     /**
      * isAuthorised
      *
@@ -25,7 +25,7 @@ public class HMSSecurityService {
     }
 
     public void enableFilters() {
-        Session session = entityManager.unwrap(Session.class);
+       // Session session = entityManager.unwrap(Session.class);
         //Filter filter = session.enableFilter("deletedPatientFilter");
     }
 }

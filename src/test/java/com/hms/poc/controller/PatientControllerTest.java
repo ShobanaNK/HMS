@@ -1,6 +1,7 @@
 package com.hms.poc.controller;
 
 import com.hms.poc.model.Patient;
+import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.service.HMSSecurityService;
 import com.hms.poc.service.PatientService;
 import com.hms.poc.utilities.Exceptions.AccessException;
@@ -35,15 +36,15 @@ class PatientControllerTest {
     @Mock
     HMSSecurityService hmsSecurityService;
 
-    private List<Patient> patients = new ArrayList<>();
+    private List<PatientDto> patients = new ArrayList<>();
     private final String user = "Test";
 
     @BeforeEach
     void setUp() {
         // Set up the test data.
         patients = List.of(
-                new Patient(1, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null),
-                new Patient(2, "Patient 2", "23/08/1990", "Female", "cds2-ffdf-2323-1111", null )
+                new PatientDto(1, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null),
+                new PatientDto(2, "Patient 2", "23/08/1990", "Female", "cds2-ffdf-2323-1111", null )
         );
     }
 
@@ -53,7 +54,7 @@ class PatientControllerTest {
         when(patientService.getPatients()).thenReturn(patients);
         when(hmsSecurityService.isAuthorised(user, "VIEW_ALL_PATIENTS")).thenReturn(true);
         // converting the Iterable to List
-        assertEquals(patients.size(), ((List<Patient>)patientController.getAllPatients()).size());
+        assertEquals(patients.size(), ((List<PatientDto>)patientController.getAllPatients()).size());
     }
 
     @DisplayName("Patient Controller - all patients - with not access")

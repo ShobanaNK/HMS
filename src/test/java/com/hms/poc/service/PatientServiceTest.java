@@ -2,6 +2,8 @@ package com.hms.poc.service;
 
 import com.hms.poc.model.Patient;
 import com.hms.poc.repository.PatientDBRepository;
+import com.hms.poc.service.mapper.EntityMapper;
+import com.hms.poc.service.mapper.EntityMapperImpl;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -9,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -30,6 +33,9 @@ class PatientServiceTest {
 
     @Mock
     HMSSecurityService hmsSecurityService;
+
+    @Spy
+    EntityMapper entityMapper = new EntityMapperImpl();
 
     private List<Patient> patients = new ArrayList<>();
 

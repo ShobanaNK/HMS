@@ -27,7 +27,7 @@ public class PatientRepository {
     public List<Patient> getAllPatients() {
         return patients;
     }
-
+/*
     public Patient findByPatientId(Integer id){
         return patients.stream().filter(a -> a.id().equals(id)).findFirst().orElse(null);
     }
@@ -35,4 +35,6 @@ public class PatientRepository {
     public List<Patient> findByAadharid(String aadharid){
         return patients.stream().filter(a -> a.aadharId().equals(aadharid)).toList();
     }
+
+ */
 }
