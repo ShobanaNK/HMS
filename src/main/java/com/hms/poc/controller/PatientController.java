@@ -3,8 +3,10 @@ package com.hms.poc.controller;
 import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.service.HMSSecurityService;
 import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.info.Info;
 import org.springframework.web.bind.annotation.*;
 
 import com.hms.poc.controller.common.HMSController;
@@ -15,7 +17,12 @@ import com.hms.poc.utilities.Exceptions.AccessException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@Api(tags = "Patient Management")
+@OpenAPIDefinition(
+        info = @Info(
+                title = "Patient Management API",
+                description = "This is the API documentation for the Patient Management System.",
+                version = "v1.0"
+        ))
 @RestController
 @RequestMapping("/api/patients")
 public class PatientController extends HMSController{
@@ -31,7 +38,7 @@ public class PatientController extends HMSController{
         this.hmsSecurityService.enableFilters();
     }
 
-    @ApiOperation(value = "Get All Patient", notes = "Gets all patients info.")
+    @Operation(summary = "Get All Patient", description = "Gets all patients info.")
     @GetMapping
     public Iterable<PatientDto> getAllPatients() {
 
@@ -42,9 +49,10 @@ public class PatientController extends HMSController{
         return patientService.getPatients();
     }
 
-    @ApiOperation(value = "Get All patients", notes = "Gets the patient info corresponding to given id.")
+    @Operation(summary = "Get All patients", description = "Gets the patient info corresponding to given id.")
     @GetMapping("/{patientId}")
-    public PatientDto getPatient(@PathVariable int patientId) {
+    public PatientDto getPatient(
+            @Parameter(description = "ID of the patient to be retrieved", required = true) @PathVariable int patientId) {
         return patientService.getPatientById(patientId);
     }
 
@@ -53,7 +61,7 @@ public class PatientController extends HMSController{
      * @param patient to add
      * @return new Patient with its newly created id which should be used for further updates.
      */
-    @ApiOperation(value = "Add Patient", notes = "Adds new patient. id should be set to null.")
+    @Operation(summary = "Add Patient", description = "Adds new patient. id should be set to null.")
     @PostMapping
     public Patient addPatient(PatientDto patient) {
         if (patient.getId() != null) throw new OperationNotPermitted("Patient Id Exists - Please use Update instead of add");
@@ -65,14 +73,14 @@ public class PatientController extends HMSController{
      * @param patient Patient to be updated
      * @return updated Patient data.
      */
-    @ApiOperation(value = "Update Patient", notes = "Updates the patient info corresponding to given id. Partial update supported.")
+    @Operation(summary = "Update Patient", description = "Updates the patient info corresponding to given id. Partial update supported.")
     @PutMapping
     public Patient updatePatient(PatientDto patient) {
         if (patient.getId() == null || patient.getId() == 0) throw new OperationNotPermitted("Patient Id not provided - Please use add instead of update");
         return patientService.addOrUpdatePatient(patient);
     }
 
-    @ApiOperation(value = "Detele Patient", notes = "Deletes the patient info corresponding to given id. Currently hard deletes")
+    @Operation(summary = "Detele Patient", description = "Deletes the patient info corresponding to given id. Currently hard deletes")
     @DeleteMapping
     public String deletePatient(int patientId) {
         PatientDto patient = patientService.getPatientById(patientId);

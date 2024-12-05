@@ -1,5 +1,6 @@
 package com.hms.poc.controller.common;
 
+import io.swagger.v3.oas.annotations.Hidden;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.web.servlet.error.ErrorController;
@@ -11,11 +12,10 @@ import com.hms.poc.controller.PatientController;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
-import springfox.documentation.annotations.ApiIgnore;
 
 
 @Controller
-@ApiIgnore
+@Hidden
 public class HMSErrorController implements ErrorController{
 
     private Logger logger = LoggerFactory.getLogger(HMSErrorController.class);
