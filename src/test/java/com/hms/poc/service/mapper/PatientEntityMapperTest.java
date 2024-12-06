@@ -1,21 +1,18 @@
 package com.hms.poc.service.mapper;
 
-import com.hms.poc.model.Patient;
+import com.hms.poc.model.entity.Patient;
 import com.hms.poc.model.dto.PatientDto;
-import jdk.jfr.Description;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
-class EntityMapperTest {
+class PatientEntityMapperTest {
 
     /*
     Since we are manually creating the required object, Mockito automatic
@@ -25,7 +22,7 @@ class EntityMapperTest {
      */
     // EntityMapperImpl is the Auto generated class through annotations available under build->generated->sources->annotationProecssor
     @InjectMocks //@Spy can only be used instead of Mock.
-    EntityMapper entityMapper = new EntityMapperImpl();
+            PatientEntityMapper patientEntityMapper = new PatientEntityMapperImpl();
 
 
     @BeforeEach
@@ -40,7 +37,7 @@ class EntityMapperTest {
         Patient patient = new Patient(1, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null);
         PatientDto patientDto = new PatientDto(1, "Patient 2", null, null, null, null);
 
-        entityMapper.mapPatientDtoToPatient(patientDto, patient);
+        patientEntityMapper.mapPatientDtoToPatient(patientDto, patient);
         System.out.println(patientDto);
         System.out.println(patient.toString());
         assertSame(patientDto.getName(), patient.getName());

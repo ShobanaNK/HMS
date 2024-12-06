@@ -1,15 +1,14 @@
 package com.hms.poc.service.mapper;
 
-import com.hms.poc.model.Patient;
+import com.hms.poc.model.entity.Patient;
 import com.hms.poc.model.dto.PatientDto;
 import org.mapstruct.*;
 
-import java.lang.annotation.Target;
 import java.util.List;
 
 @Mapper(componentModel = "spring",
         nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-public interface EntityMapper {
+public interface PatientEntityMapper {
     @Mappings({
             @Mapping(target = "id", source = "id"),
             @Mapping(target = ".", source = ".")

@@ -8,8 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.hms.poc.controller.PatientController;
-
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -22,7 +20,6 @@ public class HMSErrorController implements ErrorController{
 
     @RequestMapping("/error")
     public String handleError(HttpServletRequest request){
-        //System.err.println("inside hande error");
         logger.error("inside hande error");
         Object status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
     

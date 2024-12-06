@@ -1,10 +1,9 @@
 package com.hms.poc.service;
 
-import com.hms.poc.model.Patient;
+import com.hms.poc.model.entity.Patient;
 import com.hms.poc.repository.PatientDBRepository;
-import com.hms.poc.service.mapper.EntityMapper;
-import com.hms.poc.service.mapper.EntityMapperImpl;
-import jakarta.persistence.EntityManager;
+import com.hms.poc.service.mapper.PatientEntityMapper;
+import com.hms.poc.service.mapper.PatientEntityMapperImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,13 +12,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -34,8 +31,9 @@ class PatientServiceTest {
     @Mock
     HMSSecurityService hmsSecurityService;
 
+    // Invokes existing implementation for unmocked sub.
     @Spy
-    EntityMapper entityMapper = new EntityMapperImpl();
+    PatientEntityMapper patientEntityMapper = new PatientEntityMapperImpl();
 
     private List<Patient> patients = new ArrayList<>();
 
@@ -55,7 +53,6 @@ class PatientServiceTest {
 
         // Mock patient repository
         when(patientRepository.findAll()).thenReturn(patients);
-//        doNothing().when(hmsSecurityService).enableFilters();
 
         // Test will all patients returned by the service.
         assertEquals(patients.size(), patientService.getPatients().size());

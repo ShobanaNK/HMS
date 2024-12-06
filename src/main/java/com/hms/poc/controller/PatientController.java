@@ -10,7 +10,7 @@ import io.swagger.v3.oas.annotations.info.Info;
 import org.springframework.web.bind.annotation.*;
 
 import com.hms.poc.controller.common.HMSController;
-import com.hms.poc.model.Patient;
+import com.hms.poc.model.entity.Patient;
 import com.hms.poc.service.PatientService;
 import com.hms.poc.utilities.Exceptions.AccessException;
 
@@ -49,11 +49,15 @@ public class PatientController extends HMSController{
         return patientService.getPatients();
     }
 
-    @Operation(summary = "Get All patients", description = "Gets the patient info corresponding to given id.")
+    @Operation(summary = "Get a patient", description = "Gets the patient info corresponding to given id.")
     @GetMapping("/{patientId}")
     public PatientDto getPatient(
             @Parameter(description = "ID of the patient to be retrieved", required = true) @PathVariable int patientId) {
-        return patientService.getPatientById(patientId);
+        PatientDto patientDto = patientService.getPatientById(patientId);
+        if(patientDto == null) {
+            throw new OperationNotPermitted("Patient not found");
+        }
+        return patientDto;
     }
 
     /**
@@ -64,7 +68,7 @@ public class PatientController extends HMSController{
     @Operation(summary = "Add Patient", description = "Adds new patient. id should be set to null.")
     @PostMapping
     public Patient addPatient(PatientDto patient) {
-        if (patient.getId() != null) throw new OperationNotPermitted("Patient Id Exists - Please use Update instead of add");
+        if (patient.getId() != null) throw new OperationNotPermitted("Patient Id should be null - Please use Update instead of add to edit an existing patient");
         return patientService.addOrUpdatePatient(patient);
     }
 

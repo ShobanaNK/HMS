@@ -1,20 +1,16 @@
-package com.hms.poc.model;
+package com.hms.poc.model.entity;
 
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import org.hibernate.annotations.Filter;
-import org.hibernate.annotations.FilterDef;
 import org.hibernate.annotations.SQLDelete;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 
-import java.util.Date;
 @Getter
 @Setter
 @ToString
 @Table(schema = "patients")
-@SQLDelete(sql = "UPDATE patients.patient SET deleted = '12/12/2024' WHERE id=?")
 public class Patient {
       @Id
       private Integer id;
@@ -37,19 +33,4 @@ public class Patient {
             this.deleted = deleted;
       }
 }
-/*//@FilterDef(name = "deletedPatientFilter")
-//@Filter(name = "deletedPatientFilter", condition = "deleted is null")
-public record Patient(
-        @Id
-        //@GeneratedValue(strategy = GenerationType.IDENTITY)
-      Integer id,
-      String name,
-      String dob,
-      String gender,
-      String aadharId,
-                      String deleted) {
-      public static Patient withDefaults() {
-            return new Patient(null, null, null, null, null, null);
-      }
-}*/
 

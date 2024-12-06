@@ -25,14 +25,10 @@ public class HMSController {
     public ModelAndView handleApplicationError(HttpServletRequest req, HMSException ex) {
 
         ModelAndView mav = new ModelAndView();
-        //if (ex.getExceptionCategory().equals("ACCESS EXCEPTION")) {
-            logger.error("Something went wrong!");
-            mav.addObject("error", "Something went wrong!. Kindly check with admin with below details.");
-            mav.addObject("details", ex.getHMSMessageString());
-            mav.setViewName("error/HMSAppError.html");
-       /* } else {
-            mav.setViewName("error.html");
-        }*/
+        logger.error("Something went wrong!");
+        mav.addObject("error", "Something went wrong!. Kindly check with admin with below details.");
+        mav.addObject("details", ex.getHMSMessageString());
+        mav.setViewName("error/HMSAppError.html");
         return mav;
     }
 

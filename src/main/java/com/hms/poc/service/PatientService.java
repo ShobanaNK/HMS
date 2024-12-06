@@ -6,24 +6,22 @@ import java.util.Optional;
 
 import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.repository.PatientDBRepository;
-import com.hms.poc.service.mapper.EntityMapper;
+import com.hms.poc.service.mapper.PatientEntityMapper;
 import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
-import org.mapstruct.factory.Mappers;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.hms.poc.model.Patient;
+import com.hms.poc.model.entity.Patient;
 
 @Service
 public class PatientService {
 
      private final PatientDBRepository patientRepository;
      private final Logger logger = LoggerFactory.getLogger(PatientService.class);
-     private final EntityMapper mapper;
+     private final PatientEntityMapper mapper;
 
-     public PatientService(PatientDBRepository patientRepository, EntityMapper mapper) {
+     public PatientService(PatientDBRepository patientRepository, PatientEntityMapper mapper) {
          this.patientRepository = patientRepository;
          this.mapper = mapper;
      }

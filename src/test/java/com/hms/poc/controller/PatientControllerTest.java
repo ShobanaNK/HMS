@@ -1,6 +1,5 @@
 package com.hms.poc.controller;
 
-import com.hms.poc.model.Patient;
 import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.service.HMSSecurityService;
 import com.hms.poc.service.PatientService;

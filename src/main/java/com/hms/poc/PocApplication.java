@@ -1,8 +1,7 @@
 package com.hms.poc;
 
-import com.hms.poc.model.Patient;
+import com.hms.poc.model.entity.Patient;
 import com.hms.poc.repository.PatientDBRepository;
-import com.hms.poc.repository.PatientRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -10,9 +9,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
-import java.util.Date;
-
-@SpringBootApplication //(exclude = {DataSourceAutoConfiguration.class })
+@SpringBootApplication
 @EnableWebMvc
 public class PocApplication {
 
@@ -28,7 +25,7 @@ public class PocApplication {
 	 */
 	@Bean
 	@ConditionalOnProperty(name = "app.init.db", havingValue = "true")
-	public CommandLineRunner init_db(PatientDBRepository patientDBRepository, PatientRepository patientRepository) {
+	public CommandLineRunner init_db(PatientDBRepository patientDBRepository) {
 		return args -> {
 			System.out.println("Conditional CommandLineRunner running!- db initi");
 			patientDBRepository.save(
