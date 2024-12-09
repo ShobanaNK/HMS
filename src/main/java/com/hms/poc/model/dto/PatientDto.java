@@ -8,24 +8,25 @@ import lombok.ToString;
 @Setter
 @ToString
 public class PatientDto {
-    private Integer id;
+    private Long id;
     private String name;
     private String dob;
     private String gender;
     private String aadharId;
-    private String deleted;
+    private Boolean isDeleted = false;
+
 
     public PatientDto() {
         super();
     }
 
-    public PatientDto(Integer id, String name, String dob, String gender, String aadharId, String deleted) {
+    public PatientDto(Long id, String name, String dob, String gender, String aadharId, Boolean isDeleted) {
         this.id = id;
         this.name = name;
         this.dob = dob;
         this.gender = gender;
         this.aadharId = aadharId;
-        this.deleted = deleted;
+        this.isDeleted = isDeleted;
     }
 }
 

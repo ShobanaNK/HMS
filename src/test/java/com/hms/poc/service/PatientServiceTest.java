@@ -40,10 +40,10 @@ class PatientServiceTest {
     @BeforeEach
     void setUp() {
         patients = List.of(
-                new Patient(1, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null),
-                new Patient(2, "Patient 2", "23/08/1990", "Female", "cds2-ffdf-2323-1111", null),
-                new Patient(3, "Patient 3", "23/08/1990", "Female", "cds2-ffdf-2323-1111", null),
-                new Patient(4, "Patient 4", "23/08/1980", "Male", "cds2-cccx-3465-1111", null )
+                new Patient(1L, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null, null),
+                new Patient(2L, "Patient 2", "23/08/1990", "Female", "cds2-ffdf-2323-1111", null, null),
+                new Patient(3L, "Patient 3", "23/08/1990", "Female", "cds2-ffdf-2323-1111", null, null),
+                new Patient(4L, "Patient 4", "23/08/1980", "Male", "cds2-cccx-3465-1111", null, null )
         );
     }
 

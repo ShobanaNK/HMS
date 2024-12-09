@@ -29,7 +29,7 @@ public class PocApplication {
 		return args -> {
 			System.out.println("Conditional CommandLineRunner running!- db initi");
 			patientDBRepository.save(
-					new Patient(null,"Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null)
+					new Patient(null,"Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null, null)
 			);
 		};
 	}

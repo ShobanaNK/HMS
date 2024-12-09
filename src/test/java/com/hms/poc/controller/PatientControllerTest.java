@@ -42,8 +42,8 @@ class PatientControllerTest {
     void setUp() {
         // Set up the test data.
         patients = List.of(
-                new PatientDto(1, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null),
-                new PatientDto(2, "Patient 2", "23/08/1990", "Female", "cds2-ffdf-2323-1111", null )
+                new PatientDto(1L, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", false),
+                new PatientDto(2L, "Patient 2", "23/08/1990", "Female", "cds2-ffdf-2323-1111", false )
         );
     }
 

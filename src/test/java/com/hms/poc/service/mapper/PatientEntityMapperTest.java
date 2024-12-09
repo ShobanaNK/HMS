@@ -34,8 +34,8 @@ class PatientEntityMapperTest {
     @DisplayName("Test Partial mapping of Patient dto to patient entity")
     @Test
     void testPatientMapper() {
-        Patient patient = new Patient(1, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null);
-        PatientDto patientDto = new PatientDto(1, "Patient 2", null, null, null, null);
+        Patient patient = new Patient(1L, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null, null);
+        PatientDto patientDto = new PatientDto(1L, "Patient 2", null, null, null, false);
 
         patientEntityMapper.mapPatientDtoToPatient(patientDto, patient);
         System.out.println(patientDto);

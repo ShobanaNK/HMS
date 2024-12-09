@@ -23,5 +23,6 @@ CREATE TABLE patients.patient
     dob VARCHAR(60) NOT NULL,
     gender VARCHAR(60) NOT NULL,
     aadhar_id VARCHAR(60) NOT NULL,
-    deleted VARCHAR(60)
+    deletedby VARCHAR(60),
+    deletedon VARCHAR(60)
 );

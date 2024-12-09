@@ -46,7 +46,7 @@ public class PatientService {
      * @param id - patient id
      * @return Patient
      */
-     public PatientDto getPatientById(int id) {
+     public PatientDto getPatientById(Long id) {
           Optional<Patient> patient = patientRepository.findById(id);
           PatientDto patientDto = new PatientDto();
           if (patient.isPresent()) {
@@ -60,10 +60,10 @@ public class PatientService {
      * addOrUpdatePatient
      *
      * Updates patient if id exists else adds new
-     * @param patient - Patient
+     * @param patient - PatientDTO
      * @return - Updated Patient object
      */
-     public Patient addOrUpdatePatient(PatientDto patient) {
+     public PatientDto addOrUpdatePatient(PatientDto patient) {
          /* find and update using mapper to support partial update.
               i.e, only the fields with not-null values will be updated.
              update need not pass in all the fields */
@@ -74,8 +74,9 @@ public class PatientService {
              if (OptionalPatient.isPresent()) {
                  //EntityMapper mapper = Mappers.getMapper(EntityMapper.class);
                  newPatient = OptionalPatient.get();
-
-                 //patient = dbPatient;
+                 if(newPatient.getDeletedon() != null) {
+                     throw new OperationNotPermitted("Patient is marked deleted. Cannot update deleted patient.");
+                 }
              } else {
                  throw new OperationNotPermitted("Patient does not exist.");
              }
@@ -85,7 +86,9 @@ public class PatientService {
          logger.info(newPatient.toString());
          logger.info(patient.toString());
          logger.info(newPatient.toString());
-         return patientRepository.save(newPatient);
+         PatientDto patientDto = new PatientDto();
+         mapper.mapPatientToPatientDto(patientRepository.save(newPatient), patientDto);
+         return patientDto;
      }
 
     /**
@@ -93,8 +96,9 @@ public class PatientService {
      * Soft deletes a patient by setting deleted field to current date.
      * @param id - patient ID
      */
-     public void deletePatient(int id) {
-        patientRepository.deleteById(id);
+     public void deletePatient(Long id) {
+        // Patient patient = new Patient(id);
+        patientRepository.softDelete(new Patient(id));
      }
 
 

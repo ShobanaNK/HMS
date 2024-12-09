@@ -38,7 +38,7 @@ public class PatientController extends HMSController{
         this.hmsSecurityService.enableFilters();
     }
 
-    @Operation(summary = "Get All Patient", description = "Gets all patients info.")
+    @Operation(summary = "Get All Patient", description = "Gets all patients info. Deleted patients will be flagged isDeleted = true.")
     @GetMapping
     public Iterable<PatientDto> getAllPatients() {
 
@@ -49,10 +49,10 @@ public class PatientController extends HMSController{
         return patientService.getPatients();
     }
 
-    @Operation(summary = "Get a patient", description = "Gets the patient info corresponding to given id.")
+    @Operation(summary = "Get a patient", description = "Gets the patient info corresponding to given id. If the patient is deleted, isDeleted will be marked true. ")
     @GetMapping("/{patientId}")
     public PatientDto getPatient(
-            @Parameter(description = "ID of the patient to be retrieved", required = true) @PathVariable int patientId) {
+            @Parameter(description = "ID of the patient to be retrieved", required = true) @PathVariable Long patientId) {
         PatientDto patientDto = patientService.getPatientById(patientId);
         if(patientDto == null) {
             throw new OperationNotPermitted("Patient not found");
@@ -67,7 +67,7 @@ public class PatientController extends HMSController{
      */
     @Operation(summary = "Add Patient", description = "Adds new patient. id should be set to null.")
     @PostMapping
-    public Patient addPatient(PatientDto patient) {
+    public PatientDto addPatient(PatientDto patient) {
         if (patient.getId() != null) throw new OperationNotPermitted("Patient Id should be null - Please use Update instead of add to edit an existing patient");
         return patientService.addOrUpdatePatient(patient);
     }
@@ -77,18 +77,19 @@ public class PatientController extends HMSController{
      * @param patient Patient to be updated
      * @return updated Patient data.
      */
-    @Operation(summary = "Update Patient", description = "Updates the patient info corresponding to given id. Partial update supported.")
+    @Operation(summary = "Update Patient", description = "Updates the patient info corresponding to given id. Partial update supported. If the patient is marked Deleted in the system, the patient cannot be updated. isDeleted flag cannot be updated")
     @PutMapping
-    public Patient updatePatient(PatientDto patient) {
+    public PatientDto updatePatient(PatientDto patient) {
         if (patient.getId() == null || patient.getId() == 0) throw new OperationNotPermitted("Patient Id not provided - Please use add instead of update");
         return patientService.addOrUpdatePatient(patient);
     }
 
-    @Operation(summary = "Detele Patient", description = "Deletes the patient info corresponding to given id. Currently hard deletes")
+    @Operation(summary = "Delete Patient", description = "Deletes the patient info corresponding to given id. Marks the patient as deleted inside the system. No further operations are permitted on the patient.")
     @DeleteMapping
-    public String deletePatient(int patientId) {
+    public String deletePatient(Long patientId) {
         PatientDto patient = patientService.getPatientById(patientId);
-        if(patient == null) return "Patient does nit exist - cannot be deleted";
+        if(patient == null) throw new OperationNotPermitted("Patient does not exist");
+        if (patient.getIsDeleted()) return "Patient was already deleted.";
         patientService.deletePatient(patientId);
         return "Patient deleted successfully";
     }
