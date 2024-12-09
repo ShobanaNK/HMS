@@ -20,12 +20,14 @@ public class Patient extends HMSEntity {
             super();
       }
 
+      // Used for assisting softDeletion
       public Patient(Long id) {
             this.id = id;
             this.tablename = "patients.patient";
             this.entityname = "Patient";
       }
 
+      // Used in Tests
       public Patient(Long id, String name, String dob, String gender, String aadharId, String deletedby, String deletedon) {
             super(deletedby, deletedon, "patients.patient", "Patient");
             this.id = id;
