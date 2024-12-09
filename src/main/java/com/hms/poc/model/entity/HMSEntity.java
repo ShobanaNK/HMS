@@ -13,17 +13,12 @@ public abstract class HMSEntity {
     protected Long id;
     private String deletedby = null;
     private String deletedon = null;
-    @Transient
+    @Transient // ORM will not look for these columns in database table.
     protected String tablename = null;
     @Transient
     protected String entityname = null;
 
     public HMSEntity() {}
-
-    public HMSEntity(String deletedby, String deletedon) {
-        this.deletedby = deletedby;
-        this.deletedon = deletedon;
-    }
 
     public HMSEntity(String deletedby, String deletedon, String tablename, String entityname) {
         this.deletedby = deletedby;
