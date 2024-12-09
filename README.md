@@ -36,7 +36,7 @@ The following will build latest image, tag to a version and push to the registry
 - docker tag hms-app localhost:5000/hms-app:v2
 - docker push localhost:5000/hms-app:v2
 
-### deployment (hopefully - need to try)
+### deployment
 - update APP_VERSION in .env.prod to required version (v2)
 - docker-compose --profile prod --env-file environment/.env.prod up 
 
