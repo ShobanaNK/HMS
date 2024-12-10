@@ -6,6 +6,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
@@ -14,7 +15,8 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 public class PocApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(PocApplication.class, args);
+
+		ApplicationContext context = SpringApplication.run(PocApplication.class, args);
 	}
 
 	/**
@@ -28,9 +30,9 @@ public class PocApplication {
 	public CommandLineRunner init_db(PatientDBRepository patientDBRepository) {
 		return args -> {
 			System.out.println("Conditional CommandLineRunner running!- db initi");
-			patientDBRepository.save(
+			/*patientDBRepository.save(
 					new Patient(null,"Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null, null)
-			);
+			); */
 		};
 	}
 

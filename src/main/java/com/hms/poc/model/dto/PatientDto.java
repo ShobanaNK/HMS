@@ -12,7 +12,7 @@ public class PatientDto {
     private String name;
     private String dob;
     private String gender;
-    private String aadharId;
+    private String aadhar_id;
     private Boolean isDeleted = false;
 
 
@@ -25,7 +25,7 @@ public class PatientDto {
         this.name = name;
         this.dob = dob;
         this.gender = gender;
-        this.aadharId = aadharId;
+        this.aadhar_id = aadharId;
         this.isDeleted = isDeleted;
     }
 }
