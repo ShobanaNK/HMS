@@ -7,7 +7,8 @@ import org.mapstruct.*;
 import java.util.List;
 
 @Mapper(componentModel = "spring")
-        //nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+//nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+// Commenting above as null fields can be mapped to null, however will not be updated in db as per the repository
 public interface PatientEntityMapper {
     @Mappings({
             @Mapping(target = "id", source = "id"),
@@ -22,13 +23,6 @@ public interface PatientEntityMapper {
     })
     void mapPatientToPatientDto(Patient entity, @MappingTarget PatientDto patientDto);
 
-
-    /*  @Mappings({
-            @IterableMapping(elementTargetType = PatientDto.class),
-            @Mapping(target = "id", source = "id"),
-            @Mapping(target = "isDeleted", source = "deletedon", qualifiedByName = "getDeletedFlag"),
-            @Mapping(target = ".", source = ".")
-    })*/
     @IterableMapping(qualifiedByName = "toPatientDTO")
     void mapPatientListToPatientDtoList(List<Patient> patientList, @MappingTarget List<PatientDto> patientDtoList);
 

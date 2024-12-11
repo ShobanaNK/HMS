@@ -3,7 +3,6 @@ package com.hms.poc.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.model.entity.HMSEntity;
@@ -41,7 +40,7 @@ public class PatientService {
         // List<Patient> patients = patientRepository.findAll();
          List<PatientDto> patientDtos = new ArrayList<PatientDto>();
 
-         List<Patient> patients = patientRepository.findAll(true);
+         List<Patient> patients = patientRepository.findAllPatients(true);
          mapper.mapPatientListToPatientDtoList(patients, patientDtos);
          return patientDtos;
      }
@@ -53,7 +52,7 @@ public class PatientService {
      * @return Patient
      */
      public PatientDto getPatientById(Long id) {
-          Optional<? extends HMSEntity> patient = patientRepository.findById(id);
+          Optional<? extends HMSEntity> patient = patientRepository.findPatientById(id);
 
           if (patient.isPresent()) {
               PatientDto patientDto = new PatientDto();
@@ -64,24 +63,56 @@ public class PatientService {
      }
 
     /**
-     * addOrUpdatePatient
+     * Creates a new patient.
+     * @param patientDto
+     * @return Updated Patient object
+     */
+     public PatientDto createPatient(PatientDto patientDto) {
+         logger.info(patientDto.toString());
+
+         Patient newPatient = new Patient();
+         // maps dto to entity, fields are mapped as defined in mapper.
+         mapper.mapPatientDtoToPatient(patientDto, newPatient);
+         logger.info("New Patient data for insert " + newPatient.toString());
+         logger.info("INput patient data " + patientDto.toString());
+
+         // add patient
+         Optional<? extends HMSEntity> OptionalHMSEntity = patientRepository.addPatient(newPatient);
+
+         // convert entity to DTO.
+         if (OptionalHMSEntity.isPresent()) {
+             PatientDto newPatientDto = new PatientDto();
+             mapper.mapPatientToPatientDto((Patient) OptionalHMSEntity.get(), newPatientDto);
+             return newPatientDto;
+         }
+
+         return null;
+
+     }
+
+    /**
+     * updatePatient
      *
-     * Updates patient if id exists else adds new
+     * Updates patient
      * @param patient - PatientDTO
      * @return - Updated Patient object
+     *
+     *  only the fields with not-null values will be updated.
+     *  update need not pass in all the fields in request.
+     *  deleted patients cannot be updated.
      */
-     public PatientDto addOrUpdatePatient(PatientDto patient) {
-         /* find and update using mapper to support partial update.
-              i.e, only the fields with not-null values will be updated.
-             update need not pass in all the fields */
+     public PatientDto updatePatient(PatientDto patient) {
+         /*  only the fields with not-null values will be updated.
+             update need not pass in all the fields in request */
          logger.info(patient.toString());
-         Patient newPatient = new Patient();//Patient.withDefaults();
-         if (patient.getId() != null && patient.getId() != 0) {
-             Optional<? extends HMSEntity> OptionalHMSEntity = patientRepository.findById(patient.getId());
+
+         // Update only if the patient exists and is not deleted already.
+         if (patient != null && patient.getId() != null) {
+             Optional<? extends HMSEntity> OptionalHMSEntity = patientRepository.findPatientById(patient.getId());
              if (OptionalHMSEntity.isPresent()) {
-                 //EntityMapper mapper = Mappers.getMapper(EntityMapper.class);
-                 newPatient = (Patient) OptionalHMSEntity.get();
-                 if(newPatient.getDeletedon() != null) {
+                 Patient dbPatient = (Patient) OptionalHMSEntity.get();
+                 logger.info(" DB patient ==> " + dbPatient.toString());
+                 if(dbPatient.getDeletedon() != null) {
                      throw new OperationNotPermitted("Patient is marked deleted. Cannot update deleted patient.");
                  }
              } else {
@@ -89,18 +120,21 @@ public class PatientService {
              }
          }
 
+         Patient newPatient = new Patient();
+         // maps dto to entity, fields are mapped as defined in mapper.
          mapper.mapPatientDtoToPatient(patient, newPatient);
-         logger.info(newPatient.toString());
-         logger.info(patient.toString());
-         logger.info(newPatient.toString());
-         PatientDto patientDto = new PatientDto();
+         logger.info("New Patient data for insert of update " + newPatient.toString());
+         logger.info("INput patient data " + patient.toString());
 
-         Optional<? extends HMSEntity> OptionalHMSEntity = patientRepository.save(newPatient);
+         // convert entity to DTO.
+         Optional<? extends HMSEntity> OptionalHMSEntity = patientRepository.updatePatient(newPatient);
          if (OptionalHMSEntity.isPresent()) {
+             PatientDto patientDto = new PatientDto();
              mapper.mapPatientToPatientDto((Patient) OptionalHMSEntity.get(), patientDto);
+             return patientDto;
          }
 
-         return patientDto;
+         return null;
      }
 
     /**
@@ -109,10 +143,6 @@ public class PatientService {
      * @param id - patient ID
      */
      public void deletePatient(Long id) {
-        // Patient patient = new Patient(id);
-        patientRepository.softDelete(id);
+        patientRepository.softDeletePatient(id);
      }
-
-
-
 }
