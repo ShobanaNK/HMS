@@ -52,7 +52,7 @@ class PatientServiceTest {
     void shouldReturnAllPatients() {
 
         // Mock patient repository
-        when(patientRepository.findAll(false)).thenReturn(patients);
+        when(patientRepository.findAllPatients(false)).thenReturn(patients);
 
         // Test will all patients returned by the service.
         assertEquals(patients.size(), patientService.getPatients().size());
