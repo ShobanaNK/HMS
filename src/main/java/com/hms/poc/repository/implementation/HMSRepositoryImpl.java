@@ -1,6 +1,7 @@
 package com.hms.poc.repository.implementation;
 
 import com.hms.poc.model.entity.HMSEntity;
+import com.hms.poc.model.entity.Patient;
 import com.hms.poc.repository.HMSRepository;
 import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,11 +11,10 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
-import javax.sql.DataSource;
 import java.lang.reflect.Field;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Custom Persistence repository for customised operations such as softDelete...
@@ -23,8 +23,7 @@ import java.util.Optional;
 public class HMSRepositoryImpl implements HMSRepository {
 
     private final JdbcTemplate jdbcTemplate;
-    @Autowired
-    DataSource dataSource;
+
  //   private final String tablename = "null";
 
     @Autowired
@@ -47,7 +46,7 @@ public class HMSRepositoryImpl implements HMSRepository {
                 throw new OperationNotPermitted("Delete unsuccessful.");
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new RuntimeException(String.format("Could delete entity with id %d from %s", id, tableName));
         }
     }
 
@@ -62,9 +61,8 @@ public class HMSRepositoryImpl implements HMSRepository {
             }
             return jdbcTemplate.query(sql.toString(), rowMapper);
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new RuntimeException("Could not fetch entities from " + tableName);
         }
-        return List.of((HMSEntity) null);
     }
 
     /**
@@ -86,49 +84,50 @@ public class HMSRepositoryImpl implements HMSRepository {
 
             return Optional.ofNullable(entity);
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new RuntimeException(String.format("Could not find entity with id %d from table %s", id, tableName));
         }
-        return Optional.empty();
     }
 
     /**
      * Update the entity based on its non-null fields and return the updated entity.
      */
     public Optional<? extends HMSEntity> update(RowMapper<? extends HMSEntity> rowMapper,
-                                                String tableName, HashMap<String, Object> updateColumns, Long id) {
-        if (updateColumns == null || updateColumns.isEmpty() || id == null) {
-            return Optional.empty(); // If no updatecolumns or ID is null, return empty Optional
+                                                String tableName, HMSEntity entity) {
+        if (entity == null || entity.getId() == null) {
+            return Optional.empty(); // If entity or ID is null, return empty Optional
         }
-        try {
-            // Build the SQL UPDATE query dynamically based on non-null fields
-            StringBuilder sqlBuilder = new StringBuilder("UPDATE " + tableName + " SET ");
-            // to Strore the param values
-            Object[] params = new Object[updateColumns.size() + 1]; // +1 for ID
-            int index = 0;
 
-            // Build and append set clause. Also store the param values
-            StringBuilder setClause = new StringBuilder();
-            for (String col : updateColumns.keySet()) {
-                if (setClause.length() > 0) setClause.append(", ");
-                setClause.append(col).append(" = ?");
-                params[index++] = updateColumns.get(col);
+        // Step 1: Build the SQL UPDATE query dynamically based on non-null fields
+        StringBuilder sqlBuilder = new StringBuilder("UPDATE " + tableName + " SET ");
+        StringBuilder setClause = new StringBuilder();
+        Object[] params = new Object[getNonNullFields(entity).size() + 1];  // +1 for ID parameter
+
+        int index = 0;
+        for (Field field : entity.getClass().getDeclaredFields()) {
+            field.setAccessible(true);  // Allow access to private fields
+            try {
+                Object value = field.get(entity);
+                if (value != null && !field.getName().equals("id")) { // Skip "id" field
+                    if (setClause.length() > 0) setClause.append(", ");
+                    setClause.append(field.getName()).append(" = ?");
+                    params[index++] = value;
+                }
+            } catch (IllegalAccessException e) {
+                e.printStackTrace();
             }
-            setClause.append(" ");
-            sqlBuilder.append(setClause.toString());
+        }
 
-            // Build and append Where clause. ALso store the param values
-            sqlBuilder.append(" WHERE id = ?");
-            params[index] = id;
+        // Append the WHERE clause to filter by ID
+        sqlBuilder.append(setClause);
+        sqlBuilder.append(" WHERE id = ?");
+        params[index] = entity.getId(); // Set the ID parameter for the WHERE clause
 
-            // Step 2: Execute the update query
-            int rowsUpdated = jdbcTemplate.update(sqlBuilder.toString(), params);
-            if (rowsUpdated > 0) {
-                // Step 3: Retrieve and return the updated entity
-                String selectSql = String.format("SELECT * FROM %s WHERE id = ?", tableName);
-                return Optional.ofNullable(jdbcTemplate.queryForObject(selectSql, rowMapper, id));
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+        // Step 2: Execute the update query
+        int rowsUpdated = jdbcTemplate.update(sqlBuilder.toString(), params);
+        if (rowsUpdated > 0) {
+            // Step 3: Retrieve and return the updated entity
+            String selectSql = String.format("SELECT * FROM %s WHERE id = ?", tableName);
+            return Optional.ofNullable(jdbcTemplate.queryForObject(selectSql, rowMapper, entity.getId()));
         }
 
         return Optional.empty(); // Return empty if no rows were updated
@@ -138,97 +137,91 @@ public class HMSRepositoryImpl implements HMSRepository {
      * Insert the entity into the database and return the inserted entity.
      */
     public Optional<? extends HMSEntity> insert(RowMapper<? extends HMSEntity> rowMapper,
-                                                String tableName, MapSqlParameterSource paramSource) {
-        if (paramSource == null) {
+                                                String tableName, HMSEntity entity) {
+        if (entity == null) {
             return Optional.empty(); // If the entity is null, return empty Optional
         }
-        SimpleJdbcInsert simpleJdbcInsert;
-        // insert using SimpleJdbcInsert
-        simpleJdbcInsert = new SimpleJdbcInsert(dataSource)
-                .withTableName(tableName)        // Specify the table name
-                .usingColumns("name", "dob", "gender", "aadhar_id","deletedby", "deletedon")
-                .usingGeneratedKeyColumns("id");
-        try {
 
-            // Insert data and get the generated key
-                Long newId = simpleJdbcInsert.executeAndReturnKey(paramSource).longValue();
+        // Step 1: Build the SQL INSERT query dynamically based on non-null fields
+        StringBuilder sqlBuilder = new StringBuilder("INSERT INTO " + tableName + " (");
+        StringBuilder valuesClause = new StringBuilder(") VALUES (");
+        Object[] params = new Object[getNonNullFields(entity).size()];
+        int index = 0;
 
-            if (newId > 0) {
-                // Retrieve the inserted entity with the generated ID
-                String selectSql = String.format("SELECT * FROM %s WHERE id = ?", tableName);
-                HMSEntity insertedEntity = jdbcTemplate.queryForObject(selectSql, rowMapper, newId);
+        for (Field field : entity.getClass().getDeclaredFields()) {
+            field.setAccessible(true);  // Allow access to private fields
+            try {
+                Object value = field.get(entity);
+                if (value != null && !field.getName().equals("id")) { // Skip the "id" field
+                    if (sqlBuilder.length() > tableName.length() + 9) {
+                        sqlBuilder.append(", ");
+                        valuesClause.append(", ");
+                    }
 
-                // Return the inserted entity wrapped in Optional
-                return Optional.ofNullable(insertedEntity);
+                    sqlBuilder.append(field.getName());
+                    valuesClause.append("?");
+                    params[index++] = value;
+                }
+            } catch (Exception e) {
+                throw new RuntimeException(e);
             }
-
-        } catch (Exception e) {
-            throw new RuntimeException(e);
         }
-        return Optional.empty();
+
+        sqlBuilder.append(valuesClause).append(")");
+
+        // Step 2: Execute the insert query
+        SimpleJdbcInsert simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate)
+                .withTableName(tableName)
+                .usingGeneratedKeyColumns("id"); // Assuming "id" is the primary key
+
+        // Insert the entity into the table
+        MapSqlParameterSource paramSource = new MapSqlParameterSource();
+        int paramIndex = 0;
+        for (Field field : entity.getClass().getDeclaredFields()) {
+            field.setAccessible(true);
+            try {
+                Object value = field.get(entity);
+                if (value != null && !field.getName().equals("id")) {
+                    paramSource.addValue(field.getName(), value);
+                }
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+        // Insert data and get the generated key
+        Number newId = simpleJdbcInsert.executeAndReturnKey(paramSource);
+
+        // Step 3: Set the generated ID back in the entity
+        if (newId != null) {
+            entity.setId(newId.longValue());  // Assuming setId method exists in HMSEntity
+        }
+
+        // Step 4: Retrieve the inserted entity with the generated ID
+        String selectSql = String.format("SELECT * FROM %s WHERE id = ?", tableName);;
+        HMSEntity insertedEntity = jdbcTemplate.queryForObject(selectSql, rowMapper, entity.getId());
+
+        // Return the inserted entity wrapped in Optional
+        return Optional.ofNullable(insertedEntity);
     }
 
 
-    /*
-    Builds the insert and update columns and values hashmap.
-    Fields with null values will be updated in case of update.
-    Fields from super class will not be considered.
+    /**
+     * Helper method to get the fields that are non-null in the entity.
      */
-    protected MapSqlParameterSource buildInsertParams(HMSEntity entity, List<String> tableCols) {
-        MapSqlParameterSource parameters = new MapSqlParameterSource();
-        for (String col : tableCols) {
+    private java.util.List<Field> getNonNullFields(HMSEntity entity) {
+        java.util.List<Field> nonNullFields = new java.util.ArrayList<>();
+        for (Field field : entity.getClass().getDeclaredFields()) {
+            field.setAccessible(true);  // Allow access to private fields
             try {
-
-                // Get the field object from the class using reflection
-                // Could be slower.
-                Field field = entity.getClass().getDeclaredField(col);
-                field.setAccessible(true);
-                Object value = field.get(entity);
-                parameters.addValue(col, value);
-
-                System.out.println("Value of field '" + col + "': " + value);
-            } catch (NoSuchFieldException | IllegalAccessException e) {
-                e.printStackTrace();
+                if (field.get(entity) != null) {
+                    nonNullFields.add(field);
+                }
             } catch (Exception e) {
-                e.printStackTrace();
+                throw new RuntimeException(e);
             }
         }
-
-        // Add the default columns
-        parameters.addValue("deletedon", null);
-        parameters.addValue("deletedby", null);
-        return parameters;
-    }
-
-    /*
-    Builds the insert and update columns and values hashmap.
-    Fields with null values will be updated in case of update.
-    Fields from super class will not be considered.
-     */
-    protected HashMap<String, Object> buildUpdateParams(HMSEntity entity, List<String> tableCols) {
-        HashMap<String, Object> params = new HashMap<>();
-        for (String col : tableCols) {
-            try {
-
-                // Get the field object from the class using reflection
-                // Could be slower.
-                Field field = entity.getClass().getDeclaredField(col);
-                field.setAccessible(true);
-                //Optional value = (Optional)field.get(patient); // FOR LATER
-                Object value = field.get(entity);
-                // skip empty fields for update.
-                //if (value.isEmpty()) continue; // FOR LATER
-                if (value == null) continue;
-                params.put(col, value);
-
-                System.out.println("Value of field '" + col + "': " + value);
-            } catch (NoSuchFieldException | IllegalAccessException e) {
-                e.printStackTrace();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        return params;
+        return nonNullFields;
     }
 }
 

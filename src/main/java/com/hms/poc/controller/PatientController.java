@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.info.Info;
 import org.springframework.web.bind.annotation.*;
 
 import com.hms.poc.controller.common.HMSController;
+import com.hms.poc.model.entity.Patient;
 import com.hms.poc.service.PatientService;
 import com.hms.poc.utilities.Exceptions.AccessException;
 
@@ -68,7 +69,7 @@ public class PatientController extends HMSController{
     @PostMapping
     public PatientDto addPatient(PatientDto patient) {
         if (patient.getId() != null) throw new OperationNotPermitted("Patient Id should be null - Please use Update instead of add to edit an existing patient");
-        return patientService.createPatient(patient);
+        return patientService.addOrUpdatePatient(patient);
     }
 
     /**
@@ -80,14 +81,12 @@ public class PatientController extends HMSController{
     @PutMapping
     public PatientDto updatePatient(PatientDto patient) {
         if (patient.getId() == null || patient.getId() == 0) throw new OperationNotPermitted("Patient Id not provided - Please use add instead of update");
-        return patientService.updatePatient(patient);
+        return patientService.addOrUpdatePatient(patient);
     }
 
     @Operation(summary = "Delete Patient", description = "Deletes the patient info corresponding to given id. Marks the patient as deleted inside the system. No further operations are permitted on the patient.")
     @DeleteMapping
     public String deletePatient(Long patientId) {
-        // TODO - should move these validations to one place.. preferably Service layer.
-        // For Update, it is in the service layer
         PatientDto patient = patientService.getPatientById(patientId);
         if(patient == null) throw new OperationNotPermitted("Patient does not exist");
         if (patient.getIsDeleted()) return "Patient was already deleted.";
