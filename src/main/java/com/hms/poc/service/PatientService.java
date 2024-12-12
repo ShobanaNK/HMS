@@ -33,8 +33,13 @@ public class PatientService {
      *
      * @return List of patients
      */
-     public List<PatientDto> getPatients() {
-         List<Patient> patients = patientRepository.findAll();
+     public List<PatientDto> getPatients(Boolean includeDeleted) {
+         List<Patient> patients;
+         if (includeDeleted) {
+             patients = patientRepository.findAll();
+         } else {
+             patients = patientRepository.findAllActivePatients();
+         }
          List<PatientDto> patientDtos = new ArrayList<PatientDto>();
          mapper.mapPatientListToPatientDtoList(patients, patientDtos);
          return patientDtos;
@@ -98,7 +103,10 @@ public class PatientService {
      */
      public void deletePatient(Long id) {
         // Patient patient = new Patient(id);
-        patientRepository.softDelete(new Patient(id));
+        int affectedRows = patientRepository.softDelete(id);
+        if(affectedRows == 0) {
+            throw new OperationNotPermitted("Patient does not exist.");
+        }
      }
 
 

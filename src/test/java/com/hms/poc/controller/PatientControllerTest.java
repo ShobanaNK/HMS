@@ -50,16 +50,16 @@ class PatientControllerTest {
     @DisplayName("Patient Controller - all patients - with Access")
     @Test
     void getAllPatients_shouldAccessAllPatientsWithAccess() {
-        when(patientService.getPatients()).thenReturn(patients);
+        when(patientService.getPatients(true)).thenReturn(patients);
         when(hmsSecurityService.isAuthorised(user, "VIEW_ALL_PATIENTS")).thenReturn(true);
         // converting the Iterable to List
-        assertEquals(patients.size(), ((List<PatientDto>)patientController.getAllPatients()).size());
+        assertEquals(patients.size(), ((List<PatientDto>)patientController.getAllPatients(true)).size());
     }
 
     @DisplayName("Patient Controller - all patients - with not access")
     @Test
     void getAllPatients_shouldThrowExceptionWithNoAccess() {
         when(hmsSecurityService.isAuthorised(user, "VIEW_ALL_PATIENTS")).thenReturn(false);
-        assertThrows(AccessException.class, () -> patientController.getAllPatients());
+        assertThrows(AccessException.class, () -> patientController.getAllPatients(true));
     }
 }

@@ -55,6 +55,6 @@ class PatientServiceTest {
         when(patientRepository.findAll()).thenReturn(patients);
 
         // Test will all patients returned by the service.
-        assertEquals(patients.size(), patientService.getPatients().size());
+        assertEquals(patients.size(), patientService.getPatients(true).size());
     }
 }

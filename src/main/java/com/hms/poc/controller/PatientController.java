@@ -40,13 +40,13 @@ public class PatientController extends HMSController{
 
     @Operation(summary = "Get All Patient", description = "Gets all patients info. Deleted patients will be flagged isDeleted = true.")
     @GetMapping
-    public Iterable<PatientDto> getAllPatients() {
+    public Iterable<PatientDto> getAllPatients(Boolean includeDeleted) {
 
         boolean isAuthorised = hmsSecurityService.isAuthorised("Test","VIEW_ALL_PATIENTS");
         if (!isAuthorised) throw new AccessException("VIEW_ALL_PATIENTS");
 
         logger.info("Getting all patients...");
-        return patientService.getPatients();
+        return patientService.getPatients(includeDeleted);
     }
 
     @Operation(summary = "Get a patient", description = "Gets the patient info corresponding to given id. If the patient is deleted, isDeleted will be marked true. ")
