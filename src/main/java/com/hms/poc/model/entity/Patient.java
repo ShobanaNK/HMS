@@ -9,7 +9,6 @@ import org.springframework.data.relational.core.mapping.Table;
 @Setter
 @ToString
 @Table(schema = "patients")
-//@Where(clause = "deletedon is null")
 public class Patient extends HMSEntity {
       private String name;
       private String dob;
@@ -23,19 +22,17 @@ public class Patient extends HMSEntity {
       // Used for assisting softDeletion
       public Patient(Long id) {
             this.id = id;
-            this.tablename = "patients.patient";
-            this.entityname = "Patient";
       }
 
       // Used in Tests
       public Patient(Long id, String name, String dob, String gender, String aadharId, String deletedby, String deletedon) {
-            super(deletedby, deletedon, "patients.patient", "Patient");
             this.id = id;
             this.name = name;
             this.dob = dob;
             this.gender = gender;
             this.aadharId = aadharId;
-
+            this.deletedby = deletedby;
+            this.deletedon = deletedon;
       }
 }
 
