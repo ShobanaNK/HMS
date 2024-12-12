@@ -3,16 +3,13 @@ package com.hms.poc.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import com.hms.poc.model.dto.PatientDto;
-import com.hms.poc.model.entity.HMSEntity;
 import com.hms.poc.repository.PatientDBRepository;
 import com.hms.poc.service.mapper.PatientEntityMapper;
 import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.hms.poc.model.entity.Patient;
@@ -24,7 +21,6 @@ public class PatientService {
      private final Logger logger = LoggerFactory.getLogger(PatientService.class);
      private final PatientEntityMapper mapper;
 
-     @Autowired
      public PatientService(PatientDBRepository patientRepository, PatientEntityMapper mapper) {
          this.patientRepository = patientRepository;
          this.mapper = mapper;
@@ -38,10 +34,8 @@ public class PatientService {
      * @return List of patients
      */
      public List<PatientDto> getPatients() {
-        // List<Patient> patients = patientRepository.findAll();
+         List<Patient> patients = patientRepository.findAll();
          List<PatientDto> patientDtos = new ArrayList<PatientDto>();
-
-         List<Patient> patients = patientRepository.findAll(true);
          mapper.mapPatientListToPatientDtoList(patients, patientDtos);
          return patientDtos;
      }
@@ -53,11 +47,10 @@ public class PatientService {
      * @return Patient
      */
      public PatientDto getPatientById(Long id) {
-          Optional<? extends HMSEntity> patient = patientRepository.findById(id);
-
+          Optional<Patient> patient = patientRepository.findById(id);
+          PatientDto patientDto = new PatientDto();
           if (patient.isPresent()) {
-              PatientDto patientDto = new PatientDto();
-              mapper.mapPatientToPatientDto((Patient) patient.get(), patientDto);
+              mapper.mapPatientToPatientDto(patient.get(), patientDto);
               return patientDto;
           }
           return null;
@@ -77,10 +70,10 @@ public class PatientService {
          logger.info(patient.toString());
          Patient newPatient = new Patient();//Patient.withDefaults();
          if (patient.getId() != null && patient.getId() != 0) {
-             Optional<? extends HMSEntity> OptionalHMSEntity = patientRepository.findById(patient.getId());
-             if (OptionalHMSEntity.isPresent()) {
+             Optional<Patient> OptionalPatient = patientRepository.findById(patient.getId());
+             if (OptionalPatient.isPresent()) {
                  //EntityMapper mapper = Mappers.getMapper(EntityMapper.class);
-                 newPatient = (Patient) OptionalHMSEntity.get();
+                 newPatient = OptionalPatient.get();
                  if(newPatient.getDeletedon() != null) {
                      throw new OperationNotPermitted("Patient is marked deleted. Cannot update deleted patient.");
                  }
@@ -94,12 +87,7 @@ public class PatientService {
          logger.info(patient.toString());
          logger.info(newPatient.toString());
          PatientDto patientDto = new PatientDto();
-
-         Optional<? extends HMSEntity> OptionalHMSEntity = patientRepository.save(newPatient);
-         if (OptionalHMSEntity.isPresent()) {
-             mapper.mapPatientToPatientDto((Patient) OptionalHMSEntity.get(), patientDto);
-         }
-
+         mapper.mapPatientToPatientDto(patientRepository.save(newPatient), patientDto);
          return patientDto;
      }
 
@@ -110,7 +98,7 @@ public class PatientService {
      */
      public void deletePatient(Long id) {
         // Patient patient = new Patient(id);
-        patientRepository.softDelete(id);
+        patientRepository.softDelete(new Patient(id));
      }
 
 

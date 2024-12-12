@@ -1,27 +1,17 @@
 package com.hms.poc.repository;
 
 import com.hms.poc.model.entity.HMSEntity;
-import com.hms.poc.model.entity.Patient;
-import org.springframework.jdbc.core.RowMapper;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface HMSRepository {
-    void softDelete(String tableName, Long id);
+    void softDelete(HMSEntity entity);
 
-    Optional<? extends HMSEntity> update(RowMapper<? extends HMSEntity> rowMapper,
-                                         String tableName, HMSEntity entity);
-
-    Optional<? extends HMSEntity> insert(RowMapper<? extends HMSEntity> rowMapper,
-                                         String tableName, HMSEntity entity);
-
-    List<? extends HMSEntity> findAll(RowMapper<? extends HMSEntity> rowMapper,
-                                       String tableName,
-                                       boolean includeDeleted);
-
-    Optional<? extends HMSEntity> findById(RowMapper<? extends HMSEntity> rowMapper,
-                                String tableName, Long id);
-
-
+    // TO BE REMOVED
+    /* Not required. As implementing findAllActive will require mapping each fields from
+    resultset to specific entity. Could be better handled using JPA. Instead the deleted entries
+     can be filtered in front end using the flag if it works. */
+    private List<HMSEntity> findAllActive() {
+        return List.of(null);
+    };
 }

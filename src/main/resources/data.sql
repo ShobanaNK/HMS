@@ -1,1 +1,0 @@
-insert into patients.patient (name, dob, gender, aadhar_id, deletedby, deletedon) values ('tes', '12/12', 'Male', 'AAA-AA', null, null);
