@@ -4,9 +4,40 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.util.Optional;
+
+/*
 @Getter
 @Setter
-@ToString
+@ToString*/
+public record PatientDto(
+        Optional<Long> id,
+        String name,
+        String dob,
+        String gender,
+        String aadharId,
+        Optional<String> deletedDate
+) {
+    /*public PatientDto() {
+        this(Optional.empty(), null, null, null, null, Optional.of(false));
+    }*/
+    /*public PatientDto {
+        if (isDeleted.isEmpty()) isDeleted = Optional.of(false);
+    }
+
+    // Custom static factory method for default values
+    public static PatientDto withDefaults() {
+        return new PatientDto(
+                Optional.empty(),
+                null,
+                null,
+                null,
+                null,
+                Optional.empty()
+        );
+    }*/
+}
+/*
 public class PatientDto {
     private Long id;
     private String name;
@@ -29,4 +60,6 @@ public class PatientDto {
         this.isDeleted = isDeleted;
     }
 }
+*/
+
 

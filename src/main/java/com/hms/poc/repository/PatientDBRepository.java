@@ -11,12 +11,12 @@ import java.util.List;
 public interface PatientDBRepository extends ListCrudRepository<Patient, Long> {
     @Modifying
     @Query("""
-        UPDATE patients.patient SET deletedby = 'TEST', deletedon = CURRENT_TIMESTAMP WHERE id = :id
+        UPDATE patients.patient SET deleted_by = 'TEST', deleted_on = CURRENT_TIMESTAMP WHERE id = :id
     """)
     int softDelete(@Param("id") Long id);
 
     @Query("""
-        SELECT * from patients.patient WHERE deletedon is null
+        SELECT * from patients.patient WHERE deleted_on is null
     """)
     List<Patient> findAllActivePatients();
 }

@@ -14,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -42,8 +43,8 @@ class PatientControllerTest {
     void setUp() {
         // Set up the test data.
         patients = List.of(
-                new PatientDto(1L, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", false),
-                new PatientDto(2L, "Patient 2", "23/08/1990", "Female", "cds2-ffdf-2323-1111", false )
+                new PatientDto(Optional.of(1L), "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null),
+                new PatientDto(Optional.of(2L), "Patient 2", "23/08/1990", "Female", "cds2-ffdf-2323-1111", null)
         );
     }
 

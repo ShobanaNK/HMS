@@ -9,6 +9,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -35,12 +37,12 @@ class PatientEntityMapperTest {
     @Test
     void testPatientMapper() {
         Patient patient = new Patient(1L, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null, null);
-        PatientDto patientDto = new PatientDto(1L, "Patient 2", null, null, null, false);
+        PatientDto patientDto = new PatientDto(Optional.of(1L), "Patient 2", null, null, null, null);
 
-        patientEntityMapper.mapPatientDtoToPatient(patientDto, patient);
+        Patient updatedPatient = patientEntityMapper.mergeDTOtoPatient(patientDto, patient);
         System.out.println(patientDto);
-        System.out.println(patient.toString());
-        assertSame(patientDto.getName(), patient.getName());
+        System.out.println(updatedPatient.toString());
+        assertSame(patientDto.name(), updatedPatient.name());
+        assertSame(patient.dob(), updatedPatient.dob());
     }
-
 }

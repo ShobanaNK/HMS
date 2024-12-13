@@ -68,7 +68,7 @@ public class PatientController extends HMSController{
     @Operation(summary = "Add Patient", description = "Adds new patient. id should be set to null.")
     @PostMapping
     public PatientDto addPatient(PatientDto patient) {
-        if (patient.getId() != null) throw new OperationNotPermitted("Patient Id should be null - Please use Update instead of add to edit an existing patient");
+        if (patient.id().isPresent()) throw new OperationNotPermitted("Patient Id should be null - Please use Update instead of add to edit an existing patient");
         return patientService.addOrUpdatePatient(patient);
     }
 
@@ -80,7 +80,7 @@ public class PatientController extends HMSController{
     @Operation(summary = "Update Patient", description = "Updates the patient info corresponding to given id. Partial update supported. If the patient is marked Deleted in the system, the patient cannot be updated. isDeleted flag cannot be updated")
     @PutMapping
     public PatientDto updatePatient(PatientDto patient) {
-        if (patient.getId() == null || patient.getId() == 0) throw new OperationNotPermitted("Patient Id not provided - Please use add instead of update");
+        if (patient.id().isEmpty()) throw new OperationNotPermitted("Patient Id not provided - Please use add instead of update is you are trying to add new patient");
         return patientService.addOrUpdatePatient(patient);
     }
 
@@ -89,7 +89,7 @@ public class PatientController extends HMSController{
     public String deletePatient(Long patientId) {
         PatientDto patient = patientService.getPatientById(patientId);
         if(patient == null) throw new OperationNotPermitted("Patient does not exist");
-        if (patient.getIsDeleted()) return "Patient was already deleted.";
+        if (patient.deletedDate().isPresent()) return "Patient was already deleted.";
         patientService.deletePatient(patientId);
         return "Patient deleted successfully";
     }

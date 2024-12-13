@@ -40,9 +40,9 @@ public class PatientService {
          } else {
              patients = patientRepository.findAllActivePatients();
          }
-         List<PatientDto> patientDtos = new ArrayList<PatientDto>();
-         mapper.mapPatientListToPatientDtoList(patients, patientDtos);
-         return patientDtos;
+         //List<PatientDto> patientDtos = new ArrayList<PatientDto>();
+         return mapper.mapPatientListToPatientDtoList(patients);
+         //return patientDtos;
      }
 
     /**
@@ -53,10 +53,10 @@ public class PatientService {
      */
      public PatientDto getPatientById(Long id) {
           Optional<Patient> patient = patientRepository.findById(id);
-          PatientDto patientDto = new PatientDto();
+          //PatientDto patientDto = new PatientDto();
           if (patient.isPresent()) {
-              mapper.mapPatientToPatientDto(patient.get(), patientDto);
-              return patientDto;
+              return mapper.mapPatientToPatientDto(patient.get());
+              //return patientDto;
           }
           return null;
      }
@@ -73,27 +73,31 @@ public class PatientService {
               i.e, only the fields with not-null values will be updated.
              update need not pass in all the fields */
          logger.info(patient.toString());
-         Patient newPatient = new Patient();//Patient.withDefaults();
-         if (patient.getId() != null && patient.getId() != 0) {
-             Optional<Patient> OptionalPatient = patientRepository.findById(patient.getId());
+         //Patient newPatient = new Patient();
+         Patient newPatient;
+         if (patient.id().isPresent()) {
+             Optional<Patient> OptionalPatient = patientRepository.findById(patient.id().get());
              if (OptionalPatient.isPresent()) {
                  //EntityMapper mapper = Mappers.getMapper(EntityMapper.class);
-                 newPatient = OptionalPatient.get();
-                 if(newPatient.getDeletedon() != null) {
+                 Patient dbPatient = OptionalPatient.get();
+                 if(dbPatient.deletedOn() != null) {
                      throw new OperationNotPermitted("Patient is marked deleted. Cannot update deleted patient.");
                  }
+                 // merge that data from dto and db to support partial update/ data from api.
+                 newPatient = mapper.mergeDTOtoPatient(patient, dbPatient);
              } else {
                  throw new OperationNotPermitted("Patient does not exist.");
              }
-         }
 
-         mapper.mapPatientDtoToPatient(patient, newPatient);
+         } else { // Add ew patient
+             newPatient = mapper.mapPatientDtoToPatient(patient);
+         }
          logger.info(newPatient.toString());
          logger.info(patient.toString());
          logger.info(newPatient.toString());
-         PatientDto patientDto = new PatientDto();
-         mapper.mapPatientToPatientDto(patientRepository.save(newPatient), patientDto);
-         return patientDto;
+         //PatientDto patientDto = new PatientDto();
+         return mapper.mapPatientToPatientDto(patientRepository.save(newPatient));
+         //return patientDto;
      }
 
     /**
