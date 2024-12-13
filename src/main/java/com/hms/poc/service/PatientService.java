@@ -40,9 +40,7 @@ public class PatientService {
          } else {
              patients = patientRepository.findAllActivePatients();
          }
-         //List<PatientDto> patientDtos = new ArrayList<PatientDto>();
          return mapper.mapPatientListToPatientDtoList(patients);
-         //return patientDtos;
      }
 
     /**
@@ -53,10 +51,8 @@ public class PatientService {
      */
      public PatientDto getPatientById(Long id) {
           Optional<Patient> patient = patientRepository.findById(id);
-          //PatientDto patientDto = new PatientDto();
           if (patient.isPresent()) {
               return mapper.mapPatientToPatientDto(patient.get());
-              //return patientDto;
           }
           return null;
      }
@@ -73,12 +69,10 @@ public class PatientService {
               i.e, only the fields with not-null values will be updated.
              update need not pass in all the fields */
          logger.info(patient.toString());
-         //Patient newPatient = new Patient();
          Patient newPatient;
          if (patient.id().isPresent()) {
              Optional<Patient> OptionalPatient = patientRepository.findById(patient.id().get());
              if (OptionalPatient.isPresent()) {
-                 //EntityMapper mapper = Mappers.getMapper(EntityMapper.class);
                  Patient dbPatient = OptionalPatient.get();
                  if(dbPatient.deletedOn() != null) {
                      throw new OperationNotPermitted("Patient is marked deleted. Cannot update deleted patient.");
@@ -95,7 +89,6 @@ public class PatientService {
          logger.info(newPatient.toString());
          logger.info(patient.toString());
          logger.info(newPatient.toString());
-         //PatientDto patientDto = new PatientDto();
          return mapper.mapPatientToPatientDto(patientRepository.save(newPatient));
          //return patientDto;
      }

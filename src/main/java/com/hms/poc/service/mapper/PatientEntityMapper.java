@@ -14,11 +14,9 @@ public interface PatientEntityMapper {
     // has to use delete api
     @Mappings({
             @Mapping(target = "id", expression = "java(dto.id().orElse(null))"),
-            //@Mapping(target = "id", source = "id"),
             @Mapping(target = ".", source = ".")
     })
     Patient mapPatientDtoToPatient(PatientDto dto);
-    //void mapPatientDtoToPatient(PatientDto dto, @MappingTarget Patient patient);
 
     @Mapping(target = "id", source = "patient.id")
     @Mapping(target = "name", expression = "java(mergeIfEmpty(dto.name(), patient.name()))")
@@ -29,22 +27,14 @@ public interface PatientEntityMapper {
 
     @Mappings({
             @Mapping(target = "id", expression = "java(Optional.ofNullable(entity.id()))"),
-            //@Mapping(target = "id", source = "id"),
             @Mapping(target = "deletedDate", source = "deletedOn", qualifiedByName = "setDeletedDto"),
             @Mapping(target = ".", source = ".")
     })
     PatientDto mapPatientToPatientDto(Patient entity);
 
 
-    /*  @Mappings({
-            @IterableMapping(elementTargetType = PatientDto.class),
-            @Mapping(target = "id", source = "id"),
-            @Mapping(target = "isDeleted", source = "deletedon", qualifiedByName = "getDeletedFlag"),
-            @Mapping(target = ".", source = ".")
-    })*/
     @IterableMapping(qualifiedByName = "toPatientDTO")
     List<PatientDto> mapPatientListToPatientDtoList(List<Patient> patientList);
-    //void mapPatientListToPatientDtoList(List<Patient> patientList, @MappingTarget List<PatientDto> patientDtoList);
 
     @Named("toPatientDTO")
     @Mappings({
@@ -58,7 +48,7 @@ public interface PatientEntityMapper {
 
     @Named("setDeletedDto")
     default Optional<String> getDeletedFlag(String deletedOn) {
-        return Optional.ofNullable(deletedOn);// deletedOn == null ? Optional.of(false) : Optional.of(true);
+        return Optional.ofNullable(deletedOn);
     }
 
     // Helper method to merge if the dto value is null

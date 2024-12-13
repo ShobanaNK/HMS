@@ -10,7 +10,6 @@ import io.swagger.v3.oas.annotations.info.Info;
 import org.springframework.web.bind.annotation.*;
 
 import com.hms.poc.controller.common.HMSController;
-import com.hms.poc.model.entity.Patient;
 import com.hms.poc.service.PatientService;
 import com.hms.poc.utilities.Exceptions.AccessException;
 
