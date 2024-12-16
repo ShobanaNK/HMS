@@ -2,6 +2,7 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '3.3.5'
 	id 'io.spring.dependency-management' version '1.1.6'
+	id 'gg.jte.gradle' version '3.1.12'
 }
 
 group = 'com.hms'
@@ -33,10 +34,11 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
 	runtimeOnly 'org.postgresql:postgresql'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.3.0'
 	implementation 'org.springdoc:springdoc-openapi-ui:1.6.10'
 	implementation 'org.hibernate.orm:hibernate-core:6.6.3.Final'
+	implementation 'gg.jte:jte:3.1.12'
+	implementation 'gg.jte:jte-spring-boot-starter-3:3.1.12'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	implementation 'org.mapstruct:mapstruct:1.5.3.Final'
@@ -47,10 +49,16 @@ dependencies {
 	}
 }
 
+jte {
+	generate()
+	binaryStaticContent = true
+}
+
 tasks.named('test') {
 	useJUnitPlatform()
 }
 
+// Do not generate Jar in dev
 tasks.named('bootJar') {
 	if (appProfile == 'dev') {
 		enabled = false

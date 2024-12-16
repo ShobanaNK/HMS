@@ -1,5 +1,6 @@
 package com.hms.poc.controller.common;
 
+import com.hms.poc.model.UIPage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -24,11 +25,13 @@ public class HMSController {
     @ResponseStatus(value = HttpStatus.FORBIDDEN)
     public ModelAndView handleApplicationError(HttpServletRequest req, HMSException ex) {
 
+        UIPage page = new UIPage("Application Error", "Error thrown in the application");
         ModelAndView mav = new ModelAndView();
         logger.error("Something went wrong!");
         mav.addObject("error", "Something went wrong!. Kindly check with admin with below details.");
         mav.addObject("details", ex.getHMSMessageString());
-        mav.setViewName("error/HMSAppError.html");
+        mav.addObject("page", page);
+        mav.setViewName("HMSAppError");
         return mav;
     }
 
