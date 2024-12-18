@@ -1,0 +1,19 @@
+#flyway.url=jdbc:postgresql://localhost:5432/hmspoc
+#flyway.user=hdsadmin
+#flyway.password=hdsadmin
+#flyway.locations=filesystem:sql
+
+
+# flyway.toml
+
+[flyway]
+environment="local"
+locations = ["filesystem:./sql"]
+validateMigrationNaming = true
+
+[environments.local]
+url = "jdbc:postgresql://localhost:5432/hmspoc"
+user = "hdsadmin"
+password = "hdsadmin"
+
+#placeholders = { schema_name = "patients" }
