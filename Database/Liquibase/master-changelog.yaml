@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: "changelogs/v1_0_init-schema.yaml"
+      relativeToChangelogFile: true
+  - include:
+      file: "changelogs/v1_1_define-patients-schema.yaml"
+      relativeToChangelogFile: true
