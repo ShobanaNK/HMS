@@ -9,6 +9,8 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+import static org.jooq.impl.DSL.currentTimestamp;
+
 @Repository
 public class CustomPatientRepoImpl implements CustomPatientRepo {
 
@@ -24,5 +26,15 @@ public class CustomPatientRepoImpl implements CustomPatientRepo {
         return dsl.selectFrom(DSL.table("patients.patient"))
                 .where(DSL.field("deleted_on").isNull())
                 .fetchInto(Patient.class);
+    }
+
+    @Override
+    public int softDelete(Long id) {
+        //return 0;
+        return dsl.update(DSL.table("patients.patient"))
+                .set(DSL.field("deleted_by"), "TEST")
+                .set(DSL.field("deleted_on"), currentTimestamp())
+                .where(DSL.field("id").eq(id))
+                .execute();
     }
 }
