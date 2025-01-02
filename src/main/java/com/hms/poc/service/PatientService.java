@@ -98,12 +98,10 @@ public class PatientService {
      * Soft deletes a patient by setting deleted field to current date.
      * @param id - patient ID
      */
-     public void deletePatient(Long id) {
+     public int deletePatient(Long id) {
         // Patient patient = new Patient(id);
         int affectedRows = patientRepository.softDelete(id);
-        if(affectedRows == 0) {
-            throw new OperationNotPermitted("Patient does not exist.");
-        }
+        return affectedRows;
      }
 
 

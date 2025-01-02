@@ -57,6 +57,26 @@ jte {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+/*
+tasks.named('integrationtest') {
+	useJUnitPlatform {
+		includeTags 'integration'
+	}
+}*/
+
+tasks.register('integrationTest', Test) {
+	description = 'Runs integration tests.'
+	group = 'verification'
+	useJUnitPlatform {
+		includeTags 'integration'
+	}
+
+	if (appProfile == 'prod') {
+		shouldRunAfter test // Ensures it runs after unit tests
+	}
+}
+
+
 
 // Do not generate Jar in dev
 tasks.named('bootJar') {
@@ -67,7 +87,7 @@ tasks.named('bootJar') {
 
 // Run without docker in dev environment
 tasks.named('bootRun') {
-	enabled = appProfile == "dev" // Can be invoked only in dev profile
+	enabled = appProfile == "dev" || appProfile == "test" // Can be invoked only in dev profile
 	systemProperty 'spring.profiles.active', appProfile
 	environment 'COMPOSE_PROFILES', appProfile // Environment variables for dev can be placed here. For all other profiles/environment update the corresponding env file in environment/
 }
