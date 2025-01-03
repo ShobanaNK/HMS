@@ -2,7 +2,8 @@ package com.hms.poc.controller;
 
 import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.service.HMSSecurityService;
-import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
+import com.hms.poc.utilities.Exceptions.HMSBadParams;
+import com.hms.poc.utilities.MessageConstants;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -41,6 +42,7 @@ public class PatientController extends HMSController{
 
     @Operation(summary = "Get All Patient", description = "Gets all patients info. Deleted patients will be flagged isDeleted = true.")
     @GetMapping
+    @ResponseStatus(HttpStatus.OK)
     public Iterable<PatientDto> getAllPatients( @RequestParam(defaultValue = "true") Boolean includeDeleted) {
 
         boolean isAuthorised = hmsSecurityService.isAuthorised("Test","VIEW_ALL_PATIENTS");
@@ -52,13 +54,15 @@ public class PatientController extends HMSController{
 
     @Operation(summary = "Get a patient", description = "Gets the patient info corresponding to given id. If the patient is deleted, isDeleted will be marked true. ")
     @GetMapping("/{patientId}")
-    public PatientDto getPatient(
+    public ResponseEntity<PatientDto> getPatient(
             @Parameter(description = "ID of the patient to be retrieved", required = true) @PathVariable Long patientId) {
         PatientDto patientDto = patientService.getPatientById(patientId);
-        if(patientDto == null) {
-            throw new OperationNotPermitted("Patient not found");
+
+        if (patientDto != null) {
+            return ResponseEntity.ok(patientDto);
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        return patientDto;
     }
 
     /**
@@ -69,66 +73,41 @@ public class PatientController extends HMSController{
      */
     @Operation(summary = "Add Patient", description = "Adds new patient. id should be set to null.")
     @PostMapping
-    public ResponseEntity<Object> addPatient(@RequestBody PatientDto patient) {
-        String failureMsg;
-        HttpStatus httpStatus;
+    @ResponseStatus(HttpStatus.CREATED)
+    public PatientDto addPatient(@RequestBody PatientDto patient) {
         if (patient.id().isPresent()) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            failureMsg = "Patient Id should be null - Please use Update instead of add to edit an existing patient";
+            throw new HMSBadParams(MessageConstants.ADD_PATIENT_WITH_ID.getDescription());
+            //httpStatus = HttpStatus.BAD_REQUEST;
+            //failureMsg = "Patient Id should be null - Please use Update instead of add to edit an existing patient";
         } else {
-            PatientDto newPatient = patientService.addOrUpdatePatient(patient);
-            if (newPatient != null) {
-                // Return HttpStatus.CREATED (201) and the saved patient entity in the body
-                return ResponseEntity.status(HttpStatus.CREATED)
-                        .body(newPatient);  // The patient entity is returned as the response body
-            } else {
-                httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-                failureMsg = "Failed creating patient. Contact admin.";
-            }
+            PatientDto newPatient = patientService.addPatient(patient);
+            return newPatient;
         }
-        return ResponseEntity.status(httpStatus)
-                .body(failureMsg);  // In case the patient could not be added (or failed validation)
     }
 
     /**
      * Updates patient by its id. Id cannot be null or 0.
+     * @patientId Id of the patient to be updated.
      * @param patient Patient to be updated
      * @return updated Patient data.
      */
     @Operation(summary = "Update Patient", description = "Updates the patient info corresponding to given id. Partial update supported. If the patient is marked Deleted in the system, the patient cannot be updated. isDeleted flag cannot be updated")
     @PutMapping("/{patientId}")
-    public PatientDto updatePatient(@RequestBody PatientDto patient) {
-        if (patient.id().isEmpty()) throw new OperationNotPermitted("Patient Id not provided - Please use add instead of update is you are trying to add new patient");
-        return patientService.addOrUpdatePatient(patient);
+    @ResponseStatus(HttpStatus.OK)
+    public PatientDto updatePatient(
+            @Parameter(description = "ID of the patient to be retrieved", required = true) @PathVariable Long patientId,
+            @RequestBody PatientDto patient) {
+        return patientService.updatePatient(patientId, patient);
     }
 
     @Operation(summary = "Delete Patient", description = "Deletes the patient info corresponding to given id. Marks the patient as deleted inside the system. No further operations are permitted on the patient.")
     @DeleteMapping("/{patientId}")
-    public ResponseEntity<String> deletePatient(
+    @ResponseStatus(HttpStatus.OK)
+    public String deletePatient(
             @Parameter(description = "ID of the patient to be deleted", required = true) @PathVariable Long patientId) {
-        String failureMsg;
-        HttpStatus httpStatus;
-
-        // Validation
-        PatientDto patient = patientService.getPatientById(patientId);
-        if (patient == null) {
-            httpStatus = HttpStatus.NOT_FOUND;
-            failureMsg = "Patient does not exist.";
-        } else if (patient.deletedDate().isPresent()) {
-            httpStatus = HttpStatus.ALREADY_REPORTED;
-            failureMsg = "Patient was already deleted.";
-        }
-
-        // Delete
         if (patientService.deletePatient(patientId) > 0) {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT)
-                    .body("Patient deleted successfully.");
-        } else {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            failureMsg = "Couldn't delete patient. Contact admin";
+            return MessageConstants.PATIENT_DELETION_SUCCESSFUL.getDescription();
         }
-
-        return ResponseEntity.status(httpStatus)
-                .body(failureMsg);
+        return MessageConstants.PATIENT_DELETION_FAILED.getDescription(); // Ideally should be reaching here.
     }
 }

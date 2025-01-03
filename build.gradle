@@ -24,8 +24,23 @@ java {
 	targetCompatibility = JavaVersion.VERSION_23
 }
 
+sourceSets {
+	integrationTest {
+		java {
+			compileClasspath += main.output + test.output
+			runtimeClasspath += main.output + test.output
+		}
+	}
+}
+
 repositories {
 	mavenCentral()
+}
+
+
+configurations {
+	integrationTestImplementation.extendsFrom(testImplementation)
+	integrationTestRuntimeOnly.extendsFrom(testRuntimeOnly)
 }
 
 dependencies {
@@ -49,6 +64,19 @@ dependencies {
 	}
 }
 
+tasks.register('integrationTest', Test) {
+	if (appProfile == 'dev') {
+		enabled = false
+	}
+	description = "Run integration tests"
+	group = "verification"
+	testClassesDirs = sourceSets.integrationTest.output.classesDirs
+	classpath = sourceSets.integrationTest.runtimeClasspath
+	useJUnitPlatform()
+	mustRunAfter("test")
+}
+check.dependsOn integrationTest
+
 jte {
 	generate()
 	binaryStaticContent = true
@@ -57,25 +85,6 @@ jte {
 tasks.named('test') {
 	useJUnitPlatform()
 }
-/*
-tasks.named('integrationtest') {
-	useJUnitPlatform {
-		includeTags 'integration'
-	}
-}*/
-
-tasks.register('integrationTest', Test) {
-	description = 'Runs integration tests.'
-	group = 'verification'
-	useJUnitPlatform {
-		includeTags 'integration'
-	}
-
-	if (appProfile == 'prod') {
-		shouldRunAfter test // Ensures it runs after unit tests
-	}
-}
-
 
 
 // Do not generate Jar in dev
