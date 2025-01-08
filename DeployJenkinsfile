@@ -39,7 +39,7 @@ pipeline {
                // sshagent(['Local_Jenkins_Deploy']) {
                     bat """
                         cd %REMOTE_DEPLOY_DIR%
-                        docker-compose --profile stage --env-file .env up
+                        docker-compose --profile stage --env-file .env up -d
                     """
                // }
             }
