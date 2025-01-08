@@ -1,17 +1,17 @@
 services:
   app:
-    image: ${DOCKER_REGISTRY}hms-app:${APP_VERSION:-latest}  # Default to 'latest' if no version is specified
+    image: ${DOCKER_REGISTRY}${DOCKER_IMAGE_NAME}:${APP_VERSION:-latest}  # Default to 'latest' if no version is specified
     container_name: 'hms_app'
     build:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "8080:8080"
+      - "8081:8081"
     environment:
       - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
     profiles:
       - "prod"
-      - "test"
+      - "stage"
   db:
     image: 'postgres:latest'
     container_name: 'hms_db'
