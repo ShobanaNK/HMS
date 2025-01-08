@@ -14,6 +14,7 @@ pipeline {
             REMOTE_DEPLOY_DIR = "C:/Users/snksh/OneDrive/Desktop/my/work/HMS/hmsapp" // Deployment directory on localhost
             LOCAL_ENV_FILE = "environment/.env.stage" // Path to local .env file
             LOCAL_COMPOSE_FILE = "compose.yaml" // Path to local docker-compose.yml file
+            SSH_PRIVATE_KEY = credentials('Local_Jenkins_Deploy')  // Use Jenkins credentials plugin
     }
 
     stages {
@@ -25,20 +26,18 @@ pipeline {
 
         stage('Transfer files') {
             steps {
-                sshagent(credentials: ['Local_Jenkins_Deploy']) {
+                // Save the SSH private key to a temporary file
+                    writeFile file: 'C:\\temp\\id_rsa', text: env.SSH_PRIVATE_KEY
                     bat """
-                        echo SSH_AUTH_SOCK: %SSH_AUTH_SOCK%
-                        echo "Checking if SSH agent is running..."
-                        set PATH=%PATH%;C:\\Program Files\\Git\\bin
-                        set GIT_SSH=C:\\Program Files\\Git\\usr\\bin\\ssh.exe
-
-                        // Debugging SSH Agent
-                        ssh -T git@github.com
-                        echo "Attempting file copy..."
+                        set SSH_KEY_FILE=C:\\temp\\id_rsa
+                        echo Setting up SSH private key...
+                        setx GIT_SSH_COMMAND "ssh -i %SSH_KEY_FILE% -o StrictHostKeyChecking=no"
                         scp -o StrictHostKeyChecking=no %LOCAL_COMPOSE_FILE% %REMOTE_USER%@%REMOTE_HOST%:%REMOTE_DEPLOY_DIR%/docker-compose.yaml
                         scp -o StrictHostKeyChecking=no %LOCAL_ENV_FILE% %REMOTE_USER%@%REMOTE_HOST%:%REMOTE_DEPLOY_DIR%/.env
                     """
-                }
+                    // Clean up temporary key file after use
+                    deleteFile 'C:\\temp\\id_rsa'
+                    println "Completed"
             }
         }
 
