@@ -13,14 +13,14 @@ pipeline {
         // always build image using prod profile.
         stage('Build JAR') {
             steps {
-                 sh "./gradlew clean build -Pprofile=prod"
+                 bat "./gradlew clean build -Pprofile=prod"
             }
         }
 
         stage('Build and Push Docker Image with Docker Compose') {
             steps {
                 script {
-                    sh """
+                    bat """
                         docker-compose -f compose.yaml --profile prod --env-file environment/.env.buildimage build
                         docker-compose -f compose.yaml --profile prod --env-file environment/.env.buildimage push
                     """
