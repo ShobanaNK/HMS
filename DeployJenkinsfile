@@ -11,8 +11,8 @@ pipeline {
     environment {
             REMOTE_USER = "snksh"                  // Localhost user (e.g., Jenkins user)
             REMOTE_HOST = "localhost"               // Use localhost as remote machine
-            REMOTE_DEPLOY_DIR = "C:/Users/snksh/OneDrive/Desktop/my/work/HMS/hmsapp" // Deployment directory on localhost
-            LOCAL_ENV_FILE = "environment/.env.stage" // Path to local .env file
+            REMOTE_DEPLOY_DIR = "C:\Users\snksh\OneDrive\Desktop\my\work\HMS\hmsapp" // Deployment directory on localhost
+            LOCAL_ENV_FILE = "environment\.env.stage" // Path to local .env file
             LOCAL_COMPOSE_FILE = "compose.yaml" // Path to local docker-compose.yml file
             SSH_PRIVATE_KEY = credentials('Local_Jenkins_Deploy')  // Use Jenkins credentials plugin
     }
@@ -27,8 +27,8 @@ pipeline {
         stage('Transfer files') {
             steps {
                 bat """
-                        copy %LOCAL_COMPOSE_FILE% %REMOTE_DEPLOY_DIR%/docker-compose.yaml
-                        copy %LOCAL_ENV_FILE% %REMOTE_DEPLOY_DIR%/.env
+                        copy "%LOCAL_COMPOSE_FILE%" "%REMOTE_DEPLOY_DIR%\docker-compose.yaml"
+                        copy "%LOCAL_ENV_FILE%" "%REMOTE_DEPLOY_DIR%\.env"
                 """
                 println "Completed"
             }
