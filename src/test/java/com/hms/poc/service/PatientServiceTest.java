@@ -13,6 +13,9 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,11 +42,12 @@ class PatientServiceTest {
 
     @BeforeEach
     void setUp() {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
         patients = List.of(
-                new Patient(1L, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null, null),
-                new Patient(2L, "Patient 2", "23/08/1990", "Female", "cds2-ffdf-2323-1111", null, null),
-                new Patient(3L, "Patient 3", "23/08/1990", "Female", "cds2-ffdf-2323-1111", null, null),
-                new Patient(4L, "Patient 4", "23/08/1980", "Male", "cds2-cccx-3465-1111", null, null )
+                new Patient(1L, "Patient 1", Date.valueOf(LocalDate.parse("1990/10/10", formatter)), "Male", "abc1-xyc2-2323-2323", null, null),
+                new Patient(2L, "Patient 2", Date.valueOf(LocalDate.parse("1990/08/23", formatter)), "Female", "cds2-ffdf-2323-1111", null, null),
+                new Patient(3L, "Patient 3", Date.valueOf(LocalDate.parse("1990/08/23", formatter)), "Female", "cds2-ffdf-2323-1111", null, null),
+                new Patient(4L, "Patient 4", Date.valueOf(LocalDate.parse("1980/08/23", formatter)), "Male", "cds2-cccx-3465-1111", null, null )
         );
     }
 

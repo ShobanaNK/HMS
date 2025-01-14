@@ -9,6 +9,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,8 +39,9 @@ class PatientEntityMapperTest {
     @DisplayName("Test Partial mapping of Patient dto to patient entity")
     @Test
     void testPatientMapper() {
-        Patient patient = new Patient(1L, "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null, null);
-        PatientDto patientDto = new PatientDto(Optional.of(1L), "Patient 2", null, null, null, null);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+        Patient patient = new Patient(1L, "Patient 1", Date.valueOf(LocalDate.parse("1990/10/10", formatter)), "Male", "abc1-xyc2-2323-2323", null, null);
+        PatientDto patientDto = new PatientDto(Optional.of(1L), "Patient 2", null, null, null, null, null);
 
         Patient updatedPatient = patientEntityMapper.mergeDTOtoPatient(patientDto, patient);
         System.out.println(patientDto);

@@ -8,6 +8,7 @@ public record PatientDto(
         String dob,
         String gender,
         String aadharId,
+        String deletedByName,
         Optional<String> deletedDate
 ) { }
 

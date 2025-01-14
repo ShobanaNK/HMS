@@ -9,6 +9,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
 @SpringBootApplication
 @EnableWebMvc
 public class PocApplication {
@@ -28,8 +32,10 @@ public class PocApplication {
 	public CommandLineRunner init_db(PatientDBRepository patientDBRepository) {
 		return args -> {
 			System.out.println("Conditional CommandLineRunner running!- db initi");
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+			Date dob = Date.valueOf(LocalDate.parse("1990/10/14", formatter));
 			patientDBRepository.save(
-					new Patient(null,"Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null, null)
+					new Patient(null,"Patient 1", dob, "Male", "abc1-xyc2-2323-2323", null, null)
 			);
 		};
 	}

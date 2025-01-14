@@ -13,6 +13,9 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -63,7 +66,7 @@ class PatientManagementIntegrationTest {
         String addPatientJson = """
                     {
                         "name": "Test Patient 1",
-                        "dob": "10/12/2012",
+                        "dob": "2012/12/10",
                         "gender": "Male",
                         "aadharId": "1234-1235-4353-2324"
                     }
@@ -93,7 +96,8 @@ class PatientManagementIntegrationTest {
         String geturl = baseUrl + "/{id}";
 
         // Setup Patient to test via repository
-        Patient patient = new Patient(null, "Test Patient 2", "12/12/2020","Female", "8907-1234-6579-2345", null, null);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+        Patient patient = new Patient(null, "Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
         Patient patientToTest = patientRepository.save(patient);
         // Make sure the created patient is cleanedup
         createdPatientIds.add(patientToTest.id().toString());
@@ -113,7 +117,8 @@ class PatientManagementIntegrationTest {
     void testUpdatePatient() {
 
         // Setup Patient to test via repository
-        Patient patient = new Patient(null, "Test Patient 2", "12/12/2020","Female", "8907-1234-6579-2345", null, null);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+        Patient patient = new Patient(null, "Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
         Patient patientToTest = patientRepository.save(patient);
 
         // Make sure the created patient is cleanedup
@@ -123,7 +128,7 @@ class PatientManagementIntegrationTest {
         String updatePatientJson = """
                     {
                         "name": "Test Patient 2",
-                        "dob": "10/12/2022"
+                        "dob": "2022/12/10"
                     }
                 """;
 
@@ -132,7 +137,7 @@ class PatientManagementIntegrationTest {
         // Assertions: Verify the update was successful
         assertThat(updateResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
         String responseBody = updateResponse.getBody();
-        assertThat(responseBody).contains("10/12/2022");
+        assertThat(responseBody).contains("2022/12/10");
         assertThat(extractPatientId(responseBody)).isEqualTo(patientToTest.id().toString());
 
         // Test update failure when id in request doesn't match that in payload.
@@ -196,7 +201,8 @@ class PatientManagementIntegrationTest {
     @Test
     void testDeletePatient() {
         // Setup Patient to test via repository
-        Patient patient = new Patient(null, "Test Patient 2", "12/12/2020","Female", "8907-1234-6579-2345", null, null);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+        Patient patient = new Patient(null, "Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
         Patient patientToTest = patientRepository.save(patient);
 
         // Make sure the created patient is cleanedup
@@ -231,12 +237,13 @@ class PatientManagementIntegrationTest {
     @Test
     void testGetPatients() {
         // test setup
-        Patient patient1 = new Patient(null, "Test Patient 1", "12/12/2020","Female", "8907-1234-6579-2345", null, null);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+        Patient patient1 = new Patient(null, "INT Test Patient 1", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
         Patient patientToTest1 = patientRepository.save(patient1);
         // Make sure the created patient is cleanedup
         createdPatientIds.add(patientToTest1.id().toString());
 
-        Patient patient2 = new Patient(null, "Test Patient 2", "12/12/2022","Male", "8907-1234-6579-2367", null, null);
+        Patient patient2 = new Patient(null, "INT Test Patient 2", Date.valueOf(LocalDate.parse("2022/12/12", formatter)),"Male", "8907-1234-6579-2367", null, null);
         Patient patientToTest2 = patientRepository.save(patient2);
         // Make sure the created patient is cleanedup
         createdPatientIds.add(patientToTest2.id().toString());
@@ -246,8 +253,8 @@ class PatientManagementIntegrationTest {
         // verification
         assertThat(getResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
         String responseBody = getResponse.getBody();
-        assertThat(responseBody).contains("Test Patient 1");
-        assertThat(responseBody).contains("Test Patient 2");
+        assertThat(responseBody).contains("INT Test Patient 1");
+        assertThat(responseBody).contains("INT Test Patient 2");
 
         // delete patient 1
         patientRepository.softDelete(patientToTest1.id());
@@ -261,8 +268,8 @@ class PatientManagementIntegrationTest {
         System.out.println(responseBody);
         assertThat(responseBody)
                 .withFailMessage("deleted patients should not be fetched when includeDeleted is false")
-                .doesNotContain("Test Patient 1");
-        assertThat(responseBody).contains("Test Patient 2");
+                .doesNotContain("INT Test Patient 1");
+        assertThat(responseBody).contains("INT Test Patient 2");
 
         // Test with deleted flag true
         getResponse = restTemplate.exchange(baseUrl + "?includeDeleted=True", HttpMethod.GET, null, String.class);
@@ -272,8 +279,8 @@ class PatientManagementIntegrationTest {
         responseBody = getResponse.getBody();
         assertThat(responseBody)
                 .withFailMessage("deleted patients should be fetched when includeDeleted is true")
-                .contains("Test Patient 1");
-        assertThat(responseBody).contains("Test Patient 2");
+                .contains("INT Test Patient 1");
+        assertThat(responseBody).contains("INT Test Patient 2");
     }
 
     private String extractPatientId(String responseBody) {

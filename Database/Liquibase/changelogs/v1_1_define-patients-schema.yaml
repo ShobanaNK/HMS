@@ -19,7 +19,7 @@ databaseChangeLog:
                     nullable: false
               - column:
                   name: "dob"
-                  type: "varchar(60)"
+                  type: "DATE"
                   constraints:
                     nullable: false
               - column:
@@ -37,7 +37,7 @@ databaseChangeLog:
                   type: "varchar(60)"
               - column:
                   name: "deleted_on"
-                  type: "varchar(60)"
+                  type: "TIMESTAMPTZ"
       rollback:
         - dropTable:
             tableName: "patient"
