@@ -18,10 +18,13 @@
 <h1>HMS</h1>
 
 <form hx-get="/patients" hx-target="#response" hx-swap="innerHTML">
-    <label>
-        <input type="checkbox" name="includeDeleted" value="true"> Include Deleted
-    </label>
-    <button type="submit">List Patients</button>
+    <div class="form-group">
+        <label class="form-label" for="includeDeleted">Include Deleted</label>
+        <input type="checkbox" name="includeDeleted" id="includeDeleted" value="true">
+    </div>
+    <div class="form-buttons">
+        <button type="submit" class="form-control">List Patients</button>
+    </div>
 </form>
 <div id="response">
     <!-- Dynamic content will load here -->
