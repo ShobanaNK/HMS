@@ -3,6 +3,7 @@ package com.hms.poc.utilities;
 public enum MessageConstants {
     ADD_PATIENT_WITH_ID("Patient Id should be null - Please use Update instead of add to edit an existing patient"),
     PATIENT_DELETION_SUCCESSFUL("Patient deleted successfully."),
+    PATIENT_UPDATE_SUCCESSFUL("Patient updated successfully."),
     PATIENT_DELETION_FAILED("Patient cannot be deleted."),
     PATIENT_ID_MISMATCH_REQUEST("Input patient Id does not match the patient entity Id."),
     PATIENT_ALREADY_DELETED_UPDATE("Patient is marked deleted. Cannot update deleted patient."),

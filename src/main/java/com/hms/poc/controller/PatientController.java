@@ -18,6 +18,9 @@ import com.hms.poc.utilities.Exceptions.AccessException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.servlet.ModelAndView;
+
+import java.util.List;
 
 @OpenAPIDefinition(
         info = @Info(
@@ -26,7 +29,7 @@ import org.slf4j.LoggerFactory;
                 version = "v1.0"
         ))
 @RestController
-@RequestMapping("/api/patients")
+@RequestMapping("/patients")
 public class PatientController extends HMSController{
 
     private final PatientService patientService;
@@ -43,26 +46,29 @@ public class PatientController extends HMSController{
     @Operation(summary = "Get All Patient", description = "Gets all patients info. Deleted patients will be flagged isDeleted = true.")
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public Iterable<PatientDto> getAllPatients( @RequestParam(defaultValue = "true") Boolean includeDeleted) {
+    public ModelAndView getAllPatients( @RequestParam(defaultValue = "false") Boolean includeDeleted) {
 
         boolean isAuthorised = hmsSecurityService.isAuthorised("Test","VIEW_ALL_PATIENTS");
         if (!isAuthorised) throw new AccessException("VIEW_ALL_PATIENTS");
-
+        List<PatientDto> patientDtoList= patientService.getPatients(includeDeleted);
         logger.info("Getting all patients...");
-        return patientService.getPatients(includeDeleted);
+        //return patientService.getPatients(includeDeleted);
+        ModelAndView mav = new ModelAndView();
+        mav.addObject("patientList", patientDtoList);
+        mav.setViewName("templates/patientsList");
+
+        return mav;
     }
 
     @Operation(summary = "Get a patient", description = "Gets the patient info corresponding to given id. If the patient is deleted, isDeleted will be marked true. ")
     @GetMapping("/{patientId}")
-    public ResponseEntity<PatientDto> getPatient(
+    public ModelAndView getPatient(
             @Parameter(description = "ID of the patient to be retrieved", required = true) @PathVariable Long patientId) {
         PatientDto patientDto = patientService.getPatientById(patientId);
-
-        if (patientDto != null) {
-            return ResponseEntity.ok(patientDto);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
+        ModelAndView mav = new ModelAndView();
+        mav.addObject("patient", patientDto);
+        mav.setViewName("templates/ViewUpdatePatient");
+        return mav;
     }
 
     /**
@@ -94,10 +100,15 @@ public class PatientController extends HMSController{
     @Operation(summary = "Update Patient", description = "Updates the patient info corresponding to given id. Partial update supported. If the patient is marked Deleted in the system, the patient cannot be updated. isDeleted flag cannot be updated")
     @PutMapping("/{patientId}")
     @ResponseStatus(HttpStatus.OK)
-    public PatientDto updatePatient(
+    public ModelAndView updatePatient(
             @Parameter(description = "ID of the patient to be retrieved", required = true) @PathVariable Long patientId,
             @RequestBody PatientDto patient) {
-        return patientService.updatePatient(patientId, patient);
+        PatientDto patientDto = patientService.updatePatient(patientId, patient);
+        ModelAndView mav = new ModelAndView();
+        mav.addObject("patient", patientDto);
+        mav.addObject("message", MessageConstants.PATIENT_UPDATE_SUCCESSFUL.getDescription());
+        mav.setViewName("templates/ViewUpdatePatient");
+        return mav;
     }
 
     @Operation(summary = "Delete Patient", description = "Deletes the patient info corresponding to given id. Marks the patient as deleted inside the system. No further operations are permitted on the patient.")
