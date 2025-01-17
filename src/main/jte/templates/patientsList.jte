@@ -3,7 +3,7 @@
 
 @param List<PatientDto> patientList
 @param String message
-<h1>Patients List</h1>
+<h2>Patients List</h2>
     <h3>${message}</h3>
 <table border="1">
     <thead>

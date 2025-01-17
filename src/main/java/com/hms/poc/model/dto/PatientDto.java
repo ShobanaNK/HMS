@@ -1,7 +1,5 @@
 package com.hms.poc.model.dto;
 
-import org.jooq.False;
-
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
@@ -30,11 +28,6 @@ public record PatientDto(
 
     public Boolean getDeletedFlag() {
         return deletedDate.isPresent()? true: false;
-        /*if (deletedDate.isEmpty()) {
-            return false;
-        } else {
-            return true;
-        }*/
     }
 
     public Long getId() {

@@ -52,7 +52,6 @@ public class PatientController extends HMSController{
         if (!isAuthorised) throw new AccessException("VIEW_ALL_PATIENTS");
         List<PatientDto> patientDtoList= patientService.getPatients(includeDeleted);
         logger.info("Getting all patients...");
-        //return patientService.getPatients(includeDeleted);
         ModelAndView mav = new ModelAndView();
         mav.addObject("patientList", patientDtoList);
         mav.setViewName("templates/patientsList");

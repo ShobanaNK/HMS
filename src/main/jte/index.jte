@@ -13,19 +13,30 @@
     @endif
     <title>${page.title()}</title>
     <script src="https://unpkg.com/htmx.org"></script>
+    <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
 <h1>HMS</h1>
 
 <form hx-get="/patients" hx-target="#response" hx-swap="innerHTML">
+    <table>
+        <tr>
+        <td>
     <div class="form-group">
         <label class="form-label" for="includeDeleted">Include Deleted</label>
         <input type="checkbox" name="includeDeleted" id="includeDeleted" value="true">
     </div>
+        </td>
+        <td>
     <div class="form-buttons">
         <button type="submit" class="form-control">List Patients</button>
     </div>
-    <button hx-get="/patients/addPatientForm" hx-target="#response" class="button">Add Patient</button>
+        </td>
+        <td>
+    <button hx-get="/patients/addPatientForm" hx-target="#response" class="button">Add New Patient</button>
+        </td>
+        </tr>
+    </table>
 </form>
 <div id="response">
     <!-- Dynamic content will load here -->

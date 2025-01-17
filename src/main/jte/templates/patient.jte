@@ -32,12 +32,16 @@
     </div>
 
     <div class="form-buttons">
-        <button type="submit" id="saveButton" class="form-control"  disabled="${isUpdate ? patient.getDeletedFlag() : false}">
-            ${isUpdate ? "Update Patient" : "Add Patient"}
-        </button>
+        @if(!isUpdate || !patient.getDeletedFlag())
+            <button type="submit" id="saveButton" class="form-control"  disabled="${isUpdate ? patient.getDeletedFlag() : false}">
+                ${isUpdate ? "Update" : "Add"}
+            </button>
+        @elseif(patient.getDeletedFlag())
+            Note: Patient deleted in system and cannot be updated.
+        @endif
         @if(isUpdate && !patient.getDeletedFlag())
             <button hx-delete="/patients/${patient.getId()}" hx-target="#response" class="button">
-                Delete Patient
+                Delete
             </button>
         @endif
     </div>
