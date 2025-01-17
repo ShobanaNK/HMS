@@ -25,6 +25,7 @@
     <div class="form-buttons">
         <button type="submit" class="form-control">List Patients</button>
     </div>
+    <button hx-get="/patients/addPatientForm" hx-target="#response" class="button">Add Patient</button>
 </form>
 <div id="response">
     <!-- Dynamic content will load here -->

@@ -2,14 +2,14 @@ package com.hms.poc.controller;
 
 import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.service.HMSSecurityService;
-import com.hms.poc.utilities.Exceptions.HMSBadParams;
+import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
 import com.hms.poc.utilities.MessageConstants;
+import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.info.Info;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.hms.poc.controller.common.HMSController;
@@ -67,7 +67,8 @@ public class PatientController extends HMSController{
         PatientDto patientDto = patientService.getPatientById(patientId);
         ModelAndView mav = new ModelAndView();
         mav.addObject("patient", patientDto);
-        mav.setViewName("templates/ViewUpdatePatient");
+        mav.addObject("isUpdate", true);
+        mav.setViewName("templates/patient");
         return mav;
     }
 
@@ -80,15 +81,14 @@ public class PatientController extends HMSController{
     @Operation(summary = "Add Patient", description = "Adds new patient. id should be set to null.")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PatientDto addPatient(@RequestBody PatientDto patient) {
-        if (patient.id().isPresent()) {
-            throw new HMSBadParams(MessageConstants.ADD_PATIENT_WITH_ID.getDescription());
-            //httpStatus = HttpStatus.BAD_REQUEST;
-            //failureMsg = "Patient Id should be null - Please use Update instead of add to edit an existing patient";
-        } else {
-            PatientDto newPatient = patientService.addPatient(patient);
-            return newPatient;
-        }
+    public ModelAndView addPatient(@RequestBody PatientDto patient) {
+        PatientDto newPatient = patientService.addPatient(patient);
+        ModelAndView mav = new ModelAndView();
+        mav.setViewName("templates/patient");
+        mav.addObject("isUpdate", true);
+        mav.addObject("patient", newPatient);
+        mav.addObject("message", MessageConstants.PATIENT_ADD_SUCCESSFUL.getDescription());
+        return mav;
     }
 
     /**
@@ -98,27 +98,49 @@ public class PatientController extends HMSController{
      * @return updated Patient data.
      */
     @Operation(summary = "Update Patient", description = "Updates the patient info corresponding to given id. Partial update supported. If the patient is marked Deleted in the system, the patient cannot be updated. isDeleted flag cannot be updated")
-    @PutMapping("/{patientId}")
+    @PostMapping("/{patientId}")
     @ResponseStatus(HttpStatus.OK)
     public ModelAndView updatePatient(
             @Parameter(description = "ID of the patient to be retrieved", required = true) @PathVariable Long patientId,
             @RequestBody PatientDto patient) {
-        PatientDto patientDto = patientService.updatePatient(patientId, patient);
         ModelAndView mav = new ModelAndView();
-        mav.addObject("patient", patientDto);
-        mav.addObject("message", MessageConstants.PATIENT_UPDATE_SUCCESSFUL.getDescription());
-        mav.setViewName("templates/ViewUpdatePatient");
+        try {
+            PatientDto patientDto = patientService.updatePatient(patientId, patient);
+            mav.addObject("patient", patientDto);
+            mav.addObject("message", MessageConstants.PATIENT_UPDATE_SUCCESSFUL.getDescription());
+        } catch (OperationNotPermitted ex) {
+            mav.addObject("message", ex.getHMSMessageString());
+        }
+        mav.addObject("isUpdate", true);
+        mav.setViewName("templates/patient");
         return mav;
     }
 
     @Operation(summary = "Delete Patient", description = "Deletes the patient info corresponding to given id. Marks the patient as deleted inside the system. No further operations are permitted on the patient.")
     @DeleteMapping("/{patientId}")
     @ResponseStatus(HttpStatus.OK)
-    public String deletePatient(
+    public ModelAndView deletePatient(
             @Parameter(description = "ID of the patient to be deleted", required = true) @PathVariable Long patientId) {
+        ModelAndView mav = new ModelAndView();
         if (patientService.deletePatient(patientId) > 0) {
-            return MessageConstants.PATIENT_DELETION_SUCCESSFUL.getDescription();
+            mav.addObject("message", MessageConstants.PATIENT_DELETION_SUCCESSFUL.getDescription());
+            PatientDto patientDto = patientService.getPatientById(patientId);
+            mav.addObject("patient", patientDto);
+        } else {
+            mav.addObject("message", MessageConstants.PATIENT_DELETION_FAILED.getDescription());
         }
-        return MessageConstants.PATIENT_DELETION_FAILED.getDescription(); // Ideally should be reaching here.
+        mav.addObject("isUpdate", true);
+        mav.setViewName("templates/patient");
+        return mav;
+    }
+
+    @GetMapping("/addPatientForm")
+    @Hidden
+    public ModelAndView addPatientForm() {
+        ModelAndView mav = new ModelAndView();
+        mav.addObject("isUpdate", false);
+        mav.setViewName("templates/patient");
+        return mav;
     }
 }
+
