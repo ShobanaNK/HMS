@@ -4,6 +4,7 @@ import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.service.HMSSecurityService;
 import com.hms.poc.service.PatientService;
 import com.hms.poc.utilities.Exceptions.AccessException;
+import com.hms.poc.utilities.ViewConstants;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,7 +56,7 @@ class PatientControllerTest {
         when(patientService.getPatients(true)).thenReturn(patients);
         when(hmsSecurityService.isAuthorised(user, "VIEW_ALL_PATIENTS")).thenReturn(true);
         // converting the Iterable to List
-        assertEquals(patients.size(), ((List<PatientDto>)patientController.getAllPatients(true)).size());
+        assertEquals(ViewConstants.PATIENT_LIST_VIEW.getDescription(), ((ModelAndView)patientController.getAllPatients(true)).getViewName());
     }
 
     @DisplayName("Patient Controller - all patients - with not access")

@@ -45,8 +45,7 @@ class PatientManagementIntegrationTest {
     @BeforeEach
     void setUp() {
         // Set the base URL before each test
-        baseUrl = "http://localhost:" + port + "/api/patients";
-        System.out.println(baseUrl);
+        baseUrl = "http://localhost:" + port + "/patients";
     }
 
     @AfterEach
@@ -65,7 +64,7 @@ class PatientManagementIntegrationTest {
         // Add a patient using JSON
         String addPatientJson = """
                     {
-                        "name": "Test Patient 1",
+                        "name": "INT Test Patient 1",
                         "dob": "2012/12/10",
                         "gender": "Male",
                         "aadharId": "1234-1235-4353-2324"
@@ -78,11 +77,10 @@ class PatientManagementIntegrationTest {
 
         // API call
         ResponseEntity<String> addResponse = restTemplate.postForEntity(baseUrl, request, String.class);
-
         // check for status code, patient id and name match.
         assertThat(addResponse.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         String responseBody = addResponse.getBody();
-        assertThat(responseBody).contains("Test Patient 1");
+        assertThat(responseBody).contains("INT Test Patient 1");
         String patientId = extractPatientId(responseBody);
         assertThat(patientId).isNotEmpty();
 
@@ -97,7 +95,7 @@ class PatientManagementIntegrationTest {
 
         // Setup Patient to test via repository
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
-        Patient patient = new Patient(null, "Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
+        Patient patient = new Patient(null, "INT Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
         Patient patientToTest = patientRepository.save(patient);
         // Make sure the created patient is cleanedup
         createdPatientIds.add(patientToTest.id().toString());
@@ -108,7 +106,7 @@ class PatientManagementIntegrationTest {
         // check status and content for name and id.
         assertThat(getResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
         String responseBody = getResponse.getBody();
-        assertThat(responseBody).contains("Test Patient 2");
+        assertThat(responseBody).contains("INT Test Patient 2");
         assertThat(extractPatientId(responseBody)).isEqualTo(patientToTest.id().toString());
 
     }
@@ -118,7 +116,7 @@ class PatientManagementIntegrationTest {
 
         // Setup Patient to test via repository
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
-        Patient patient = new Patient(null, "Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
+        Patient patient = new Patient(null, "INT Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
         Patient patientToTest = patientRepository.save(patient);
 
         // Make sure the created patient is cleanedup
@@ -127,7 +125,7 @@ class PatientManagementIntegrationTest {
         // Update patient
         String updatePatientJson = """
                     {
-                        "name": "Test Patient 2",
+                        "name": "INT Test Patient 2",
                         "dob": "2022/12/10"
                     }
                 """;
@@ -144,7 +142,7 @@ class PatientManagementIntegrationTest {
         updatePatientJson = """
                     {
                         "id": 10001,
-                        "name": "Test Patient 2",
+                        "name": "INT Test Patient 2",
                         "gender": "Male"
                     }
                 """;
@@ -154,7 +152,6 @@ class PatientManagementIntegrationTest {
                 .withFailMessage("Update should failure when id in request doesn't match that in payload.")
                 .isEqualTo(HttpStatus.BAD_REQUEST);
         responseBody = updateResponse.getBody();
-        System.out.println(updateResponse);
         assertThat(responseBody)
                 .withFailMessage("Update should failure when id in request doesn't match that in payload.")
                 .contains(MessageConstants.PATIENT_ID_MISMATCH_REQUEST.getDescription());
@@ -164,7 +161,7 @@ class PatientManagementIntegrationTest {
 
         updatePatientJson = """
                     {
-                        "name": "Test Patient 2",
+                        "name": "INT Test Patient 2",
                         "gender": "Male"
                     }
                 """;
@@ -172,9 +169,8 @@ class PatientManagementIntegrationTest {
         // Assertions: Verify the update was not performed
         assertThat(updateResponse.getStatusCode())
                 .withFailMessage("Soft deleted patients should not be updated.")
-                .isEqualTo(HttpStatus.FORBIDDEN);
+                .isEqualTo(HttpStatus.OK);
         responseBody = updateResponse.getBody();
-        System.out.println(updateResponse);
         assertThat(responseBody)
                 .withFailMessage("Soft deleted patients should not be updated.")
                 .contains(MessageConstants.PATIENT_ALREADY_DELETED_UPDATE.getDescription());
@@ -195,14 +191,14 @@ class PatientManagementIntegrationTest {
         HttpEntity<String> updateRequest = new HttpEntity<>(updatePatientJson, headers);
 
         // API call
-        return restTemplate.exchange(putUrl, HttpMethod.PUT, updateRequest, String.class, patientId);
+        return restTemplate.exchange(putUrl, HttpMethod.POST, updateRequest, String.class, patientId);
     }
 
     @Test
     void testDeletePatient() {
         // Setup Patient to test via repository
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
-        Patient patient = new Patient(null, "Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
+        Patient patient = new Patient(null, "INT Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
         Patient patientToTest = patientRepository.save(patient);
 
         // Make sure the created patient is cleanedup
@@ -265,7 +261,6 @@ class PatientManagementIntegrationTest {
         // verification
         assertThat(getResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
         responseBody = getResponse.getBody();
-        System.out.println(responseBody);
         assertThat(responseBody)
                 .withFailMessage("deleted patients should not be fetched when includeDeleted is false")
                 .doesNotContain("INT Test Patient 1");
@@ -286,8 +281,9 @@ class PatientManagementIntegrationTest {
     private String extractPatientId(String responseBody) {
         // Logic to extract ID from the response JSON
         // Assuming the response contains a field "id"
-        int idStartIndex = responseBody.indexOf("\"id\":") + 5;
-        int idEndIndex = responseBody.indexOf(",", idStartIndex);
+        // hx-post="/patients/56"
+        int idStartIndex = responseBody.indexOf("hx-post") + 19;
+        int idEndIndex = responseBody.indexOf("\"", idStartIndex);
         return responseBody.substring(idStartIndex, idEndIndex).trim();
     }
 }

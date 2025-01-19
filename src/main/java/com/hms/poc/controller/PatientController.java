@@ -4,6 +4,7 @@ import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.service.HMSSecurityService;
 import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
 import com.hms.poc.utilities.MessageConstants;
+import com.hms.poc.utilities.ViewConstants;
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
@@ -54,7 +55,7 @@ public class PatientController extends HMSController{
         logger.info("Getting all patients...");
         ModelAndView mav = new ModelAndView();
         mav.addObject("patientList", patientDtoList);
-        mav.setViewName("templates/patientsList");
+        mav.setViewName(ViewConstants.PATIENT_LIST_VIEW.getDescription());
 
         return mav;
     }
@@ -67,7 +68,7 @@ public class PatientController extends HMSController{
         ModelAndView mav = new ModelAndView();
         mav.addObject("patient", patientDto);
         mav.addObject("isUpdate", true);
-        mav.setViewName("templates/patient");
+        mav.setViewName(ViewConstants.PATIENT_DETAIL_VIEW.getDescription());
         return mav;
     }
 
@@ -83,7 +84,7 @@ public class PatientController extends HMSController{
     public ModelAndView addPatient(@RequestBody PatientDto patient) {
         PatientDto newPatient = patientService.addPatient(patient);
         ModelAndView mav = new ModelAndView();
-        mav.setViewName("templates/patient");
+        mav.setViewName(ViewConstants.PATIENT_DETAIL_VIEW.getDescription());
         mav.addObject("isUpdate", true);
         mav.addObject("patient", newPatient);
         mav.addObject("message", MessageConstants.PATIENT_ADD_SUCCESSFUL.getDescription());
@@ -109,9 +110,10 @@ public class PatientController extends HMSController{
             mav.addObject("message", MessageConstants.PATIENT_UPDATE_SUCCESSFUL.getDescription());
         } catch (OperationNotPermitted ex) {
             mav.addObject("message", ex.getHMSMessageString());
+            mav.addObject("patient", patient);
         }
         mav.addObject("isUpdate", true);
-        mav.setViewName("templates/patient");
+        mav.setViewName(ViewConstants.PATIENT_DETAIL_VIEW.getDescription());
         return mav;
     }
 
@@ -129,7 +131,7 @@ public class PatientController extends HMSController{
             mav.addObject("message", MessageConstants.PATIENT_DELETION_FAILED.getDescription());
         }
         mav.addObject("isUpdate", true);
-        mav.setViewName("templates/patient");
+        mav.setViewName(ViewConstants.PATIENT_DETAIL_VIEW.getDescription());
         return mav;
     }
 
@@ -138,7 +140,7 @@ public class PatientController extends HMSController{
     public ModelAndView addPatientForm() {
         ModelAndView mav = new ModelAndView();
         mav.addObject("isUpdate", false);
-        mav.setViewName("templates/patient");
+        mav.setViewName(ViewConstants.PATIENT_DETAIL_VIEW.getDescription());
         return mav;
     }
 }
