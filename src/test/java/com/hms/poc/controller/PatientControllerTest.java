@@ -1,6 +1,6 @@
 package com.hms.poc.controller;
 
-import com.hms.poc.model.dto.PatientDto;
+import com.hms.poc.model.PatientProjection;
 import com.hms.poc.service.HMSSecurityService;
 import com.hms.poc.service.PatientService;
 import com.hms.poc.utilities.Exceptions.AccessException;
@@ -14,9 +14,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,31 +40,50 @@ class PatientControllerTest {
     @Mock
     HMSSecurityService hmsSecurityService;
 
-    private List<PatientDto> patients = new ArrayList<>();
+    private List<PatientProjection> patients = new ArrayList<>();
     private final String user = "Test";
 
     @BeforeEach
     void setUp() {
         // Set up the test data.
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+
+        // Convert the LocalDate to java.sql.Date
+
+       /* PatientProjection patient = mock(PatientProjection.class);
+
+        when(patient.getId()).thenReturn(1L);
+        when(patient.getName()).thenReturn("Patient 1");
+        LocalDate localDate = LocalDate.parse("1990/10/10", formatter);
+        Date sqlDate = Date.valueOf(localDate);
+        when(patient.getDob()).thenReturn(sqlDate);
+        when(patient.getGender()).thenReturn("Male");
+        when(patient.getAadharId()).thenReturn("abc1-xyc2-2323-2323");
+        when(patient.getDeletedOn()).thenReturn(null);
+
+        patients.add(patient);*/
+
+        LocalDate localDate = LocalDate.parse("1990/10/10", formatter);
+        LocalDate localDate2 = LocalDate.parse("1990/08/23", formatter);
         patients = List.of(
-                new PatientDto(Optional.of(1L), "Patient 1", "10/10/1990", "Male", "abc1-xyc2-2323-2323", null, null),
-                new PatientDto(Optional.of(2L), "Patient 2", "23/08/1990", "Female", "cds2-ffdf-2323-1111", null, null)
+                new PatientProjection(1L, "Patient 1", Date.valueOf(localDate), "Male", "abc1-xyc2-2323-2323", null),
+                new PatientProjection(2L, "Patient 2", Date.valueOf(localDate2), "Female", "cds2-ffdf-2323-1111", null)
         );
     }
 
     @DisplayName("Patient Controller - all patients - with Access")
     @Test
     void getAllPatients_shouldAccessAllPatientsWithAccess() {
-        when(patientService.getPatients(true)).thenReturn(patients);
+        when(patientService.getPatients(true, "", "", "")).thenReturn(patients);
         when(hmsSecurityService.isAuthorised(user, "VIEW_ALL_PATIENTS")).thenReturn(true);
         // converting the Iterable to List
-        assertEquals(ViewConstants.PATIENT_LIST_VIEW.getDescription(), ((ModelAndView)patientController.getAllPatients(true)).getViewName());
+        assertEquals(ViewConstants.PATIENT_LIST_VIEW.getDescription(), ((ModelAndView)patientController.getAllPatients(true, "", "", "")).getViewName());
     }
 
     @DisplayName("Patient Controller - all patients - with not access")
     @Test
     void getAllPatients_shouldThrowExceptionWithNoAccess() {
         when(hmsSecurityService.isAuthorised(user, "VIEW_ALL_PATIENTS")).thenReturn(false);
-        assertThrows(AccessException.class, () -> patientController.getAllPatients(true));
+        assertThrows(AccessException.class, () -> patientController.getAllPatients(true, "", "", ""));
     }
 }

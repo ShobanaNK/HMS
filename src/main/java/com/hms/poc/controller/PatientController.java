@@ -1,15 +1,15 @@
 package com.hms.poc.controller;
 
+import com.hms.poc.model.PatientProjection;
 import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.service.HMSSecurityService;
 import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
 import com.hms.poc.utilities.MessageConstants;
 import com.hms.poc.utilities.ViewConstants;
 import io.swagger.v3.oas.annotations.Hidden;
-import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.info.Info;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,12 +23,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
 
-@OpenAPIDefinition(
-        info = @Info(
-                title = "Patient Management API",
-                description = "This is the API documentation for the Patient Management System.",
-                version = "v1.0"
-        ))
+@Tag(name = "Patient", description = "Operations related to patients")
 @RestController
 @RequestMapping("/patients")
 public class PatientController extends HMSController{
@@ -47,14 +42,24 @@ public class PatientController extends HMSController{
     @Operation(summary = "Get All Patient", description = "Gets all patients info. Deleted patients will be flagged isDeleted = true.")
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public ModelAndView getAllPatients( @RequestParam(defaultValue = "false") Boolean includeDeleted) {
+    public ModelAndView getAllPatients(
+            @RequestParam(defaultValue = "false") Boolean includeDeleted,
+            @RequestParam(defaultValue = "") String namePattern,
+            @RequestParam(defaultValue = "") String gender,
+            @RequestParam(defaultValue = "") String aadharIdPattern
+    ) {
 
         boolean isAuthorised = hmsSecurityService.isAuthorised("Test","VIEW_ALL_PATIENTS");
         if (!isAuthorised) throw new AccessException("VIEW_ALL_PATIENTS");
-        List<PatientDto> patientDtoList= patientService.getPatients(includeDeleted);
+        List<PatientProjection> patientProjectionList= patientService.getPatients(
+                                                            includeDeleted,
+                                                            namePattern,
+                                                            gender,
+                                                            aadharIdPattern);
         logger.info("Getting all patients...");
+        logger.info(patientProjectionList.toString());
         ModelAndView mav = new ModelAndView();
-        mav.addObject("patientList", patientDtoList);
+        mav.addObject("patientList", patientProjectionList);
         mav.setViewName(ViewConstants.PATIENT_LIST_VIEW.getDescription());
 
         return mav;

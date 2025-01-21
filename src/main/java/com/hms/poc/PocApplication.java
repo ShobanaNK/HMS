@@ -2,6 +2,8 @@ package com.hms.poc;
 
 import com.hms.poc.model.entity.Patient;
 import com.hms.poc.repository.PatientDBRepository;
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.info.Info;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -11,8 +13,13 @@ import org.springframework.context.annotation.Bean;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-
-@SpringBootApplication
+@OpenAPIDefinition(
+		info = @Info(
+				title = "Patient Management API",
+				description = "This is the API documentation for the Patient Management System.",
+				version = "v1.0"
+		))
+@SpringBootApplication(scanBasePackages = "com.hms.poc")
 public class PocApplication {
 
 	public static void main(String[] args) {
@@ -35,6 +42,7 @@ public class PocApplication {
 			patientDBRepository.save(
 					new Patient(null,"Patient 1", dob, "Male", "123234567898", null, null)
 			);
+			System.out.println("inserted test data successfully");
 		};
 	}
 

@@ -1,9 +1,9 @@
 package com.hms.poc.service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.hms.poc.model.PatientProjection;
 import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.repository.PatientDBRepository;
 import com.hms.poc.service.mapper.PatientEntityMapper;
@@ -37,14 +37,8 @@ public class PatientService {
      *
      * @return List of patients
      */
-     public List<PatientDto> getPatients(Boolean includeDeleted) {
-         List<Patient> patients;
-         if (includeDeleted) {
-             patients = patientRepository.findAll();
-         } else {
-             patients = patientRepository.findAllActivePatients();
-         }
-         return mapper.mapPatientListToPatientDtoList(patients);
+     public List<PatientProjection> getPatients(Boolean includeDeleted, String namePattern, String gender, String aadharIdPattern) {
+         return patientRepository.findPatients(includeDeleted, namePattern, gender, aadharIdPattern);//mapper.mapPatientListToPatientDtoList(patients);
      }
 
     /**
