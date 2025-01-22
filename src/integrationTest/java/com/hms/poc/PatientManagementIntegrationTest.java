@@ -95,7 +95,7 @@ class PatientManagementIntegrationTest {
 
         // Setup Patient to test via repository
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
-        Patient patient = new Patient(null, "INT Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
+        Patient patient = new Patient(null, "INT Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)), "Female", null, "Chennai", "8907-1234-6579-2345", null, "1234567899", null, "Emergency Contact", "Mother", "9987654321",null,"TEST_CREATOR_SAMPLE",null, null, null);
         Patient patientToTest = patientRepository.save(patient);
         // Make sure the created patient is cleanedup
         createdPatientIds.add(patientToTest.id().toString());
@@ -116,7 +116,7 @@ class PatientManagementIntegrationTest {
 
         // Setup Patient to test via repository
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
-        Patient patient = new Patient(null, "INT Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
+        Patient patient = new Patient(null, "INT Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)), "Female", null, "Chennai", "8907-1234-6579-2345", null, "1234567899", null, "Emergency Contact", "Mother", "9987654321",null,"TEST_CREATOR_SAMPLE",null, null, null);
         Patient patientToTest = patientRepository.save(patient);
 
         // Make sure the created patient is cleanedup
@@ -198,7 +198,7 @@ class PatientManagementIntegrationTest {
     void testDeletePatient() {
         // Setup Patient to test via repository
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
-        Patient patient = new Patient(null, "INT Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
+        Patient patient = new Patient(null, "INT Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)), "Female", null, "Chennai", "8907-1234-6579-2345", null, "1234567899", null, "Emergency Contact", "Mother", "9987654321",null,"TEST_CREATOR_SAMPLE",null, null, null);
         Patient patientToTest = patientRepository.save(patient);
 
         // Make sure the created patient is cleanedup
@@ -234,12 +234,12 @@ class PatientManagementIntegrationTest {
     void testGetPatients() {
         // test setup
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
-        Patient patient1 = new Patient(null, "INT Test Patient 1", Date.valueOf(LocalDate.parse("2020/12/12", formatter)),"Female", "8907-1234-6579-2345", null, null);
+        Patient patient1 = new Patient(null, "INT Test Patient 1", Date.valueOf(LocalDate.parse("2020/12/12", formatter)), "Female", null, "Chennai", "8907-1234-6579-2345", null, "1234567899", null, "Emergency Contact", "Mother", "9987654321",null,"TEST_CREATOR_SAMPLE",null, null, null);
         Patient patientToTest1 = patientRepository.save(patient1);
         // Make sure the created patient is cleanedup
         createdPatientIds.add(patientToTest1.id().toString());
 
-        Patient patient2 = new Patient(null, "INT Test Patient 2", Date.valueOf(LocalDate.parse("2022/12/12", formatter)),"Male", "8907-1234-6579-2367", null, null);
+        Patient patient2 = new Patient(null, "INT Test Patient 2", Date.valueOf(LocalDate.parse("2020/12/12", formatter)), "Male", null, "Chennai", "8907-1234-6579-2367", null, "1234567899", null, "Emergency Contact", "Mother", "9987654321",null,"TEST_CREATOR_SAMPLE",null, null, null);
         Patient patientToTest2 = patientRepository.save(patient2);
         // Make sure the created patient is cleanedup
         createdPatientIds.add(patientToTest2.id().toString());

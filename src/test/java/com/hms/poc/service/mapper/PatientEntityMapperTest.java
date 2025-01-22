@@ -40,8 +40,8 @@ class PatientEntityMapperTest {
     @Test
     void testPatientMapper() {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
-        Patient patient = new Patient(1L, "Patient 1", Date.valueOf(LocalDate.parse("1990/10/10", formatter)), "Male", "abc1-xyc2-2323-2323", null, null);
-        PatientDto patientDto = new PatientDto(Optional.of(1L), "Patient 2", null, null, null, null, null);
+        Patient patient = new Patient(1L, "Patient 1", Date.valueOf(LocalDate.parse("1990/10/10", formatter)), "Male", null, "Chennai", "abc1-xyc2-2323-2323", null, "1234567899", null, "Emergency Contact", "Mother", "9987654321",null,"TEST_CREATOR_SAMPLE",null, null, null);
+        PatientDto patientDto = new PatientDto(Optional.of(1L), "Patient 2", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
 
         Patient updatedPatient = patientEntityMapper.mergeDTOtoPatient(patientDto, patient);
         System.out.println(patientDto);

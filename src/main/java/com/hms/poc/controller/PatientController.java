@@ -64,6 +64,7 @@ public class PatientController extends HMSController{
     public ModelAndView getPatient(
             @PathVariable Long patientId) {
         PatientDto patientDto = patientService.getPatientById(patientId);
+        logger.info(patientDto.toString());
         ModelAndView mav = new ModelAndView();
         mav.addObject("patient", patientDto);
         mav.addObject("isUpdate", true);

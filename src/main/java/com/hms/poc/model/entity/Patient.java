@@ -14,7 +14,18 @@ public record Patient(
         String name,
         Date dob,
         String gender,
+        String address,
+        String location,
         String aadharId,
+        String abhaId,
+        String phoneNumber,
+        String emailId,
+        String emergencyContactName,
+        String emergencyRelation,
+        String emergencyContactNumber,
+        String emergencyEmailId,
+        String createdBy,
+        OffsetDateTime createdOn,
         String deletedBy,
         OffsetDateTime deletedOn
 ) { }

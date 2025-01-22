@@ -23,6 +23,17 @@ CREATE TABLE patients.patient
     dob DATE NOT NULL,
     gender VARCHAR(60) NOT NULL,
     aadhar_id VARCHAR(60) NOT NULL,
-    deleted_by VARCHAR(60),
+    address VARCHAR(120),
+    location VARCHAR(120) NOT NULL,
+    phone_number VARCHAR(12) NOT NULL,
+    abha_id VARCHAR(60),
+    email_id VARCHAR(60),
+    emergency_contact_name VARCHAR(60) NOT NULL,
+    emergency_relation VARCHAR(60) NOT NULL,
+    emergency_contact_number VARCHAR(12) NOT NULL,
+    emergency_email_id VARCHAR(50),
+    created_on TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_by VARCHAR(20) NOT NULL,
+    deleted_by VARCHAR(20),
     deleted_on TIMESTAMPTZ
 );
