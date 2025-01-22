@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter;
 				description = "This is the API documentation for the Patient Management System.",
 				version = "v1.0"
 		))
-@SpringBootApplication(scanBasePackages = "com.hms.poc")
+@SpringBootApplication
 public class PocApplication {
 
 	public static void main(String[] args) {

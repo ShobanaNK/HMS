@@ -6,11 +6,8 @@ import com.hms.poc.service.HMSSecurityService;
 import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
 import com.hms.poc.utilities.MessageConstants;
 import com.hms.poc.utilities.ViewConstants;
-import io.swagger.v3.oas.annotations.Hidden;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import com.hms.poc.controller.common.HMSController;
@@ -23,8 +20,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
 
-@Tag(name = "Patient", description = "Operations related to patients")
-@RestController
+@Controller
 @RequestMapping("/patients")
 public class PatientController extends HMSController{
 
@@ -39,7 +35,6 @@ public class PatientController extends HMSController{
         this.hmsSecurityService.enableFilters();
     }
 
-    @Operation(summary = "Get All Patient", description = "Gets all patients info. Deleted patients will be flagged isDeleted = true.")
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public ModelAndView getAllPatients(
@@ -65,10 +60,9 @@ public class PatientController extends HMSController{
         return mav;
     }
 
-    @Operation(summary = "Get a patient", description = "Gets the patient info corresponding to given id. If the patient is deleted, isDeleted will be marked true. ")
     @GetMapping("/{patientId}")
     public ModelAndView getPatient(
-            @Parameter(description = "ID of the patient to be retrieved", required = true) @PathVariable Long patientId) {
+            @PathVariable Long patientId) {
         PatientDto patientDto = patientService.getPatientById(patientId);
         ModelAndView mav = new ModelAndView();
         mav.addObject("patient", patientDto);
@@ -83,7 +77,6 @@ public class PatientController extends HMSController{
      * @param patient to add
      * @return new Patient with its newly created id which should be used for further updates.
      */
-    @Operation(summary = "Add Patient", description = "Adds new patient. id should be set to null.")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ModelAndView addPatient(@RequestBody PatientDto patient) {
@@ -102,11 +95,10 @@ public class PatientController extends HMSController{
      * @param patient Patient to be updated
      * @return updated Patient data.
      */
-    @Operation(summary = "Update Patient", description = "Updates the patient info corresponding to given id. Partial update supported. If the patient is marked Deleted in the system, the patient cannot be updated. isDeleted flag cannot be updated")
     @PostMapping("/{patientId}")
     @ResponseStatus(HttpStatus.OK)
     public ModelAndView updatePatient(
-            @Parameter(description = "ID of the patient to be retrieved", required = true) @PathVariable Long patientId,
+            @PathVariable Long patientId,
             @RequestBody PatientDto patient) {
         ModelAndView mav = new ModelAndView();
         try {
@@ -122,11 +114,10 @@ public class PatientController extends HMSController{
         return mav;
     }
 
-    @Operation(summary = "Delete Patient", description = "Deletes the patient info corresponding to given id. Marks the patient as deleted inside the system. No further operations are permitted on the patient.")
     @DeleteMapping("/{patientId}")
     @ResponseStatus(HttpStatus.OK)
     public ModelAndView deletePatient(
-            @Parameter(description = "ID of the patient to be deleted", required = true) @PathVariable Long patientId) {
+            @PathVariable Long patientId) {
         ModelAndView mav = new ModelAndView();
         if (patientService.deletePatient(patientId) > 0) {
             mav.addObject("message", MessageConstants.PATIENT_DELETION_SUCCESSFUL.getDescription());
@@ -141,7 +132,6 @@ public class PatientController extends HMSController{
     }
 
     @GetMapping("/addPatientForm")
-    @Hidden
     public ModelAndView addPatientForm() {
         ModelAndView mav = new ModelAndView();
         mav.addObject("isUpdate", false);

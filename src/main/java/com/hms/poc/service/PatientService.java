@@ -37,6 +37,23 @@ public class PatientService {
      *
      * @return List of patients
      */
+    public List<PatientDto> getPatients(Boolean includeDeleted) {
+        List<Patient> patients;
+        if (includeDeleted) {
+            patients = patientRepository.findAll();
+        } else {
+            patients = patientRepository.findAllActivePatients();
+        }
+        return mapper.mapPatientListToPatientDtoList(patients);
+    }
+
+    /**
+     * getPatients
+     *
+     * Returns all patients associated with the user.
+     *
+     * @return List of patients
+     */
      public List<PatientProjection> getPatients(Boolean includeDeleted, String namePattern, String gender, String aadharIdPattern) {
          return patientRepository.findPatients(includeDeleted, namePattern, gender, aadharIdPattern);//mapper.mapPatientListToPatientDtoList(patients);
      }
