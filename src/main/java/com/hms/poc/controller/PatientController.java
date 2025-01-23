@@ -122,12 +122,12 @@ public class PatientController extends HMSController{
         ModelAndView mav = new ModelAndView();
         if (patientService.deletePatient(patientId) > 0) {
             mav.addObject("message", MessageConstants.PATIENT_DELETION_SUCCESSFUL.getDescription());
-            PatientDto patientDto = patientService.getPatientById(patientId);
-            mav.addObject("patient", patientDto);
         } else {
             mav.addObject("message", MessageConstants.PATIENT_DELETION_FAILED.getDescription());
         }
         mav.addObject("isUpdate", true);
+        PatientDto patientDto = patientService.getPatientById(patientId);
+        mav.addObject("patient", patientDto);
         mav.setViewName(ViewConstants.PATIENT_DETAIL_VIEW.getDescription());
         return mav;
     }

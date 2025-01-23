@@ -144,3 +144,23 @@ hr {
     background: #ddd;
     margin: 20px 0;
 }
+
+.admin_activities {
+    position: absolute; /* Allows positioning relative to the parent or body */
+    top: 0;             /* Aligns to the top of the page */
+    right: 0;           /* Aligns to the right of the page */
+    padding: 10px;      /* Adds some spacing inside the div */
+    background-color: #f9f9f9; /* Optional: A light background for better visibility */
+    border: 1px solid #ccc;    /* Optional: A border to distinguish the area */
+    z-index: 1000;      /* Ensures it appears above other elements if overlapping occurs */
+}
+
+.admin_activities a {
+    margin: 5px;            /* Space between each link */
+    text-decoration: none;  /* Remove underline from links */
+    color: #007bff;         /* Link color */
+}
+
+.admin_activities a:hover {
+    text-decoration: underline; /* Underline on hover */
+}

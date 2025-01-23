@@ -2,7 +2,8 @@ package com.hms.poc.utilities;
 
 public enum ViewConstants {
     PATIENT_LIST_VIEW("templates/patientsList"),
-    PATIENT_DETAIL_VIEW("templates/patient");
+    PATIENT_DETAIL_VIEW("templates/patient"),
+    MANAGE_INSCMP("templates/ManageInsCmp");
 
     private final String description;
 

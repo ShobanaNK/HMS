@@ -9,7 +9,19 @@ public enum MessageConstants {
     PATIENT_ID_MISMATCH_REQUEST("Input patient Id does not match the patient entity Id."),
     PATIENT_ALREADY_DELETED_UPDATE("Patient is marked deleted. Cannot update deleted patient."),
     PATIENT_NOT_EXISTS("Patient does not exist."),
-    PATIENT_ALREADY_DELETED_DELETE("Patient was already deleted");
+    PATIENT_ALREADY_DELETED_DELETE("Patient was already deleted"),
+
+
+    ADD_INSCMP_WITH_ID("Insurance CCompany Id should be null - Please use Update instead of add to edit an existing company details."),
+    INSCMP_DELETION_SUCCESSFUL("Insurance CCompany deleted successfully."),
+    INSCMP_UPDATE_SUCCESSFUL("Insurance CCompany updated successfully."),
+    INSCMP_UPDATE_FAILED("Insurance Company update failed."),
+    INSCMP_ADD_SUCCESSFUL("Insurance CCompany successfully created."),
+    INSCMP_DELETION_FAILED("Insurance CCompany cannot be deleted."),
+    INSCMP_ID_MISMATCH_REQUEST("Input Insurance Company Id does not match the Insurance Company entity Id."),
+    INSCMP_ALREADY_DELETED_UPDATE("Insurance Company is marked deleted. Cannot update deleted Insurance CCompany."),
+    INSCMP_NOT_EXISTS("Insurance Company does not exist."),
+    INSCMP_ALREADY_DELETED_DELETE("Insurance Company was already deleted");
 
     private final String description;
 

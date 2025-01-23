@@ -37,3 +37,30 @@ CREATE TABLE patients.patient
     deleted_by VARCHAR(20),
     deleted_on TIMESTAMPTZ
 );
+
+DROP TABLE IF EXISTS patients.insurance_company;
+CREATE TABLE patients.insurance_company
+(
+    id serial PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    last_updated_on TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    last_updated_by VARCHAR(20) NOT NULL
+);
+
+DROP TABLE IF EXISTS patients.patient_insurance;
+CREATE TABLE patients.patient_insurance
+(
+    id serial PRIMARY KEY,
+    patient_id INT NOT NULL REFERENCES patients.patient(id),
+    insurance_type INT NOT NULL,
+    company_name_id INT NOT NULL REFERENCES patients.insurance_company(id),
+    policy_number VARCHAR(60) NOT NULL,
+    group_number VARCHAR(60),
+    subscriber_id VARCHAR(20),
+    effective_date DATE,
+    expiration_date DATE,
+    created_on TIMESTAMPTZ,
+    created_by VARCHAR(20),
+    deleted_by VARCHAR(20),
+    deleted_on TIMESTAMPTZ
+)
