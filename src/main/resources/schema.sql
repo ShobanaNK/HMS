@@ -53,14 +53,14 @@ CREATE TABLE patients.patient_insurance
     id serial PRIMARY KEY,
     patient_id INT NOT NULL REFERENCES patients.patient(id),
     insurance_type INT NOT NULL,
-    company_name_id INT NOT NULL REFERENCES patients.insurance_company(id),
+    insurance_company_id INT NOT NULL REFERENCES patients.insurance_company(id),
     policy_number VARCHAR(60) NOT NULL,
     group_number VARCHAR(60),
     subscriber_id VARCHAR(20),
     effective_date DATE,
     expiration_date DATE,
-    created_on TIMESTAMPTZ,
-    created_by VARCHAR(20),
+    last_updated_on TIMESTAMPTZ,
+    last_updated_by VARCHAR(20),
     deleted_by VARCHAR(20),
     deleted_on TIMESTAMPTZ
 )

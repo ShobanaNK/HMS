@@ -21,7 +21,17 @@ public enum MessageConstants {
     INSCMP_ID_MISMATCH_REQUEST("Input Insurance Company Id does not match the Insurance Company entity Id."),
     INSCMP_ALREADY_DELETED_UPDATE("Insurance Company is marked deleted. Cannot update deleted Insurance CCompany."),
     INSCMP_NOT_EXISTS("Insurance Company does not exist."),
-    INSCMP_ALREADY_DELETED_DELETE("Insurance Company was already deleted");
+    INSCMP_ALREADY_DELETED_DELETE("Insurance Company was already deleted"),
+
+
+    PATIENT_INS_DELETION_SUCCESSFUL("Patient insurance deleted successfully."),
+    PATIENT_INS_UPDATE_SUCCESSFUL("Patient insurance updated successfully."),
+    PATIENT_INS_ADD_SUCCESSFUL("Patient insurance successfully created."),
+    PATIENT_INS_DELETION_FAILED("Patient insurance cannot be deleted."),
+    PATIENT_INS_ID_MISMATCH_REQUEST("Input patient insurance Id does not match the patient insurance entity Id."),
+    PATIENT_INS_ALREADY_DELETED_UPDATE("Patient insurance is marked deleted. Cannot update deleted patient insurance."),
+    PATIENT_INS_NOT_EXISTS("Patient insurance does not exist."),
+    PATIENT_INS_ALREADY_DELETED_DELETE("Patient insurance was already deleted");
 
     private final String description;
 
