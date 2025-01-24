@@ -80,19 +80,17 @@ public class PatientInsuranceController extends HMSController {
 
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
     public String addPatientInsurance(
             @PathVariable Long patientId,
             @RequestBody PatientInsurance patientInsurance,
             RedirectAttributes redirectAttributes) {
         PatientInsurance updatedPatientInsurance = patientInsuranceService.addPatientInsurance(patientId, patientInsurance);
         redirectAttributes.addFlashAttribute("message", MessageConstants.PATIENT_INS_ADD_SUCCESSFUL.getDescription() + "(Policy Number:" + patientInsurance.policyNumber() + ")");
-        return "redirect://patients/" + patientId +"/patientInsurances";
+        return "redirect:/patients/" + patientId +"/patientInsurances";
     }
 
 
     @PostMapping("/{insuranceId}")
-    @ResponseStatus(HttpStatus.OK)
     public String updatePatientInsurance(
             @PathVariable Long patientId,
             @PathVariable Long insuranceId,
@@ -110,22 +108,20 @@ public class PatientInsuranceController extends HMSController {
             msg = MessageConstants.PATIENT_INS_UPDATE_FAILED.getDescription() + "(Policy Number:" + patientInsurance.policyNumber() + ")";
         }
         redirectAttributes.addFlashAttribute("message", msg);
-        return "redirect://patients/" + patientId +"/patientInsurances";
+        return "redirect:/patients/" + patientId +"/patientInsurances";
     }
 
     @DeleteMapping("/{insuranceId}")
-    @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Void> deletePatientInsurance(
             @PathVariable Long patientId,
             @PathVariable Long insuranceId,
-            @RequestBody PatientInsurance patientInsurance,
             RedirectAttributes redirectAttributes) {
         String msg = null;
         try {
             patientInsuranceService.deletePatientInsurance(insuranceId);
-            msg = MessageConstants.PATIENT_INS_DELETION_SUCCESSFUL.getDescription() + "(Policy Number:" + patientInsurance.policyNumber() + ")";
+            msg = MessageConstants.PATIENT_INS_DELETION_SUCCESSFUL.getDescription() + "(" + insuranceId + ")";
         }catch (Exception ex) {
-            msg = MessageConstants.PATIENT_INS_DELETION_FAILED.getDescription() + "(Policy Number:" + patientInsurance.policyNumber() + ")";
+            msg = MessageConstants.PATIENT_INS_DELETION_FAILED.getDescription() + "(" + insuranceId + ")";
         }
 
         redirectAttributes.addFlashAttribute("message", msg);

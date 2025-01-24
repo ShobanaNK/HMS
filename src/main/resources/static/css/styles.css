@@ -177,3 +177,16 @@ hr {
     color: #6c757d; /* Optional: Use a lighter color for notes */
     font-size: 0.9em; /* Optional: Slightly smaller font size for notes */
 }
+
+a.oval-link {
+    background-color: #4CAF50;  /* Green background color */
+    color: white;              /* White text color */
+    padding: 10px 20px;        /* Adjust padding for the oval shape */
+    text-decoration: none;     /* Remove underline */
+    border-radius: 50px;       /* Round corners for oval shape */
+    display: inline-block;     /* Ensure the `a` tag respects the padding */
+}
+
+a.oval-link:hover {
+    background-color: #45a049;  /* Darker green on hover */
+}

@@ -14,7 +14,7 @@
     @for(PatientInsurance patientIns : patientInsList)
 
         <td>
-            Insurance Type: ${patientIns.insuranceType()}
+            Insurance Type: ${patientIns.insuranceType()}<br>
             @for(InsuranceCompany insuranceCompany : InsuranceCompanies)
                 @if(patientIns.insuranceCompanyId().equals(insuranceCompany.id()))
                     Insurance Company: ${insuranceCompany.name()}

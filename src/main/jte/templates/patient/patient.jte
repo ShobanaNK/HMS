@@ -3,10 +3,10 @@
 @param PatientDto patient
 @param String message
 @param Boolean isUpdate
-<h2>${isUpdate ? "View/Edit" : "Add"} Patient Information:}</h2>
+<h2>${isUpdate ? "View/Edit" : "Add"} Patient Information:${isUpdate? patient.name(): ""}</h2>
 @if(isUpdate)
-<a href="/patients/${patient.getId()}" hx-get="/patients/${patient.getId()}" hx-target="#patientResponse" hx-swap="innerHTML">${patient.name()}</a>
-<a href="/patients/${patient.getId()}/patientInsurances" hx-get="/patients/${patient.getId()}/patientInsurances" hx-target="#patientDetails" hx-swap="innerHTML">View/Update Insurance Details</a>
+<a href="/patients/${patient.getId()}" hx-get="/patients/${patient.getId()}" hx-target="#patientResponse" hx-swap="innerHTML" class="oval-link">View/Update Demographics</a>
+<a href="/patients/${patient.getId()}/patientInsurances" hx-get="/patients/${patient.getId()}/patientInsurances" hx-target="#patientDetails" hx-swap="innerHTML" class="oval-link">View/Update Insurance Details</a>
 @endif
 <h3>${message}</h3>
 <script src="https://unpkg.com/htmx.org@1.9.12/dist/ext/json-enc.js"></script>

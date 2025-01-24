@@ -18,9 +18,9 @@
 <body>
 <h1>HMS</h1>
 <div class="admin_activities">
-    <a href="/">Home</a>
-    <a href="/insuranceCompanies" hx-get="/insuranceCompanies" hx-target="#mainPage" hx-swap="innerHTML">Manage Insurance Companies</a>
-    <a href="/loadPatientManagement" hx-get="/loadPatientManagement" hx-target="#mainPage" hx-swap="innerHTML">Manage Patients</a>
+    <a href="/" class="oval-link">Home</a>
+    <a href="/insuranceCompanies" hx-get="/insuranceCompanies" hx-target="#mainPage" hx-swap="innerHTML" class="oval-link">Manage Insurance Companies</a>
+    <a href="/loadPatientManagement" hx-get="/loadPatientManagement" hx-target="#mainPage" hx-swap="innerHTML" class="oval-link">Manage Patients</a>
 </div>
 <div id="mainPage">
     <!-- dynamically loaded as per the user click. By default, load a home page-->
