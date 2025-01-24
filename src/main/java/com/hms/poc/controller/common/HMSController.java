@@ -1,6 +1,7 @@
 package com.hms.poc.controller.common;
 
 import com.hms.poc.model.UIPage;
+import com.hms.poc.utilities.ViewConstants;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,7 +36,7 @@ public class HMSController {
         mav.addObject("error", "Something went wrong!. Kindly check with admin with below details if you are not able to resolve by yourself.");
         mav.addObject("details", ex.getHMSMessageString());
         mav.addObject("page", page);
-        mav.setViewName("HMSAppError");
+        mav.setViewName(ViewConstants.HMS_ERR_PAGE.getDescription());
         return mav;
     }
 

@@ -9,11 +9,12 @@ import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
 import com.hms.poc.utilities.MessageConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
-
+@Service
 public class PatientInsuranceService {
     private final PatientInsuranceDBRepository patientInsuranceDBRepository;
     private final Logger logger = LoggerFactory.getLogger(PatientInsuranceService.class);
@@ -34,8 +35,8 @@ public class PatientInsuranceService {
         return patientInsurance.orElse(null);
     }
 
-    public PatientInsurance addPatientInsurance(PatientInsurance patientInsurance) {
-        PatientInsurance insuranceToAdd = patientInsurance.withUpdatedDetails();
+    public PatientInsurance addPatientInsurance(Long patientId, PatientInsurance patientInsurance) {
+        PatientInsurance insuranceToAdd = patientInsurance.withUpdatedDetails(patientId);
         return patientInsuranceDBRepository.save(insuranceToAdd);
     }
 

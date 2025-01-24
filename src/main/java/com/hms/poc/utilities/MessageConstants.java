@@ -26,6 +26,7 @@ public enum MessageConstants {
 
     PATIENT_INS_DELETION_SUCCESSFUL("Patient insurance deleted successfully."),
     PATIENT_INS_UPDATE_SUCCESSFUL("Patient insurance updated successfully."),
+    PATIENT_INS_UPDATE_FAILED("Patient insurance update failed."),
     PATIENT_INS_ADD_SUCCESSFUL("Patient insurance successfully created."),
     PATIENT_INS_DELETION_FAILED("Patient insurance cannot be deleted."),
     PATIENT_INS_ID_MISMATCH_REQUEST("Input patient insurance Id does not match the patient insurance entity Id."),

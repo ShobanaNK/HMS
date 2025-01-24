@@ -92,6 +92,13 @@ button:active {
     transform: scale(0.98);
 }
 
+button:disabled {
+    background-color: #d3d3d3;  /* Light grey background */
+    color: #808080;  /* Grey text color */
+    cursor: not-allowed;  /* Change the cursor to indicate it's not clickable */
+    border: 1px solid #ccc;  /* Light grey border */
+    opacity: 0.6;  /* Reduce the opacity for a faded effect */
+}
 /* Forms */
 input, textarea, select {
     font-family: inherit;
@@ -163,4 +170,10 @@ hr {
 
 .admin_activities a:hover {
     text-decoration: underline; /* Underline on hover */
+}
+
+.label-note {
+    font-style: italic;
+    color: #6c757d; /* Optional: Use a lighter color for notes */
+    font-size: 0.9em; /* Optional: Slightly smaller font size for notes */
 }

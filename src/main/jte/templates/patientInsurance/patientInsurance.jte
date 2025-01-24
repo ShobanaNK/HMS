@@ -1,14 +1,16 @@
 @import com.hms.poc.model.PatientInsurance
-@import java.util.Map
+@import java.util.List
+@import com.hms.poc.model.InsuranceCompany
 
 @param PatientInsurance patientInsurance
-@param Map<String, String> InsuranceCompanies
+@param List<InsuranceCompany> InsuranceCompanies
+@param Long patientId
 @param String message
 @param Boolean isUpdate
 <h2>${isUpdate ? "View/Edit" : "Add"} Patient Insurance: (${isUpdate ? patientInsurance.insuranceType() : ""})</h2>
 <h5>${message}</h5>
 <script src="https://unpkg.com/htmx.org@1.9.12/dist/ext/json-enc.js"></script>
-<form id="patientInsForm" hx-post="${isUpdate ? "/patientInsurances/" + patientInsurance.id() : "/patientInsurances"}" hx-target="#patientDetails" hx-swap="innerHTML" hx-headers='{"Content-Type": "application/json"}' hx-ext='json-enc'>
+<form id="patientInsForm" hx-post="${isUpdate ? "patients/" + patientId + "/patientInsurances/" + patientInsurance.id() : "patients/" + patientId + "/patientInsurances" }" hx-target="#patientDetails" hx-swap="innerHTML" hx-headers='{"Content-Type": "application/json"}' hx-ext='json-enc'>
  <table>
      <tr>
         <td class="form-group">
@@ -21,10 +23,10 @@
         </td>
          <td class="form-group" colspan="2">
             <label class="form-label" for="insuranceCompanyId">Company</label>
-             <select name="options" id="insuranceCompanyId" name="insuranceCompanyId" class="form-control" required>
-                 @for(Map.Entry<String, String> entry : optionsMap.InsuranceCompanies()) {
-                 <option value="${entry.getKey()}" selected="${isUpdate && patientInsurance.insuranceCompanyId().equals(entry.getKey())}">${entry.getValue()}</option>
-                 }
+             <select id="insuranceCompanyId" name="insuranceCompanyId" class="form-control" required>
+                 @for(InsuranceCompany insCmp : InsuranceCompanies)
+                 <option value="${insCmp.id()}" selected="${isUpdate && patientInsurance.insuranceCompanyId().equals(insCmp.id())}">${insCmp.name()}</option>
+                 @endfor
              </select>
          </td>
      </tr>
@@ -48,13 +50,14 @@
                 <tr>
                     <td class="form-group">
                         <label class="form-label" for="effectiveDate">Effective Date (yyyy/MM/dd)</label>
-                        <input type="text" id="effectiveDate" name="effectiveDate" class="form-control" pattern="\d{4}/\d{2}/\d{2}" value="${isUpdate ? patientInsurance.getEffectiveDateString(): ""}" placeholder="yyyy/MM/dd" required>
+                        <input type="text" id="effectiveDate" name="effectiveDate" class="form-control" pattern="\d{4}/\d{2}/\d{2}" value="${isUpdate ? patientInsurance.effectiveDate(): ""}" placeholder="yyyy/MM/dd" required>
                     </td>
                     <td class="form-group">
                         <label class="form-label" for="expirationDate">Expiration Date (yyyy/MM/dd)</label>
-                        <input type="text" id="expirationDate" name="expirationDate" class="form-control" pattern="\d{4}/\d{2}/\d{2}" value="${isUpdate ? patientInsurance.getExpirationDateString(): ""}" placeholder="yyyy/MM/dd" required>
+                        <input type="text" id="expirationDate" name="expirationDate" class="form-control" pattern="\d{4}/\d{2}/\d{2}" value="${isUpdate ? patientInsurance.expirationDate(): ""}" placeholder="yyyy/MM/dd" required>
                     </td>
                 </tr>
+         </table>
          </td>
      </tr>
      <tr>
@@ -67,7 +70,7 @@
                 Note: Patient Insurance deleted in system and cannot be updated.
             @endif
             @if(isUpdate && !patientInsurance.getDeletedFlag())
-                <button hx-delete="/patients/${patientInsurance.id()}" hx-target="#patientDetails" class="button">
+                <button hx-delete="/patients/${patientInsurance.patientId()}/patientInsurances/${patientInsurance.id()}" hx-target="#patientDetails" hx-swap="innerHTML" class="button">
                     Delete
                 </button>
             @endif

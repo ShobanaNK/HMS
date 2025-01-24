@@ -1,9 +1,18 @@
 package com.hms.poc.utilities;
 
 public enum ViewConstants {
-    PATIENT_LIST_VIEW("templates/patientsList"),
-    PATIENT_DETAIL_VIEW("templates/patient"),
-    MANAGE_INSCMP("templates/ManageInsCmp");
+    INDEX("templates/index"),
+    MANAGE_PATIENT("templates/patient/managePatients"),
+    PATIENT_LIST_VIEW("templates/patient/patientsList"),
+    PATIENT_DETAIL_VIEW("templates/patient/patient"),
+    MANAGE_INSCMP("templates/insuranceCompany/manageInsCmp"),
+    MANAGE_PATIENT_INS("templates/patientInsurance/managePatientIns"),
+    PATIENT_INSURANCE_VIEW("templates/patientInsurance/patientInsurance"),
+    HMS_ERR_PAGE("error/HMSAppError"),
+    ERROR("error/error"),
+    ERROR_500("error/500"),
+    ERROR_404("error/404");
+
 
     private final String description;
 
