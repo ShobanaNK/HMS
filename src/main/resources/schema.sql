@@ -52,7 +52,7 @@ CREATE TABLE patients.patient_insurance
 (
     id serial PRIMARY KEY,
     patient_id INT NOT NULL REFERENCES patients.patient(id),
-    insurance_type INT NOT NULL,
+    insurance_type VARCHAR(20) INT NOT NULL,
     insurance_company_id INT NOT NULL REFERENCES patients.insurance_company(id),
     policy_number VARCHAR(60) NOT NULL,
     group_number VARCHAR(60),

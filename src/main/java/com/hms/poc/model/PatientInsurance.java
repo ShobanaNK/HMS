@@ -4,14 +4,17 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 
 import java.sql.Date;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
 
 @Table(schema="patients", name="patient_insurance")
 public record PatientInsurance(
         @Id
         Long id,
         Long patientId,
-        Integer insuranceType,
+        String insuranceType,
         Long insuranceCompanyId,
         String policyNumber,
         String groupNumber,
@@ -38,5 +41,25 @@ public record PatientInsurance(
                 "TEST_CREATOR",
                 this.deletedOn,
                 this.deletedBy);
+    }
+
+    public String getEffectiveDateString() {
+        LocalDate localDob = effectiveDate.toLocalDate();
+
+        // Use DateTimeFormatter to format LocalDate as yyyy/MM/dd
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+        return localDob.format(formatter);
+    }
+
+    public String getExpirationDateString() {
+        LocalDate localDob = expirationDate.toLocalDate();
+
+        // Use DateTimeFormatter to format LocalDate as yyyy/MM/dd
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+        return localDob.format(formatter);
+    }
+
+    public Boolean getDeletedFlag() {
+        return deletedOn != null;
     }
 }

@@ -6,6 +6,7 @@
 <h2>${isUpdate ? "View/Edit" : "Add"} Patient Information: ${isUpdate ? patient.name() : ""}</h2>
 <h3>${message}</h3>
 <script src="https://unpkg.com/htmx.org@1.9.12/dist/ext/json-enc.js"></script>
+<div class="patientDetails">
 <form id="patientForm" hx-post="${isUpdate ? "/patients/" + patient.getId() : "/patients"}" hx-target="#response" hx-swap="innerHTML" hx-headers='{"Content-Type": "application/json"}' hx-ext='json-enc'>
  <table>
      <tr>
@@ -121,3 +122,4 @@
      </tr>
  </table>
 </form>
+</div>
