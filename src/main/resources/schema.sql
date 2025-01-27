@@ -15,7 +15,7 @@ CREATE SCHEMA patients;
 
 --schema1 schema
 
--- DROP TABLE IF EXISTS patients.patient;
+DROP TABLE IF EXISTS patients.patient;
 CREATE TABLE patients.patient
 (
     id serial PRIMARY KEY,
@@ -63,4 +63,103 @@ CREATE TABLE patients.patient_insurance
     last_updated_by VARCHAR(20),
     deleted_by VARCHAR(20),
     deleted_on TIMESTAMPTZ
-)
+);
+
+INSERT INTO patients.insurance_company(name, last_updated_by, last_updated_on) VALUES('Sample Company 1', 'AutoInsert', null);
+
+
+INSERT INTO patients.patient(
+	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
+	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,
+	 created_by, created_on, deleted_by, deleted_on)
+	VALUES('Sample Patient 1', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
+	'EmerCOntact', '4567890432', null, 'Mother',
+	'AutoInsert', null, null, null);
+
+INSERT INTO patients.patient(
+	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
+	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,
+	 created_by, created_on, deleted_by, deleted_on)
+	VALUES ('Sample Patient 2', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
+	'EmerCOntact', '4567890432', null, 'Mother',
+	'AutoInsert', null, null, null);
+
+INSERT INTO patients.patient(
+	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
+	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,
+	 created_by, created_on, deleted_by, deleted_on)
+	VALUES ('Sample Patient 3', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
+	'EmerCOntact', '4567890432', null, 'Mother',
+	'AutoInsert', null, null, null);
+
+INSERT INTO patients.patient(
+	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
+	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,
+	 created_by, created_on, deleted_by, deleted_on)
+	VALUES ('Sample Patient 4', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
+	'EmerCOntact', '4567890432', null, 'Mother',
+	'AutoInsert', null, null, null);
+
+INSERT INTO patients.patient(
+	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
+	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,
+	 created_by, created_on, deleted_by, deleted_on)
+	VALUES ('Sample Patient 5', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
+	'EmerCOntact', '4567890432', null, 'Mother',
+	'AutoInsert', null, null, null);
+
+INSERT INTO patients.patient(
+	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
+	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,
+	 created_by, created_on, deleted_by, deleted_on)
+	VALUES ('Sample Patient 6', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
+	'EmerCOntact', '4567890432', null, 'Mother',
+	'AutoInsert', null, null, null);
+
+INSERT INTO patients.patient(
+	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
+	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,
+	 created_by, created_on, deleted_by, deleted_on)
+	VALUES ('Sample Patient 7', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
+	'EmerCOntact', '4567890432', null, 'Mother',
+	'AutoInsert', null, null, null);
+
+INSERT INTO patients.patient(
+	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
+	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,
+	 created_by, created_on, deleted_by, deleted_on)
+	VALUES ('Sample Patient 8', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
+	'EmerCOntact', '4567890432', null, 'Mother',
+	'AutoInsert', null, null, null);
+
+INSERT INTO patients.patient(
+	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
+	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,
+	 created_by, created_on, deleted_by, deleted_on)
+	VALUES ('Sample Patient 9', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
+	'EmerCOntact', '4567890432', null, 'Mother',
+	'AutoInsert', null, null, null);
+
+INSERT INTO patients.patient(
+	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
+	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,
+	 created_by, created_on, deleted_by, deleted_on)
+	VALUES ('Sample Patient 10', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
+	'EmerCOntact', '4567890432', null, 'Mother',
+	'AutoInsert', null, null, null);
+
+INSERT INTO patients.patient(
+	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
+	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,
+	 created_by, created_on, deleted_by, deleted_on)
+	VALUES ('Sample Patient 11', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
+	'EmerCOntact', '4567890432', null, 'Mother',
+	'AutoInsert', null, null, null);
+
+INSERT INTO patients.patient(name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
+	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,
+	 created_by, created_on, deleted_by, deleted_on)
+	VALUES ('Sample Patient 12', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
+	'EmerCOntact', '4567890432', null, 'Mother',
+	'AutoInsert', null, null, null);
+

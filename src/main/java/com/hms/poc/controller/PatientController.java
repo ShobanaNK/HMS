@@ -1,5 +1,6 @@
 package com.hms.poc.controller;
 
+import com.hms.poc.model.PatientListFilter;
 import com.hms.poc.model.PatientProjection;
 import com.hms.poc.model.dto.PatientDto;
 import com.hms.poc.service.HMSSecurityService;
@@ -38,6 +39,10 @@ public class PatientController extends HMSController{
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public ModelAndView getAllPatients(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "1") int totalPages,
+            @RequestParam(defaultValue = "list") String action,
             @RequestParam(defaultValue = "false") Boolean includeDeleted,
             @RequestParam(defaultValue = "") String namePattern,
             @RequestParam(defaultValue = "") String gender,
@@ -46,14 +51,29 @@ public class PatientController extends HMSController{
 
         boolean isAuthorised = hmsSecurityService.isAuthorised("Test","VIEW_ALL_PATIENTS");
         if (!isAuthorised) throw new AccessException("VIEW_ALL_PATIENTS");
-        List<PatientProjection> patientProjectionList= patientService.getPatients(
+        PatientListFilter patientListFilter;
+        if (action.equals("next")) {
+            patientListFilter = new PatientListFilter(includeDeleted, namePattern, gender, aadharIdPattern, page + 1, size, totalPages);
+        } else if (action.equals("previous")) {
+            patientListFilter = new PatientListFilter(includeDeleted, namePattern, gender, aadharIdPattern, page - 1, size, totalPages);
+        } else {
+            int totalPatients = patientService.getPatientsCount(includeDeleted, namePattern, gender, aadharIdPattern);
+            totalPages = (int) Math.ceil((double) totalPatients / size);
+            patientListFilter = new PatientListFilter(includeDeleted, namePattern, gender, aadharIdPattern, page, size, totalPages);
+        }
+
+        logger.info("Getting all patients...");
+        List<PatientProjection> patientProjectionList= patientService.getPatients(patientListFilter.page(), size,
                                                             includeDeleted,
                                                             namePattern,
                                                             gender,
                                                             aadharIdPattern);
-        logger.info("Getting all patients...");
         logger.info(patientProjectionList.toString());
+
+        boolean hasNextPage = patientProjectionList.size() == size;
         ModelAndView mav = new ModelAndView();
+        logger.info(patientListFilter.toString());
+        mav.addObject("patientListFilter", patientListFilter);
         mav.addObject("patientList", patientProjectionList);
         mav.setViewName(ViewConstants.PATIENT_LIST_VIEW.getDescription());
 

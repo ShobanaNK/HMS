@@ -74,16 +74,16 @@ class PatientControllerTest {
     @DisplayName("Patient Controller - all patients - with Access")
     @Test
     void getAllPatients_shouldAccessAllPatientsWithAccess() {
-        when(patientService.getPatients(true, "", "", "")).thenReturn(patients);
+        when(patientService.getPatients(1, 10, true, "", "", "")).thenReturn(patients);
         when(hmsSecurityService.isAuthorised(user, "VIEW_ALL_PATIENTS")).thenReturn(true);
         // converting the Iterable to List
-        assertEquals(ViewConstants.PATIENT_LIST_VIEW.getDescription(), ((ModelAndView)patientController.getAllPatients(true, "", "", "")).getViewName());
+        assertEquals(ViewConstants.PATIENT_LIST_VIEW.getDescription(), ((ModelAndView)patientController.getAllPatients(1, 10, 1, "list", true, "", "", "")).getViewName());
     }
 
     @DisplayName("Patient Controller - all patients - with not access")
     @Test
     void getAllPatients_shouldThrowExceptionWithNoAccess() {
         when(hmsSecurityService.isAuthorised(user, "VIEW_ALL_PATIENTS")).thenReturn(false);
-        assertThrows(AccessException.class, () -> patientController.getAllPatients(true, "", "", ""));
+        assertThrows(AccessException.class, () -> patientController.getAllPatients(1, 10, 1, "list", true, "", "", ""));
     }
 }

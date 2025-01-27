@@ -7,6 +7,7 @@ import java.util.List;
 
 public interface CustomPatientRepo {
     List<Patient> findAllActivePatients();
-    List<PatientProjection> findPatients(Boolean includeDeleted, String namePattern, String gender, String aadharIdPattern);
+    List<PatientProjection> findPatients(int offset, int limit, Boolean includeDeleted, String namePattern, String gender, String aadharIdPattern);
+    Integer getPatientsCount(Boolean includeDeleted, String namePattern, String gender, String aadharIdPattern);
     int softDelete(Long id);
 }

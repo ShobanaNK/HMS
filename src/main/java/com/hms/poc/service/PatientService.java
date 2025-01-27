@@ -47,6 +47,10 @@ public class PatientService {
         return mapper.mapPatientListToPatientDtoList(patients);
     }
 
+    public int getPatientsCount(Boolean includeDeleted, String namePattern, String gender, String aadharIdPattern){
+        return patientRepository.getPatientsCount(includeDeleted, namePattern, gender, aadharIdPattern);
+    }
+
     /**
      * getPatients
      *
@@ -54,8 +58,9 @@ public class PatientService {
      *
      * @return List of patients
      */
-     public List<PatientProjection> getPatients(Boolean includeDeleted, String namePattern, String gender, String aadharIdPattern) {
-         return patientRepository.findPatients(includeDeleted, namePattern, gender, aadharIdPattern);//mapper.mapPatientListToPatientDtoList(patients);
+     public List<PatientProjection> getPatients(int page, int size, Boolean includeDeleted, String namePattern, String gender, String aadharIdPattern) {
+         int offset = (page - 1) * size;
+         return patientRepository.findPatients(offset, size, includeDeleted, namePattern, gender, aadharIdPattern);//mapper.mapPatientListToPatientDtoList(patients);
      }
 
     /**
