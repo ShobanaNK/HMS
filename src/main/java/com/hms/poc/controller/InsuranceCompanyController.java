@@ -21,6 +21,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/insuranceCompanies")
@@ -63,6 +64,27 @@ public class InsuranceCompanyController extends HMSController {
         return mav;
     }*/
 
+    @GetMapping("/addCompanyForm")
+    public ModelAndView addCompanyForm() {
+        ModelAndView mav = new ModelAndView();
+        mav.setViewName(ViewConstants.ADD_INSCMP.getDescription());
+        return mav;
+    }
+
+    @PostMapping("/quickAdd")
+    public ModelAndView quickAddInsuranceCompany(@RequestBody Map<String, String> payload) {
+        String name = payload.get("name");
+
+        InsuranceCompany insuranceCompany = new InsuranceCompany(name);
+        InsuranceCompany newInsCmp = insuranceCompanyService.addInsuranceCompany(insuranceCompany);
+        List<InsuranceCompany> insuranceCompanies = insuranceCompanyService.getInsuranceCompanies();
+        ModelAndView mav = new ModelAndView();
+        mav.addObject("companyId", newInsCmp.id());
+        mav.addObject("message", newInsCmp.name() + " " + MessageConstants.INSCMP_ADD_SUCCESSFUL.getDescription());
+        mav.addObject("InsuranceCompanies", insuranceCompanies);
+        mav.setViewName(ViewConstants.INSCMP_SELECT_VIEW.getDescription());
+        return mav;
+    }
 
     @PostMapping
     public String addInsuranceCompany(@RequestBody InsuranceCompany insuranceCompany, RedirectAttributes redirectAttributes) {

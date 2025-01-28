@@ -22,12 +22,17 @@
             </select>
         </td>
          <td class="form-group" colspan="2">
+             <div id="addCompany">
             <label class="form-label" for="insuranceCompanyId">Company</label>
-             <select id="insuranceCompanyId" name="insuranceCompanyId" class="form-control" required>
-                 @for(InsuranceCompany insCmp : InsuranceCompanies)
-                 <option value="${insCmp.id()}" selected="${isUpdate && patientInsurance.insuranceCompanyId().equals(insCmp.id())}">${insCmp.name()}</option>
-                 @endfor
-             </select>
+                 <select id="insuranceCompanyId" name="insuranceCompanyId" class="form-control" required>
+                     @for(InsuranceCompany insCmp : InsuranceCompanies)
+                     <option value="${insCmp.id()}" selected="${isUpdate && patientInsurance.insuranceCompanyId().equals(insCmp.id())}">${insCmp.name()}</option>
+                     @endfor
+                 </select>
+                 <button hx-get="/insuranceCompanies/addCompanyForm" hx-target="#addCompany" hx-swap="innerHTML" class="button" action="AddFromPatientIns">
+                     Add New Company
+                 </button>
+             </div>
          </td>
      </tr>
      <tr>

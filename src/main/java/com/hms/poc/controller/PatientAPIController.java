@@ -21,6 +21,8 @@ import org.slf4j.LoggerFactory;
 @Tag(name = "Patient", description = "Operations related to patients")
 @RestController
 @RequestMapping("/api/patients")
+
+// Not in use for now.
 public class PatientAPIController extends HMSController{
 
     private final PatientService patientService;
