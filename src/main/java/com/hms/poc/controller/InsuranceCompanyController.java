@@ -3,12 +3,12 @@ package com.hms.poc.controller;
 
 import com.hms.poc.controller.common.HMSController;
 import com.hms.poc.model.InsuranceCompany;
-import com.hms.poc.service.HMSSecurityService;
+import com.hms.poc.service.common.HMSSecurityService;
 import com.hms.poc.service.InsuranceCompanyService;
 import com.hms.poc.utilities.Exceptions.AccessException;
 import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
-import com.hms.poc.utilities.MessageConstants;
-import com.hms.poc.utilities.ViewConstants;
+import com.hms.poc.utilities.constants.MessageConstants;
+import com.hms.poc.utilities.constants.ViewConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;

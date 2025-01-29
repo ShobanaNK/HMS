@@ -1,4 +1,4 @@
-package com.hms.poc.utilities;
+package com.hms.poc.utilities.configs;
 
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;

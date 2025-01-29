@@ -2,7 +2,7 @@ package com.hms.poc.controller;
 
 import com.hms.poc.controller.common.HMSController;
 import com.hms.poc.model.UIPage;
-import com.hms.poc.utilities.ViewConstants;
+import com.hms.poc.utilities.constants.ViewConstants;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

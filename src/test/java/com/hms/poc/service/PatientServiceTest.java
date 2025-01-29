@@ -2,6 +2,7 @@ package com.hms.poc.service;
 
 import com.hms.poc.model.PatientProjection;
 import com.hms.poc.repository.PatientDBRepository;
+import com.hms.poc.service.common.HMSSecurityService;
 import com.hms.poc.service.mapper.PatientEntityMapper;
 import com.hms.poc.service.mapper.PatientEntityMapperImpl;
 import org.junit.jupiter.api.BeforeEach;

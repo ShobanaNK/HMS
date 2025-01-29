@@ -1,9 +1,9 @@
 package com.hms.poc.controller;
 
 import com.hms.poc.model.dto.PatientDto;
-import com.hms.poc.service.HMSSecurityService;
+import com.hms.poc.service.common.HMSSecurityService;
 import com.hms.poc.utilities.Exceptions.HMSBadParams;
-import com.hms.poc.utilities.MessageConstants;
+import com.hms.poc.utilities.constants.MessageConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

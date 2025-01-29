@@ -1,4 +1,4 @@
-package com.hms.poc.utilities;
+package com.hms.poc.utilities.constants;
 
 public enum MessageConstants {
     ADD_PATIENT_WITH_ID("Patient Id should be null - Please use Update instead of add to edit an existing patient"),

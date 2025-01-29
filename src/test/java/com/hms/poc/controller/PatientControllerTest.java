@@ -1,10 +1,10 @@
 package com.hms.poc.controller;
 
 import com.hms.poc.model.PatientProjection;
-import com.hms.poc.service.HMSSecurityService;
+import com.hms.poc.service.common.HMSSecurityService;
 import com.hms.poc.service.PatientService;
 import com.hms.poc.utilities.Exceptions.AccessException;
-import com.hms.poc.utilities.ViewConstants;
+import com.hms.poc.utilities.constants.ViewConstants;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

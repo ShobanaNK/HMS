@@ -1,13 +1,10 @@
 package com.hms.poc.service;
 
 import com.hms.poc.model.InsuranceCompany;
-import com.hms.poc.model.entity.Patient;
 import com.hms.poc.repository.InsuranceCompanyDBRepository;
 import com.hms.poc.utilities.Exceptions.HMSBadParams;
 import com.hms.poc.utilities.Exceptions.HMSEntityNotFoundException;
-import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
-import com.hms.poc.utilities.MessageConstants;
-import org.jooq.impl.QOM;
+import com.hms.poc.utilities.constants.MessageConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

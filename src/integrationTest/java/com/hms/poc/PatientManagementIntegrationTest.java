@@ -2,7 +2,7 @@ package com.hms.poc;
 
 import com.hms.poc.model.entity.Patient;
 import com.hms.poc.repository.PatientDBRepository;
-import com.hms.poc.utilities.MessageConstants;
+import com.hms.poc.utilities.constants.MessageConstants;
 import org.junit.jupiter.api.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

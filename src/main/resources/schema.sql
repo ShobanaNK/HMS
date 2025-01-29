@@ -65,6 +65,33 @@ CREATE TABLE patients.patient_insurance
     deleted_on TIMESTAMPTZ
 );
 
+DROP TABLE IF EXISTS patients.document_types;
+CREATE TABLE patients.document_types
+(
+    id serial PRIMARY KEY,
+    name VARCHAR(20) NOT NULL,
+    description VARCHAR(100),
+    --template_id VARCHAR(50), for later
+    created_on TIMESTAMPTZ,
+    created_by VARCHAR(20),
+    deleted_by VARCHAR(20),
+    deleted_on TIMESTAMPTZ
+);
+
+DROP TABLE IF EXISTS patients.patient_document;
+CREATE TABLE patients.patient_document
+(
+    id serial PRIMARY KEY,
+    patient_id INT NOT NULL REFERENCES patients.patient(id),
+    document_category INT REFERENCES patients.document_types(id),
+    document_location VARCHAR(50),
+    document_metadata JSON,
+    created_on TIMESTAMPTZ,
+    created_by VARCHAR(20),
+    deleted_by VARCHAR(20),
+    deleted_on TIMESTAMPTZ
+);
+
 INSERT INTO patients.insurance_company(name, last_updated_by, last_updated_on) VALUES('Sample Company 1', 'AutoInsert', null);
 
 

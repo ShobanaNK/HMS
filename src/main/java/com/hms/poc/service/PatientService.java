@@ -11,7 +11,7 @@ import com.hms.poc.utilities.Exceptions.HMSBadParams;
 import com.hms.poc.utilities.Exceptions.HMSEntityNotFoundException;
 import com.hms.poc.utilities.Exceptions.OperationAlreadyCompleted;
 import com.hms.poc.utilities.Exceptions.OperationNotPermitted;
-import com.hms.poc.utilities.MessageConstants;
+import com.hms.poc.utilities.constants.MessageConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
