@@ -21,10 +21,10 @@ public class LoginController extends HMSController
         return mav;
     }
 
-    @GetMapping("/loadPatientManagement")
-    public ModelAndView loadPatientManagement() {
+    @GetMapping("/loadPatientFilters")
+    public ModelAndView loadPatientFilters() {
         ModelAndView mav = new ModelAndView();
-        mav.setViewName(ViewConstants.MANAGE_PATIENT.getDescription());
+        mav.setViewName(ViewConstants.SEARCH_PATIENT.getDescription());
         return mav;
     }
 }

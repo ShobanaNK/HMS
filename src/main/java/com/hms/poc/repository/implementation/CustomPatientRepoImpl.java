@@ -40,8 +40,9 @@ public class CustomPatientRepoImpl implements CustomPatientRepo {
         Field<String> gender = DSL.field("gender", String.class);
         Field<String> aadharId = DSL.field("aadhar_id", String.class);
         Field<OffsetDateTime> deletedOn = DSL.field("deleted_on", OffsetDateTime.class);
+        Field<String> location = DSL.field("location", String.class);
 
-        return dsl.select(id, name,dob, gender,aadharId, deletedOn)
+        return dsl.select(id, name,dob, gender,aadharId, location, deletedOn)
                 .from(DSL.table("patients.patient"))
                 .where(includeDeleted? DSL.noCondition(): deletedOn.isNull())
                 .and(namePattern.isEmpty() ? DSL.noCondition(): name.likeIgnoreCase("%"+namePattern+"%"))
@@ -55,8 +56,6 @@ public class CustomPatientRepoImpl implements CustomPatientRepo {
     @Override
     public Integer getPatientsCount(Boolean includeDeleted, String namePattern, String genderCond, String aadharIdPattern) {
         Field<String> name = DSL.field("name", String.class);
-        Field<Long> id = DSL.field("id", Long.class);
-        Field<Date> dob = DSL.field("dob", Date.class);
         Field<String> gender = DSL.field("gender", String.class);
         Field<String> aadharId = DSL.field("aadhar_id", String.class);
         Field<OffsetDateTime> deletedOn = DSL.field("deleted_on", OffsetDateTime.class);

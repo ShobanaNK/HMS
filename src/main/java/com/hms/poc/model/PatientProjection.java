@@ -20,6 +20,7 @@ public record PatientProjection (
     Date dob,
     String gender,
     String aadharId,
+    String location,
     OffsetDateTime deletedOn
 ) {
     public String getAgeString() {

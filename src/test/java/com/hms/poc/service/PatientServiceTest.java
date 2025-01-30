@@ -45,10 +45,10 @@ class PatientServiceTest {
     void setUp() {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
         patients = List.of(
-                new PatientProjection(1L, "Patient 1", Date.valueOf(LocalDate.parse("1990/10/10", formatter)), "Male", "abc1-xyc2-2323-2323", null),
-                new PatientProjection(2L, "Patient 2", Date.valueOf(LocalDate.parse("1990/08/23", formatter)), "Female", "cds2-ffdf-2323-1111", null),
-                new PatientProjection(3L, "Patient 3", Date.valueOf(LocalDate.parse("1990/08/23", formatter)), "Female", "cds2-ffdf-2323-1111", null),
-                new PatientProjection(4L, "Patient 4", Date.valueOf(LocalDate.parse("1980/08/23", formatter)), "Male", "cds2-cccx-3465-1111", null)
+                new PatientProjection(1L, "Patient 1", Date.valueOf(LocalDate.parse("1990/10/10", formatter)), "Male", "abc1-xyc2-2323-2323", "Chennai", null),
+                new PatientProjection(2L, "Patient 2", Date.valueOf(LocalDate.parse("1990/08/23", formatter)), "Female", "cds2-ffdf-2323-1111", "Chennai", null),
+                new PatientProjection(3L, "Patient 3", Date.valueOf(LocalDate.parse("1990/08/23", formatter)), "Female", "cds2-ffdf-2323-1111", "Chennai", null),
+                new PatientProjection(4L, "Patient 4", Date.valueOf(LocalDate.parse("1980/08/23", formatter)), "Male", "cds2-cccx-3465-1111", "Chennai", null)
         );
     }
 

@@ -17,13 +17,22 @@
 </head>
 <body>
 <h1>HMS</h1>
-<div class="admin_activities">
-    <a href="/" class="oval-link">Home</a>
-    <a href="/insuranceCompanies" hx-get="/insuranceCompanies" hx-target="#mainPage" hx-swap="innerHTML" class="oval-link">Manage Insurance Companies</a>
-    <a href="/loadPatientManagement" hx-get="/loadPatientManagement" hx-target="#mainPage" hx-swap="innerHTML" class="oval-link">Manage Patients</a>
+<div id="patientFilters"
+     hx-get="/loadPatientFilters"
+     hx-trigger="load"
+     hx-target="#patientFilters"
+     hx-swap="innerHTML"
+    class="top-right-box">
+    Loading...
 </div>
-<div id="mainPage">
-    <!-- dynamically loaded as per the user click. By default, load a home page-->
+<div id="mainPage"
+     hx-get="/patients"
+     hx-trigger="load"
+     hx-target="#mainPage"
+     hx-swap="innerHTML"
+    class="main-page">
+    <!-- dynamically loaded as per the user click in patient filters. By default, load a home page which is patient list for now -->
+    Loading...
 </div>
 </body>
 </html>

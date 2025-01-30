@@ -7,7 +7,7 @@
 @param Long patientId
 @param String message
 @param Boolean isUpdate
-<h2>${isUpdate ? "View/Edit" : "Add"} Patient Insurance: ${isUpdate ? patientInsurance.insuranceType() : ""}</h2>
+<h2>${isUpdate ? "Edit" : "Add"} Patient Insurance: ${isUpdate ? patientInsurance.insuranceType() : ""}</h2>
 <h5>${message}</h5>
 <script src="https://unpkg.com/htmx.org@1.9.12/dist/ext/json-enc.js"></script>
 <form id="patientInsForm" hx-post="${isUpdate ? "patients/" + patientId + "/patientInsurances/" + patientInsurance.id() : "patients/" + patientId + "/patientInsurances" }" hx-target="#patientDetails" hx-swap="innerHTML" hx-headers='{"Content-Type": "application/json"}' hx-ext='json-enc'>

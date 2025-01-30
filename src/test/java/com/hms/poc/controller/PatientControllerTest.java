@@ -66,8 +66,8 @@ class PatientControllerTest {
         LocalDate localDate = LocalDate.parse("1990/10/10", formatter);
         LocalDate localDate2 = LocalDate.parse("1990/08/23", formatter);
         patients = List.of(
-                new PatientProjection(1L, "Patient 1", Date.valueOf(localDate), "Male", "abc1-xyc2-2323-2323", null),
-                new PatientProjection(2L, "Patient 2", Date.valueOf(localDate2), "Female", "cds2-ffdf-2323-1111", null)
+                new PatientProjection(1L, "Patient 1", Date.valueOf(localDate), "Male", "abc1-xyc2-2323-2323", "Chennai", null),
+                new PatientProjection(2L, "Patient 2", Date.valueOf(localDate2), "Female", "cds2-ffdf-2323-1111", "Chennai", null)
         );
     }
 

@@ -152,24 +152,44 @@ hr {
     margin: 20px 0;
 }
 
-.admin_activities {
-    position: absolute; /* Allows positioning relative to the parent or body */
-    top: 0;             /* Aligns to the top of the page */
-    right: 0;           /* Aligns to the right of the page */
-    padding: 10px;      /* Adds some spacing inside the div */
-    background-color: #f9f9f9; /* Optional: A light background for better visibility */
-    border: 1px solid #ccc;    /* Optional: A border to distinguish the area */
-    z-index: 1000;      /* Ensures it appears above other elements if overlapping occurs */
+.top-right-box {
+    position: absolute; /* Position relative to the nearest positioned ancestor or the viewport */
+    top: 0;
+    right: 0;
+    width: 40%; /* Adjust width as needed */
+    height: 15vh; /* 20% of the viewport height */
 }
 
-.admin_activities a {
-    margin: 5px;            /* Space between each link */
-    text-decoration: none;  /* Remove underline from links */
-    color: #007bff;         /* Link color */
+
+.top-right-box table {
+    width: 100%;
+    border: none;
 }
 
-.admin_activities a:hover {
-    text-decoration: underline; /* Underline on hover */
+.top-right-box th, td {
+    text-align: left;
+    padding: 2px;
+    border: none;
+}
+
+.main-page {
+    position: absolute;  /* Or 'fixed' if you want it to stay fixed while scrolling */
+    top: 20vh;            /* Starts from 20% of the viewport height */
+    left: 0;              /* Align to the left (optional) */
+    width: 100%;          /* Full width or customize */
+    height: 85vh;         /* Adjust the height as needed */
+}
+
+.search-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+}
+
+.search-button img {
+    width: 25px;  /* Adjust size */
+    height: 25px;
 }
 
 .label-note {

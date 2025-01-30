@@ -3,16 +3,16 @@
 @param PatientDto patient
 @param String message
 @param Boolean isUpdate
-<h2>${isUpdate ? "View/Edit" : "Add"} Patient Information:${isUpdate? patient.name(): ""}</h2>
+<h2>Patient Demographics: ${isUpdate? patient.name(): ""}</h2>
+<br>
 @if(isUpdate)
-<a href="/patients/${patient.getId()}" hx-get="/patients/${patient.getId()}" hx-target="#patientResponse" hx-swap="innerHTML" class="oval-link">View/Update Demographics</a>
-<a href="/patients/${patient.getId()}/patientInsurances" hx-get="/patients/${patient.getId()}/patientInsurances" hx-target="#patientDetails" hx-swap="innerHTML" class="oval-link">View/Update Insurance Details</a>
+<a href="/patients/${patient.getId()}/patientInsurances" hx-get="/patients/${patient.getId()}/patientInsurances" hx-target="#patientDetails" hx-swap="innerHTML" class="oval-link">Insurance Details</a>
+<a href="/patients/${patient.getId()}/patientHealthRecords" hx-get="/patients/${patient.getId()}/patientHealthRecords" hx-target="#mainPage">Navigate to Patient EHR details</a>
 @endif
-<h3>${message}</h3>
 <script src="https://unpkg.com/htmx.org@1.9.12/dist/ext/json-enc.js"></script>
 <div id="patientDetails">
-
-<form id="patientForm" hx-post="${isUpdate ? "/patients/" + patient.getId() : "/patients"}" hx-target="#patientResponse" hx-swap="innerHTML" hx-headers='{"Content-Type": "application/json"}' hx-ext='json-enc'>
+<h5>${message}</h5>
+<form id="patientForm" hx-post="${isUpdate ? "/patients/" + patient.getId() : "/patients"}" hx-target="#mainPage" hx-swap="innerHTML" hx-headers='{"Content-Type": "application/json"}' hx-ext='json-enc'>
  <table>
      <tr>
         <td class="form-group">
@@ -119,7 +119,7 @@
             <label class="label-note"> *Patient deleted in system and cannot be updated.</label>
             @endif
             @if(isUpdate && !patient.getDeletedFlag())
-                <button hx-delete="/patients/${patient.getId()}" hx-target="#patientResponse" hx-swap="innerHTML" class="button">
+                <button hx-delete="/patients/${patient.getId()}" hx-target="#mainPage" hx-swap="innerHTML" class="button">
                     Delete
                 </button>
             @endif

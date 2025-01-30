@@ -7,6 +7,7 @@
 @param List<InsuranceCompany> InsuranceCompanies
 @param Long patientId
 <h3>Patient Insurances:</h3>
+<a href="/patients/${patientId}" hx-get="/patients/${patientId}" hx-target="#mainPage" hx-swap="innerHTML">Navigate to Demographics Home</a>
 <h5>${message}</h5>
 <table border="1">
     <tbody>

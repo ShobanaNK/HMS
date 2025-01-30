@@ -3,7 +3,7 @@ package com.hms.poc.utilities.constants;
 public enum ViewConstants {
     INDEX("templates/index"),
 
-    MANAGE_PATIENT("templates/patient/managePatients"),
+    SEARCH_PATIENT("templates/patient/searchPatient"),
     PATIENT_LIST_VIEW("templates/patient/patientsList"),
     PATIENT_DETAIL_VIEW("templates/patient/patient"),
 
