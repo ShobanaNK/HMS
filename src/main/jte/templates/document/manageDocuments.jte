@@ -2,17 +2,23 @@
 
 @param List<String> files
 @param String message
+@param Long patientId
+<div id="patientDocuments">
+<h3>Patient Documents:</h3>
 <h5>${message}</h5>
-<div>
-    <form method="POST" enctype="multipart/form-data" action="/patients/1/patientDocuments">
+
+    <form hx-post="/patients/${patientId}/patientDocuments"
+          hx-encoding="multipart/form-data"
+          hx-target="#patientDocuments"
+          hx-swap="innerHTML">
         <table>
             <tr><td>File to upload:</td><td><input type="file" name="file" /></td></tr>
-            <tr><td></td><td><input type="submit" value="Upload" /></td></tr>
+            <tr><td colspan="2"><input type="submit" value="Upload" /></td></tr>
         </table>
     </form>
-</div>
 
-<div>
+
+
     <ul>
         @for(String file : files)
         <li>
@@ -20,7 +26,5 @@
         </li>
         @endfor
     </ul>
-</div>
 
-</body>
-</html>
+</div>

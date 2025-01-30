@@ -178,6 +178,11 @@ hr {
     font-size: 0.9em; /* Optional: Slightly smaller font size for notes */
 }
 
+.key-cell {
+    background-color: lightgrey;
+}
+
+
 a.oval-link {
     background-color: #4CAF50;  /* Green background color */
     color: white;              /* White text color */

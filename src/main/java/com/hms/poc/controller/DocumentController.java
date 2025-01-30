@@ -30,7 +30,7 @@ public class DocumentController extends HMSController{
 
     @GetMapping
     public String listUploadedFiles(@PathVariable Long patientId, Model model) throws IOException {
-
+        model.addAttribute("patientId", patientId);
         model.addAttribute("files", fileStorageService.loadAll(patientId).map(
                         path -> MvcUriComponentsBuilder.fromMethodName(DocumentController.class,
                                 "serveFile", patientId, path.getFileName().toString()).build().toUri().toString())

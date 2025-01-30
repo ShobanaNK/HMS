@@ -46,7 +46,13 @@
     <tbody>
     @for(PatientProjection patient : patientList)
     <tr>
-        <td><a href="/patients/${patient.id()}" hx-get="/patients/${patient.id()}" hx-target="#patientResponse">${patient.name()}</a></td>
+        <td>
+            ${patient.name()}
+            <br>
+            <a href="/patients/${patient.id()}" hx-get="/patients/${patient.id()}" hx-target="#patientResponse">Navigate to Demographics details</a>
+            <br>
+            <a href="/patients/${patient.id()}/patientHealthRecords" hx-get="/patients/${patient.id()}/patientHealthRecords" hx-target="#patientResponse">Navigate to EHR details</a>
+        </td>
         <td>${patient.gender()}</td>
         <td>${patient.getAgeString()}</td>
         <td>${patient.aadharId()}</td>
