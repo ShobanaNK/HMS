@@ -13,7 +13,7 @@
           hx-swap="innerHTML">
         <table>
             <tr><td>File to upload:</td><td><input type="file" name="file" /></td></tr>
-            <tr><td colspan="2"><input type="submit" value="Upload" /></td></tr>
+            <tr><td colspan="2"><button type="submit" value="Upload">Upload</button></td></tr>
         </table>
     </form>
 
