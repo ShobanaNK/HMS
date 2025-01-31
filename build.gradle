@@ -58,6 +58,12 @@ dependencies {
 	implementation 'org.mapstruct:mapstruct:1.5.3.Final'
 	annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.3.Final'
 	implementation 'org.jooq:jooq:3.19.16'
+	// Apache PDFBox for PDF parsing
+	implementation 'org.apache.pdfbox:pdfbox:2.0.30'
+	// Tesseract OCR for image text extraction
+	implementation 'net.sourceforge.tess4j:tess4j:4.5.5'
+	// detect filetype - reads the actual file contents (MIME type) instead of relying on the name.
+	implementation 'org.apache.tika:tika-core:2.9.1'
 	if (appProfile == 'dev') {
 		developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
 		developmentOnly 'org.springframework.boot:spring-boot-devtools'

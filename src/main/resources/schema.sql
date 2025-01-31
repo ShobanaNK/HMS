@@ -85,7 +85,7 @@ CREATE TABLE patients.patient_document
     patient_id INT NOT NULL REFERENCES patients.patient(id),
     document_category INT REFERENCES patients.document_types(id),
     document_location VARCHAR(50),
-    document_metadata JSON,
+    document_metadata JSONB,
     created_on TIMESTAMPTZ,
     created_by VARCHAR(20),
     deleted_by VARCHAR(20),

@@ -38,7 +38,7 @@ public class FileStorageService {
         this.rootLocation = Paths.get(config.getLocalLocation());
     }
 
-    public void storeInLocal(Long patientId, MultipartFile file) {
+    public Path storeInLocal(Long patientId, MultipartFile file) {
         logger.info("Storing file locally at " + this.rootLocation.toString());
         try {
             if (file.isEmpty()) {
@@ -57,6 +57,8 @@ public class FileStorageService {
             try (InputStream inputStream = file.getInputStream()) {
                 Files.copy(inputStream, destinationFile, StandardCopyOption.REPLACE_EXISTING);
             }
+
+            return destinationFile;
         }
         catch (IOException e) {
             throw new StorageException("Failed to store file." + e);

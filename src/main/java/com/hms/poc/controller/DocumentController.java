@@ -1,9 +1,13 @@
 package com.hms.poc.controller;
 
 import com.hms.poc.controller.common.HMSController;
+import com.hms.poc.service.DocumentService;
 import com.hms.poc.service.common.FileStorageService;
 import com.hms.poc.utilities.constants.ViewConstants;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,17 +19,27 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
+import java.nio.file.Path;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/patients/{patientId}/patientDocuments")
 public class DocumentController extends HMSController{
 
+    private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
     private final FileStorageService fileStorageService;
+    private final DocumentService documentService;
+    private final Logger logger = LoggerFactory.getLogger(DocumentController.class);
+
+    @Value("${spring.profiles.active:dev2}")  // Default to 'dev' if profile is not set
+    private String activeProfile;
 
     @Autowired
-    public DocumentController(FileStorageService fileStorageService) {
+    public DocumentController(FileStorageService fileStorageService, DocumentService documentService) {
         this.fileStorageService = fileStorageService;
+        this.documentService = documentService;
     }
 
     @GetMapping
@@ -57,7 +71,14 @@ public class DocumentController extends HMSController{
                                    @RequestParam("file") MultipartFile file,
                                    RedirectAttributes redirectAttributes) {
 
-        fileStorageService.storeInLocal(patientId, file);
+        Path storedFile = fileStorageService.storeInLocal(patientId, file);
+        logger.info(String.format("(%s)File uploaded successfully: %s", activeProfile, file.getName()));
+        logger.info("Initiating background processing of file: " + file.getName());
+        if ("dev".equalsIgnoreCase(activeProfile)) {
+            documentService.processFile(storedFile);
+        } else {
+            executorService.submit(() -> documentService.processFile(storedFile));
+        }
         redirectAttributes.addFlashAttribute("message",
                 "You successfully uploaded " + file.getOriginalFilename() + "!");
 
