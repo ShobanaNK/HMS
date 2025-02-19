@@ -8,6 +8,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.context.annotation.Bean;
 
 import java.sql.Date;
@@ -20,6 +21,7 @@ import java.time.format.DateTimeFormatter;
 				version = "v1.0"
 		))
 @SpringBootApplication
+@ConfigurationPropertiesScan
 public class PocApplication {
 
 	public static void main(String[] args) {

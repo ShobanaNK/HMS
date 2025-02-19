@@ -1,0 +1,40 @@
+package com.hms.poc.service.openehr;
+
+import com.hms.poc.utilities.Exceptions.InternalServerException;
+import org.apache.xmlbeans.XmlOptions;
+import org.openehr.schemas.v1.OPERATIONALTEMPLATE;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import javax.xml.namespace.QName;
+
+@Service
+public class TemplateService {
+
+    private final KnowledgeCacheService knowledgeCacheService;
+    private final Logger logger = LoggerFactory.getLogger(TemplateService.class);
+
+    public TemplateService(KnowledgeCacheService knowledgeCacheService){
+        this.knowledgeCacheService = knowledgeCacheService;
+    }
+
+    public String create(OPERATIONALTEMPLATE operationaltemplate) {
+        return knowledgeCacheService.addOperationalTemplate(operationaltemplate);
+    }
+
+    public String findOperationalTemplate(String templateId)
+            throws InternalServerException {
+        OPERATIONALTEMPLATE existingTemplate =
+                this.knowledgeCacheService.retrieveOperationalTemplate(templateId);
+
+        if (existingTemplate != null) {
+            logger.info(String.format("Retrieved %s template successfully", templateId));
+            XmlOptions opts = new XmlOptions();
+            opts.setSaveSyntheticDocumentElement(new QName("http://schemas.openehr.org/v1", "template"));
+            return existingTemplate.xmlText(opts);
+        } else {
+            throw new InternalServerException(String.format("Template with the specified id %s does not exist", templateId));
+        }
+    }
+}

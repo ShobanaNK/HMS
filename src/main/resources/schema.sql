@@ -92,6 +92,16 @@ CREATE TABLE patients.patient_document
     deleted_on TIMESTAMPTZ
 );
 
+DROP TABLE IF EXISTS patients.template_store;
+create table patients.template_store
+(
+    id            serial PRIMARY KEY,
+    template_id   VARCHAR(20) not null,
+    content       text,
+    creation_on TIMESTAMPTZ not null,
+    created_by VARCHAR(20) NOT NULL
+);
+
 INSERT INTO patients.insurance_company(name, last_updated_by, last_updated_on) VALUES('Sample Company 1', 'AutoInsert', null);
 
 

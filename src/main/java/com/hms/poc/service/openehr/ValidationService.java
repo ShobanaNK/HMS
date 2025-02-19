@@ -1,31 +1,12 @@
 package com.hms.poc.service.openehr;
 
-import com.hms.poc.model.EhrStatusDto;
 import com.hms.poc.utilities.Exceptions.HMSBadParams;
 import com.hms.poc.utilities.Exceptions.InternalServerException;
 import com.hms.poc.utilities.openehr.ValidationProperties;
 import com.nedap.archie.query.RMPathQuery;
 import com.nedap.archie.rm.composition.Composition;
-import com.nedap.archie.rm.generic.PartyProxy;
-import com.nedap.archie.rm.support.identification.PartyRef;
 import com.nedap.archie.rmobjectvalidator.APathQueryCache;
-import com.nedap.archie.rmobjectvalidator.RMObjectValidationMessage;
-import com.nedap.archie.rmobjectvalidator.RMObjectValidationMessageType;
 import com.nedap.archie.rmobjectvalidator.RMObjectValidator;
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import javax.annotation.Nonnull;
-import org.apache.commons.collections4.CollectionUtils;
-import org.ehrbase.openehr.sdk.response.dto.ContributionCreateDto;
 import org.ehrbase.openehr.sdk.terminology.openehr.TerminologyService;
 import org.ehrbase.openehr.sdk.validation.CompositionValidator;
 import org.ehrbase.openehr.sdk.validation.ConstraintViolation;
@@ -34,12 +15,17 @@ import org.ehrbase.openehr.sdk.validation.terminology.ExternalTerminologyValidat
 import org.ehrbase.openehr.sdk.validation.terminology.ItemStructureVisitor;
 import org.ehrbase.openehr.sdk.validation.webtemplate.FastRMObjectValidator;
 import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplate;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import java.lang.reflect.Field;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 /**
  * {@link ValidationService} implementation.
@@ -166,156 +152,6 @@ public class ValidationService{
     private static void compositionMandatoryProperty(Object value, String attribute) {
         if (value == null) {
             throw new HMSBadParams("Composition missing mandatory attribute: %s".formatted(attribute));
-        }
-    }
-
-    public void check(@Nonnull EhrStatusDto ehrStatus) {
-
-        // second, additional specific checks and other mandatory attributes
-        RMObjectValidator rmObjectValidator = compositionValidator.get().getRmObjectValidator();
-        List<RMObjectValidationMessage> validationIssues = Stream.of(
-                        // RM-DTO required
-                        require(ehrStatus.type(), "/subject", "subject", ehrStatus.subject()),
-                        require(ehrStatus.type(), "/is_queryable", "is_queryable", ehrStatus.isQueryable()),
-                        require(ehrStatus.type(), "/is_modifiable", "is_modifiable", ehrStatus.isModifiable()),
-                        // rm validation
-                        validate(rmObjectValidator, "/uid", ehrStatus.uid()),
-                        validate(rmObjectValidator, "/name", ehrStatus.name()),
-                        validate(rmObjectValidator, "/subject", ehrStatus.subject()),
-                        validate(rmObjectValidator, "/archetype_details", ehrStatus.archetypeDetails()),
-                        validate(rmObjectValidator, "/feeder_audit", ehrStatus.feederAudit()),
-                        validate(rmObjectValidator, "/other_details", ehrStatus.otherDetails()),
-                        // additional checks
-                        matches(
-                                ehrStatus.type(),
-                                "/subject/external_ref/namespace",
-                                "namespace",
-                                NAMESPACE_PATTERN,
-                                Optional.ofNullable(ehrStatus.subject())
-                                        .map(PartyProxy::getExternalRef)
-                                        .map(PartyRef::getNamespace)))
-                .flatMap(Collection::stream)
-                .toList();
-
-        if (!validationIssues.isEmpty()) {
-            throw new HMSBadParams(
-                    validationIssues.stream().map(Objects::toString).collect(Collectors.joining("\n")));
-        }
-    }
-
-    public void check(ContributionCreateDto contribution) {
-
-        // first, check the built EhrStatus using the general Archie RM-Validator
-        RMObjectValidator rmObjectValidator = compositionValidator.get().getRmObjectValidator();
-
-        // UID does not have to be validated
-
-        List<RMObjectValidationMessage> messages = new ArrayList<>();
-
-        // validate audit details
-        Optional.ofNullable(contribution.getAudit()).ifPresent(ad -> {
-            // audit/time_committed must be null
-            reject(messages, "/audit/time_committed", "time_committed", ad.getTimeCommitted());
-            rmObjectValidator.validate(ad).stream()
-                    .filter(m -> !m.getPath().equals("/time_committed"))
-                    .forEach(messages::add);
-        });
-
-        if (CollectionUtils.isEmpty(contribution.getVersions())) {
-            // reject contribution without versions
-            messages.add(new RMObjectValidationMessage(
-                    "/versions",
-                    null,
-                    null,
-                    null,
-                    "Versions must not be empty",
-                    RMObjectValidationMessageType.CARDINALITY_MISMATCH));
-        } else {
-            // validate versions (without data)
-            contribution.getVersions().stream()
-                    .map(v -> {
-                        // version/contribution must be null
-                        reject(messages, "/version/contribution", "contribution", v.getContribution());
-                        return v;
-                    })
-                    .map(rmObjectValidator::validate)
-                    .flatMap(List::stream)
-                    .filter(m -> {
-                        String path = m.getPath();
-                        return !(
-                                // versions/commit_audit/time_committed must be null
-                                path.equals("/commit_audit/time_committed")
-                                        ||
-                                        // versions/data must not be validated here
-                                        // TODO performance: skip validation
-                                        path.startsWith("/data")
-                                        ||
-                                        // version/contribution must be null
-                                        path.startsWith("/contribution")
-                                        ||
-                                        // versions/uid may be null
-                                        (path.startsWith("/uid") && m.getType() == RMObjectValidationMessageType.REQUIRED));
-                    })
-                    .forEach(messages::add);
-        }
-
-        if (!messages.isEmpty()) {
-            String messageStr = messages.stream().map(Object::toString).collect(Collectors.joining("\n"));
-            throw new HMSBadParams(messageStr);
-        }
-    }
-
-    private static List<RMObjectValidationMessage> validate(
-            RMObjectValidator rmObjectValidator, String path, Object value) {
-        return Optional.ofNullable(value).map(rmObjectValidator::validate).stream()
-                .flatMap(Collection::stream)
-                .map(msg -> new RMObjectValidationMessage(
-                        "%s%s".formatted(path, msg.getPath()),
-                        msg.getArchetypeId(),
-                        msg.getArchetypePath(),
-                        msg.getHumanReadableArchetypePath(),
-                        msg.getMessage(),
-                        msg.getType()))
-                .toList();
-    }
-
-    private static List<RMObjectValidationMessage> require(String type, String path, String attr, Object value) {
-        if (value == null) {
-            return List.of(new RMObjectValidationMessage(
-                    path,
-                    null,
-                    null,
-                    path,
-                    "Attribute %s of class %s does not match existence 1..1".formatted(attr, type),
-                    RMObjectValidationMessageType.REQUIRED));
-        }
-        return List.of();
-    }
-
-    private static List<RMObjectValidationMessage> matches(
-            String type, String path, String attr, Pattern pattern, Optional<String> value) {
-        boolean matches = value.map(v -> pattern.matcher(v).matches()).orElse(true);
-        if (!matches) {
-            return List.of(new RMObjectValidationMessage(
-                    path,
-                    null,
-                    null,
-                    path,
-                    "Invariant %s of class %s does not match pattern [%s]".formatted(attr, type, pattern.pattern()),
-                    RMObjectValidationMessageType.INVARIANT_ERROR));
-        }
-        return List.of();
-    }
-
-    private static void reject(List<RMObjectValidationMessage> messages, String path, String attr, Object mustBeNull) {
-        if (mustBeNull != null) {
-            messages.add(new RMObjectValidationMessage(
-                    path,
-                    null,
-                    null,
-                    path,
-                    "Attribute %s must not be set".formatted(attr),
-                    RMObjectValidationMessageType.CARDINALITY_MISMATCH));
         }
     }
 }

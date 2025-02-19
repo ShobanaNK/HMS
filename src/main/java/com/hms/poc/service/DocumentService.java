@@ -1,11 +1,9 @@
 package com.hms.poc.service;
 
-import com.hms.poc.repository.PatientDocumentRepository;
 import com.hms.poc.service.common.FileStorageService;
 import com.hms.poc.utilities.Exceptions.HMSFileProcessingException;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
-import org.apache.pdfbox.text.PDFTextStripper;
 import org.apache.tika.Tika;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,13 +22,13 @@ import java.nio.file.Path;
 @Service
 public class DocumentService {
 
-    private final PatientDocumentRepository patientDocumentRepository;
+    private final FileStorageService fileStorageService;
     private final Logger logger = LoggerFactory.getLogger(DocumentService.class);
     private static final Tika tika = new Tika();
 
     @Autowired
-    public DocumentService(PatientDocumentRepository patientDocumentRepository, FileStorageService fileStorageService) {
-        this.patientDocumentRepository = patientDocumentRepository;
+    public DocumentService(FileStorageService fileStorageService) {
+        this.fileStorageService = fileStorageService;
     }
 
     /**
