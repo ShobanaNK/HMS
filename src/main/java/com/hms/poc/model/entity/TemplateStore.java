@@ -5,7 +5,7 @@ import org.springframework.data.relational.core.mapping.Table;
 
 import java.time.OffsetDateTime;
 
-@Table(schema = "patients")
+@Table(schema = "ehr")
 public record TemplateStore (
         @Id
         Long id,

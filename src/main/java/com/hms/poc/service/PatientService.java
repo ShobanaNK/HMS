@@ -1,10 +1,8 @@
 package com.hms.poc.service;
 
-import java.util.List;
-import java.util.Optional;
-
 import com.hms.poc.model.PatientProjection;
 import com.hms.poc.model.dto.PatientDto;
+import com.hms.poc.model.entity.Patient;
 import com.hms.poc.repository.PatientDBRepository;
 import com.hms.poc.service.mapper.PatientEntityMapper;
 import com.hms.poc.utilities.Exceptions.HMSBadParams;
@@ -16,7 +14,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import com.hms.poc.model.entity.Patient;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PatientService {
@@ -139,6 +138,12 @@ public class PatientService {
 
      }
 
-
-
+    /**
+     * Returns true if patients exists and is not soft deleted.
+     * @param patientId
+     * @return
+     */
+     public boolean isActivePatient(Long patientId) {
+         return patientRepository.isActive(patientId);
+     }
 }

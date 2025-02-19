@@ -1,6 +1,8 @@
 package com.hms.poc.controller.ehr;
 
 import com.hms.poc.service.openehr.CompositionService;
+import com.hms.poc.service.openehr.EhrService;
+import com.hms.poc.utilities.Exceptions.HMSBadParams;
 import com.hms.poc.utilities.Exceptions.InternalServerException;
 import com.nedap.archie.rm.composition.Composition;
 import org.slf4j.Logger;
@@ -14,14 +16,16 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 
 @Controller
-@RequestMapping("/ehr/{ehrId}/composition")
+@RequestMapping({"/ehr/{ehrId}/composition", "/patient/{patientId}/composition"})
 public class CompositionController extends OpenEHRBaseController {
     private final CompositionService compositionService;
+    private final EhrService ehrService;
     private final Logger logger = LoggerFactory.getLogger(CompositionController.class);
 
 
-    public CompositionController(CompositionService compositionService) {
+    public CompositionController(CompositionService compositionService, EhrService ehrService) {
         this.compositionService = compositionService;
+        this.ehrService = ehrService;
         logger.info("PatientEHRController controller invoked...");
     }
 
@@ -29,20 +33,30 @@ public class CompositionController extends OpenEHRBaseController {
     @ResponseStatus(value = HttpStatus.CREATED)
     public ResponseEntity createComposition(
             @RequestHeader(value = CONTENT_TYPE) String contentType,
-            @PathVariable(value = "ehrId") String ehrIdString,
+            @PathVariable(value = "ehrId", required = false) String ehrIdString,
+            @PathVariable(value = "patientId", required = false) String patientId,
             @RequestParam(value = "templateId") String templateId,
             @RequestParam(value = "format", required = false) String format,
             @RequestBody String composition) {
 
+        Long ehrId;
+        if (patientId != null){
+            ehrId = ehrService.getEhrId(Long.valueOf(patientId));
+        } else if (ehrIdString != null) {
+            ehrId = Long.valueOf(ehrIdString);
+        } else {
+            throw new HMSBadParams("Either patientId or EhrId must be present.");
+        }
+
         // create composition
         Composition compoObj = compositionService.buildComposition(composition, templateId);
         Long compositionId = compositionService
-                .create(Long.parseLong(ehrIdString), compoObj)
+                .create(ehrId, compoObj)
                 .orElseThrow(() -> new InternalServerException("Failed to create composition"));
 
         // Construct response headers
         HttpHeaders respHeaders = new HttpHeaders();
-        URI uri = createLocationUri(EHR, ehrIdString, COMPOSITION, compositionId.toString());
+        URI uri = createLocationUri(EHR, ehrId.toString(), COMPOSITION, compositionId.toString());
         respHeaders.setLocation(uri);
 
         // not returning any data in body for now.

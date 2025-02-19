@@ -21,6 +21,9 @@ public class HMSErrorController implements ErrorController{
 
     @RequestMapping("/error")
     public String handleError(HttpServletRequest request){
+
+        //Throwable exception = (Throwable) request.getAttribute(RequestDispatcher.ERROR_EXCEPTION);
+        //logger.info(exception.getMessage());
         logger.error("inside hande error");
         Object status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
     

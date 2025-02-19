@@ -51,7 +51,7 @@ DROP TABLE IF EXISTS patients.patient_insurance;
 CREATE TABLE patients.patient_insurance
 (
     id serial PRIMARY KEY,
-    patient_id INT NOT NULL REFERENCES patients.patient(id),
+    patient_id BIGINT NOT NULL REFERENCES patients.patient(id),
     insurance_type VARCHAR(20) NOT NULL,
     insurance_company_id INT NOT NULL REFERENCES patients.insurance_company(id),
     policy_number VARCHAR(60) NOT NULL,
@@ -82,7 +82,7 @@ DROP TABLE IF EXISTS patients.patient_document;
 CREATE TABLE patients.patient_document
 (
     id serial PRIMARY KEY,
-    patient_id INT NOT NULL REFERENCES patients.patient(id),
+    patient_id BIGINT NOT NULL REFERENCES patients.patient(id),
     document_category INT REFERENCES patients.document_types(id),
     document_location VARCHAR(50),
     document_metadata JSONB,
@@ -92,14 +92,24 @@ CREATE TABLE patients.patient_document
     deleted_on TIMESTAMPTZ
 );
 
-DROP TABLE IF EXISTS patients.template_store;
-create table patients.template_store
+DROP SCHEMA IF EXISTS ehr CASCADE;
+CREATE SCHEMA ehr;
+
+DROP TABLE IF EXISTS ehr.template_store;
+create table ehr.template_store
 (
     id            serial PRIMARY KEY,
     template_id   VARCHAR(20) not null,
     content       text,
     creation_on TIMESTAMPTZ not null,
     created_by VARCHAR(20) NOT NULL
+);
+
+DROP TABLE IF EXISTS ehr.patient_ehr;
+create table ehr.patient_ehr
+(
+    id            serial PRIMARY KEY,
+    patient_id   BIGINT NOT NULL REFERENCES patients.patient(id) UNIQUE
 );
 
 INSERT INTO patients.insurance_company(name, last_updated_by, last_updated_on) VALUES('Sample Company 1', 'AutoInsert', null);

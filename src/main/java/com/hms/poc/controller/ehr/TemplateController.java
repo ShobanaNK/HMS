@@ -31,7 +31,8 @@ public class TemplateController extends OpenEHRBaseController{
         this.templateService = templateService;
     }
 
-    @PostMapping
+    @PostMapping(consumes = {MediaType.APPLICATION_XML_VALUE},
+            produces = {MediaType.APPLICATION_XML_VALUE})
     @ResponseStatus(value = HttpStatus.CREATED)
     public ResponseEntity createTemplate(@RequestBody String template){
         // create template

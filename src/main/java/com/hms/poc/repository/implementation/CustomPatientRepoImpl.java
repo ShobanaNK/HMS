@@ -78,4 +78,15 @@ public class CustomPatientRepoImpl implements CustomPatientRepo {
                 .where(DSL.field("id").eq(id))
                 .execute();
     }
+
+    @Override
+    public boolean isActive(Long id) {
+        Integer count = dsl.selectCount()
+                .from(DSL.table("patients.patient"))
+                .where(DSL.field("id").eq(id))
+                .and(DSL.field("deleted_on").isNull()) // Active if deleted_on is NULL
+                .fetchOneInto(Integer.class);
+
+        return count != null && count > 0;
+    }
 }
