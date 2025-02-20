@@ -44,10 +44,10 @@ public class TemplateStorageService {
         );
 
         if (templateRepository.findByTemplateId(templateId).isPresent()) {
+            throw new InternalServerException(String.format("Template with template Id %s already exists", templateId));
+        } else {
             TemplateStore templateStoreSaved = templateRepository.save(templateStore);
             return templateStoreSaved.templateId();
-        } else {
-            throw new InternalServerException(String.format("Template with template Id %s already exists", templateId));
         }
     }
 

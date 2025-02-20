@@ -38,7 +38,7 @@ public class TemplateController extends OpenEHRBaseController{
         // create template
         String templateId;
         try (var input = new ByteArrayInputStream(template.getBytes(StandardCharsets.UTF_8))) {
-            TemplateDocument document = (TemplateDocument) TemplateDocument.Factory.parse(input);
+            TemplateDocument document = TemplateDocument.Factory.parse(input);
             templateId = templateService.create(document.getTemplate());
         } catch (XmlException | IOException e) {
             throw new HMSBadParams("Could not parse input templare " + e.getMessage());

@@ -56,7 +56,7 @@ public class CompositionService {
         }  catch (Exception e) {
             throw new InternalServerException(e.toString());
         }
-
+        // commit via virtual thread.
         compositionRepository.commit(ehrId, composition);
 
         Long compositionId= null;

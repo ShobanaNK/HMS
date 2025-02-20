@@ -12,10 +12,12 @@ public record TemplateStore (
         String templateId,
         String content,
         OffsetDateTime createdOn,
-        String createdBy
+        String createdBy,
+        OffsetDateTime deletedOn,
+        String deletedBy
 )
 {
     public TemplateStore(String templateId, String content) {
-        this(null, templateId, content, OffsetDateTime.now(), "TEST_CREATOR");
+        this(null, templateId, content, OffsetDateTime.now(), "TEST_CREATOR", null, null);
     }
 }

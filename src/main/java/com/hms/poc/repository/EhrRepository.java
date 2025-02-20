@@ -7,6 +7,6 @@ import org.springframework.data.repository.CrudRepository;
 import java.util.Optional;
 
 public interface EhrRepository extends CrudRepository<PatientEhr, Long> {
-    @Query("select * from patient_ehr where patient_id = :patientId")
+    @Query("select * from ehr.patient_ehr where patient_id = :patientId")
     Optional<PatientEhr> findEhrByPatientId(Long patientId);
 }

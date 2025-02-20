@@ -15,7 +15,7 @@ public class InternalServerException extends HMSException {
     }
 
     public String getHMSMessageString(){
-        return String.format("Duplicate: - '%s'.", msg);
+        return String.format("'%s'.", msg);
     }
 }
 

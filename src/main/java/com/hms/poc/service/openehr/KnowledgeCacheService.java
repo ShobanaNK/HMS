@@ -32,7 +32,7 @@ public class KnowledgeCacheService {
 
     private static OPERATIONALTEMPLATE buildOperationalTemplate(InputStream content) {
         try {
-            TemplateDocument document = (TemplateDocument) TemplateDocument.Factory.parse(content);
+            TemplateDocument document = TemplateDocument.Factory.parse(content);
             return document.getTemplate();
         } catch (XmlException | IOException e) {
             throw new HMSBadParams(e.getMessage());

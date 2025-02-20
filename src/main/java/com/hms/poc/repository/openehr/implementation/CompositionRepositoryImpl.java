@@ -1,5 +1,6 @@
 package com.hms.poc.repository.openehr.implementation;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.hms.poc.repository.openehr.CompositionRepository;
 import com.hms.poc.service.openehr.KnowledgeCacheService;
 import com.hms.poc.utilities.TimeProvider;
@@ -30,5 +31,10 @@ public class CompositionRepositoryImpl implements CompositionRepository {
     public void commit(Long ehrId, Composition composition) {
         logger.info("Inside Compositionrepo");
         logger.info(composition.toString());
+        try {
+            logger.info(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(composition));
+        } catch (JsonProcessingException e) {
+            logger.info("Exception while trying to print composition object");
+        }
     }
 }

@@ -101,8 +101,10 @@ create table ehr.template_store
     id            serial PRIMARY KEY,
     template_id   VARCHAR(20) not null,
     content       text,
-    creation_on TIMESTAMPTZ not null,
-    created_by VARCHAR(20) NOT NULL
+    created_on TIMESTAMPTZ not null,
+    created_by VARCHAR(20) NOT NULL,
+    deleted_on TIMESTAMPTZ,
+    deleted_by VARCHAR(20)
 );
 
 DROP TABLE IF EXISTS ehr.patient_ehr;
