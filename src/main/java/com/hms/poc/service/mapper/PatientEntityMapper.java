@@ -19,6 +19,7 @@ public interface PatientEntityMapper {
             @Mapping(target = "id", expression = "java(dto.id().orElse(null))"),
             @Mapping(target = "dob", source = "dob", qualifiedByName = "getPatientDOB"),
             @Mapping(target = "createdBy", expression = "java(getCurrentUser())"),
+            @Mapping(target = "lastUpdatedBy", expression = "java(getCurrentUser())"),
             @Mapping(target = ".", source = ".")
     })
     Patient mapPatientDtoToPatient(PatientDto dto);
@@ -37,15 +38,19 @@ public interface PatientEntityMapper {
     @Mapping(target = "emergencyRelation", expression = "java(mergeIfEmpty(dto.emergencyRelation(), patient.emergencyRelation()))")
     @Mapping(target = "emergencyContactNumber", expression = "java(mergeIfEmpty(dto.emergencyContactNumber(), patient.emergencyContactNumber()))")
     @Mapping(target = "emergencyEmailId", expression = "java(mergeIfEmpty(dto.emergencyEmailId(), patient.emergencyEmailId()))")
+    @Mapping(target = "lastUpdatedBy", expression = "java(getCurrentUser())")
+    @Mapping(target = "lastUpdatedOn", expression = "java(OffsetDateTime.now())")
     Patient mergeDTOtoPatient(PatientDto dto, Patient patient);
 
     @Mappings({
             @Mapping(target = "id", expression = "java(Optional.ofNullable(entity.id()))"),
             @Mapping(target = "dob", source = "dob", qualifiedByName = "loadPatientDtoDOB"),
             @Mapping(target = "deletedDate", source = "deletedOn", qualifiedByName = "setDeletedDto"),
-            @Mapping(target = "createdDate", source = "createdOn", qualifiedByName = "setCreatedDto"),
+            @Mapping(target = "createdDate", source = "createdOn", qualifiedByName = "getFormattedDateString"),
+            @Mapping(target = "lastUpdatedByDate", source = "lastUpdatedOn", qualifiedByName = "getFormattedDateString"),
             @Mapping(target = "deletedByName", source = "deletedBy"),
             @Mapping(target = "createdByName", source = "createdBy"),
+            @Mapping(target = "lastUpdatedByName", source = "lastUpdatedBy"),
             @Mapping(target = ".", source = ".")
     })
     PatientDto mapPatientToPatientDto(Patient entity);
@@ -60,8 +65,10 @@ public interface PatientEntityMapper {
             //@Mapping(target = "id", source = "id"),
             @Mapping(target = "dob", source = "dob", qualifiedByName = "loadPatientDtoDOB"),
             @Mapping(target = "deletedDate", source = "deletedOn", qualifiedByName = "setDeletedDto"),
-            @Mapping(target = "createdDate", source = "createdOn", qualifiedByName = "setCreatedDto"),
+            @Mapping(target = "createdDate", source = "createdOn", qualifiedByName = "getFormattedDateString"),
+            @Mapping(target = "lastUpdatedByDate", source = "lastUpdatedOn", qualifiedByName = "getFormattedDateString"),
             @Mapping(target = "deletedByName", source = "deletedBy"),
+            @Mapping(target = "lastUpdatedByName", source = "lastUpdatedBy"),
             @Mapping(target = "createdByName", source = "createdBy"),
             @Mapping(target = ".", source = ".")
     })
@@ -77,8 +84,8 @@ public interface PatientEntityMapper {
         return Optional.ofNullable(deletedOnString);
     }
 
-    @Named("setCreatedDto")
-    default String setCreatedDto(OffsetDateTime createdOn) {
+    @Named("getFormattedDateString")
+    default String getFormattedDateString(OffsetDateTime createdOn) {
         String createdOnString = null;
         if (createdOn != null) {
             createdOnString = createdOn.format(DateTimeFormatter.ISO_ZONED_DATE_TIME);

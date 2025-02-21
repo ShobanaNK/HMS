@@ -1,7 +1,6 @@
 package com.hms.poc.model.dto;
 
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
@@ -23,6 +22,8 @@ public record PatientDto(
         String emergencyEmailId,
         String createdByName,
         String createdDate,
+        String lastUpdatedByName,
+        String lastUpdatedByDate,
         String deletedByName,
         Optional<String> deletedDate
 ) {

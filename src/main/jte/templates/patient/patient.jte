@@ -85,13 +85,13 @@
                      <td class="form-group">
                          <label class="form-label" for="emergencyRelation">Relationship to patient</label>
                          <select id="emergencyRelation" name="emergencyRelation" class="form-control" required>
-                             <option value="Father" selected="${isUpdate && patient.emergencyRelation().equals("Father")}">Father</option>
-                             <option value="Mother" selected="${isUpdate && patient.emergencyRelation().equals("Mother")}">Mother</option>
-                             <option value="Spouse" selected="${isUpdate && patient.emergencyRelation().equals("Spouse")}">Spouse</option>
-                             <option value="Sibling" selected="${isUpdate && patient.emergencyRelation().equals("Sibling")}">Sibling</option>
-                             <option value="Children" selected="${isUpdate && patient.emergencyRelation().equals("Sibling")}">Children</option>
-                             <option value="Guardian" selected="${isUpdate && patient.emergencyRelation().equals("Guardian")}">Guardian</option>
-                             <option value="Other" selected="${isUpdate && patient.emergencyRelation().equals("Other")}">Other</option>
+                             <option value="Other" selected="${isUpdate && patient.emergencyRelation() != null && patient.emergencyRelation().equals("Other")}">Other</option>
+                             <option value="Father" selected="${isUpdate && patient.emergencyRelation() != null && patient.emergencyRelation().equals("Father")}">Father</option>
+                             <option value="Mother" selected="${isUpdate && patient.emergencyRelation() != null && patient.emergencyRelation().equals("Mother")}">Mother</option>
+                             <option value="Spouse" selected="${isUpdate && patient.emergencyRelation() != null && patient.emergencyRelation().equals("Spouse")}">Spouse</option>
+                             <option value="Sibling" selected="${isUpdate && patient.emergencyRelation() != null && patient.emergencyRelation().equals("Sibling")}">Sibling</option>
+                             <option value="Children" selected="${isUpdate && patient.emergencyRelation() != null && patient.emergencyRelation().equals("Sibling")}">Children</option>
+                             <option value="Guardian" selected="${isUpdate && patient.emergencyRelation() != null && patient.emergencyRelation().equals("Guardian")}">Guardian</option>
                          </select>
                      </td>
                  </tr>

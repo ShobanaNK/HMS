@@ -42,7 +42,7 @@ public class PocApplication {
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
 			Date dob = Date.valueOf(LocalDate.parse("1990/10/14", formatter));
 			patientDBRepository.save(
-					new Patient(null,"Patient 1", dob, "Male", "", "Chennai", "123234567898", null, "1234567891", null, "Emergency Contact", "Father", "9087654321", null, "TEST_CREATOR_SAMPLE", null,null, null)
+					new Patient(null,"Patient 1", dob, "Male", "", "Chennai", "123234567898", null, "1234567891", null, "Emergency Contact", "Father", "9087654321", null, "TEST_CREATOR_SAMPLE", null,"TEST_CREATOR_SAMPLE", null,null, null)
 			);
 			System.out.println("inserted test data successfully");
 		};

@@ -105,6 +105,7 @@ tasks.named('bootJar') {
 	if (appProfile == 'dev') {
 		enabled = false
 	}
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 // Run without docker in dev environment

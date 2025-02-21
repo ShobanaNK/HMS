@@ -3,5 +3,17 @@ databaseChangeLog:
       file: "changelogs/v1_0_init-schema.yaml"
       relativeToChangelogFile: true
   - include:
-      file: "changelogs/v1_1_define-patients-schema.yaml"
+      file: "changelogs/v1_1_define-patient-table.yaml"
+      relativeToChangelogFile: true
+  - include:
+      file: "changelogs/v1_2_define-insurance-tables.yaml"
+      relativeToChangelogFile: true
+  - include:
+      file: "changelogs/v2_0_ehr_schema.yaml"
+      relativeToChangelogFile: true
+  - include:
+      file: "changelogs/v2_1_define-base-ehr-tables.yaml"
+      relativeToChangelogFile: true
+  - include:
+      file: "changelogs/v2_2_create_hmsapp_user.yaml"
       relativeToChangelogFile: true

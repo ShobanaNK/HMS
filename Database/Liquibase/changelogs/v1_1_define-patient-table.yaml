@@ -1,0 +1,161 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-create-patient-table
+      author: shobanank
+      changes:
+        - createTable:
+            tableName: patient
+            schemaName: patients
+            columns:
+              - column:
+                  name: id
+                  type: serial
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(60)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: dob
+                  type: DATE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: gender
+                  type: VARCHAR(60)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: aadhar_id
+                  type: VARCHAR(60)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: address
+                  type: VARCHAR(120)
+              - column:
+                  name: location
+                  type: VARCHAR(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: phone_number
+                  type: VARCHAR(12)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: abha_id
+                  type: VARCHAR(60)
+              - column:
+                  name: email_id
+                  type: VARCHAR(60)
+              - column:
+                  name: emergency_contact_name
+                  type: VARCHAR(60)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: emergency_relation
+                  type: VARCHAR(60)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: emergency_contact_number
+                  type: VARCHAR(12)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: emergency_email_id
+                  type: VARCHAR(50)
+              - column:
+                  name: created_on
+                  type: TIMESTAMPTZ
+                  defaultValueComputed: CURRENT_TIMESTAMP
+              - column:
+                  name: created_by
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_updated_on
+                  type: TIMESTAMPTZ
+                  defaultValueComputed: CURRENT_TIMESTAMP
+              - column:
+                  name: last_updated_by
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: deleted_by
+                  type: VARCHAR(20)
+              - column:
+                  name: deleted_on
+                  type: TIMESTAMPTZ
+        - insert:
+            tableName: patient
+            schemaName: patients
+            columns:
+              - column:
+                  name: name
+                  value: 'Sample Patient 1'
+              - column:
+                  name: dob
+                  value: '1990-01-01'
+              - column:
+                  name: gender
+                  value: 'Male'
+              - column:
+                  name: aadhar_id
+                  value: '123456789823'
+              - column:
+                  name: address
+                  value: 'address 1'
+              - column:
+                  name: location
+                  value: 'Chennai'
+              - column:
+                  name: phone_number
+                  value: '1245678904'
+              - column:
+                  name: abha_id
+                  value: null
+              - column:
+                  name: email_id
+                  value: 'test@gmail.com'
+              - column:
+                  name: emergency_contact_name
+                  value: 'EmerCOntact'
+              - column:
+                  name: emergency_contact_number
+                  value: '4567890432'
+              - column:
+                  name: emergency_email_id
+                  value: null
+              - column:
+                  name: emergency_relation
+                  value: 'Mother'
+              - column:
+                  name: created_by
+                  value: 'AutoInsert'
+              - column:
+                  name: created_on
+                  value: null
+              - column:
+                  name: last_updated_by
+                  value: 'AutoInsert'
+              - column:
+                  name: last_updated_on
+                  value: null
+              - column:
+                  name: deleted_by
+                  value: null
+              - column:
+                  name: deleted_on
+                  value: null
+      rollback:
+        - dropTable:
+            tableName: patient
+            schemaName: patients

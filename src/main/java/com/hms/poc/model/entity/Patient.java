@@ -26,6 +26,8 @@ public record Patient(
         String emergencyEmailId,
         String createdBy,
         OffsetDateTime createdOn,
+        String lastUpdatedBy,
+        OffsetDateTime lastUpdatedOn,
         String deletedBy,
         OffsetDateTime deletedOn
 ) { }

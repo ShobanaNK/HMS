@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-grant-database-access
+      author: shobanank
+      changes:
+        - sql:
+            sql: GRANT CONNECT ON DATABASE hmspocliqui TO hmsapp;
+
+  - changeSet:
+      id: 2-grant-patients-schema-usage
+      author: shobanank
+      changes:
+        - sql:
+            sql: GRANT USAGE ON SCHEMA patients TO hmsapp;
+        - sql:
+            sql: GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA patients TO hmsapp;
+        - sql:
+            sql: ALTER DEFAULT PRIVILEGES IN SCHEMA patients
+              GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO hmsapp;
+
+  - changeSet:
+      id: 3-grant-ehr-schema-usage
+      author: shobanank
+      changes:
+        - sql:
+            sql: GRANT USAGE ON SCHEMA ehr TO hmsapp;
+        - sql:
+            sql: GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA ehr TO hmsapp;
+        - sql:
+            sql: ALTER DEFAULT PRIVILEGES IN SCHEMA ehr
+              GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO hmsapp;
