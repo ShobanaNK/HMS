@@ -17,3 +17,6 @@ databaseChangeLog:
   - include:
       file: "changelogs/v2_2_create_hmsapp_user.yaml"
       relativeToChangelogFile: true
+  - include:
+      file: "changelogs/v2_2_1_bugfix-rename-columns.yaml"
+      relativeToChangelogFile: true
