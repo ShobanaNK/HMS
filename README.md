@@ -42,3 +42,9 @@ The following will build latest image, tag to a version and push to the registry
 - docker-compose --profile prod --env-file environment/.env.prod up 
 
 The last step pulls the required version of docker image from the registry and starts the application
+
+## Jenkins
+
+Start by -
+
+java -jar jenkins.war --enable-future-java
