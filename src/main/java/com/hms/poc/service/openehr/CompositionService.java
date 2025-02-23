@@ -57,12 +57,14 @@ public class CompositionService {
             throw new InternalServerException(e.toString());
         }
         // commit via virtual thread.
-        compositionRepository.commit(ehrId, composition);
+        Optional<Long> compId = compositionRepository.commit(ehrId, composition);
 
-        Long compositionId= null;
-        logger.debug("Composition created: id={}", compositionId);
+        if (compId.isPresent()) {
+            logger.debug("Composition created: id={}", compId.get());
+            return compId.get();
+        }
 
-        return compositionId;
+        throw new InternalServerException("Error creating composition");
     }
 
     public Composition buildComposition(String content, String templateId) {
