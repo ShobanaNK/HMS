@@ -53,6 +53,11 @@ databaseChangeLog:
                   constraints:
                     nullable: false
               - column:
+                  name: node_name
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
                   name: node_path
                   type: TEXT
                   constraints:

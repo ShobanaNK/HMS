@@ -117,17 +117,18 @@ create table ehr.patient_ehr
 );
 
 DROP TABLE IF EXISTS ehr.COMPOSITION;
-CREATE TABLE ehr.COMPOSITION {
+CREATE TABLE ehr.COMPOSITION (
     id            serial PRIMARY KEY,
-    ehrid long NOT NULL REFERENCES ehr.patient_ehr(id)
-}
+    ehr_id BIGINT NOT NULL REFERENCES ehr.patient_ehr(id)
+);
 
 DROP TABLE IF EXISTS ehr.composition_observation;
-CREATE TABLE composition_observation (
+CREATE TABLE ehr.composition_observation (
     id serial PRIMARY KEY,
-    composition_id LONG NOT NULL REFERENCES ehr.composition(id) ON DELETE CASCADE,
+    composition_id BIGINT NOT NULL REFERENCES ehr.composition(id) ON DELETE CASCADE,
     archetype_id TEXT NOT NULL,      -- e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1"
     node_path TEXT NOT NULL,         -- e.g., "/blood_pressure/any_event:0/systolic"
+    node_name TEXT NOT NULL, -- e.f systolic
     magnitude DOUBLE PRECISION,      -- Numeric value (e.g., BP, HR, Temp)
     unit TEXT,                       -- Unit (e.g., mmHg, bpm, °C, kg)
     coded_value TEXT,                -- For coded elements (e.g., SNOMED CT codes)

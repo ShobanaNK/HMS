@@ -22,8 +22,9 @@ import org.jooq.impl.DSL;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 @Repository
@@ -42,25 +43,21 @@ public class CompositionRepositoryImpl implements CompositionRepository {
         this.knowledgeCache = knowledgeCache;
     }
 
-    @Transactional
     public Optional<Long> commit(Long ehrId, Composition composition) {
         logger.info("Inside Compositionrepo");
         logger.info(composition.toString());
         try {
             logger.info(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(composition));
         } catch (JsonProcessingException e) {
-            logger.info("Exception while trying to print composition object");
+            logger.info("Error while trying to print composition object..  processing continues");
         }
-
         Optional<Long> compositionId = createComposition(ehrId);
         if(compositionId.isPresent()){
             logger.info("created composition");
             processComposition(composition, compositionId.get());
-        } else {
-            throw new InternalServerException("Error while creating composition");
+            return compositionId;
         }
-
-        return compositionId;
+        throw new InternalServerException("Error while creating composition");
     }
 
     private Optional<Long> createComposition(Long ehrIdValue){
@@ -119,7 +116,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
         } else if (item instanceof Element) {
             Element element = (Element) item;
             String nodePath = eventName + item.getPath();  // Ensure event context is included
-
+            String nodeName = item.getName().getValue();
             // Dynamic type handling
             Double magnitude = null;
             String unit = null;
@@ -154,7 +151,47 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             logger.info(stringValue);
             if (booleanValue!= null) logger.info(booleanValue.toString());
             logger.info(time.toString());
+
+            insertObservation(compositionId, archetypeId, nodeName, nodePath, magnitude, unit, codedValue, codedTerminology, stringValue, booleanValue, OffsetDateTime.parse( time.getValue().toString(), DateTimeFormatter.ISO_DATE_TIME));
         }
+    }
+
+    private void insertObservation(Long compositionId,
+                                   String archetypeId,
+                                   String nodeName,
+                                   String nodePath,
+                                   Double magnitude,
+                                   String unit,
+                                   String codedValue,
+                                   String codedTerminology,
+                                   String stringValue,
+                                   Boolean booleanValue,
+                                   OffsetDateTime time) {
+        Field<Long> compId = DSL.field("composition_id", Long.class);
+        Field<String> archetypeIdF = DSL.field("archetype_id", String.class);
+        Field<String> nodeNameF = DSL.field("node_name", String.class);
+        Field<String> nodePathF = DSL.field("node_path", String.class);
+        Field<Double> magnitudeF = DSL.field("magnitude", Double.class);
+        Field<String> unitF = DSL.field("unit", String.class);
+        Field<String> codedValueF = DSL.field("coded_value", String.class);
+        Field<String> codedTerminologyF = DSL.field("coded_terminology", String.class);
+        Field<String> stringValueF = DSL.field("string_value", String.class);
+        Field<Boolean> booleanValueF = DSL.field("boolean_value", Boolean.class);
+        Field<OffsetDateTime> timeF = DSL.field("time", OffsetDateTime.class);
+
+        dsl.insertInto(DSL.table("ehr.composition_observation"))
+                .set(compId, compositionId)
+                .set(archetypeIdF, archetypeId)
+                .set(nodeNameF, nodeName)
+                .set(nodePathF, nodePath)
+                .set(magnitudeF,magnitude)
+                .set(unitF, unit)
+                .set(codedValueF, codedValue)
+                .set(codedTerminologyF, codedTerminology)
+                .set(stringValueF, stringValue)
+                .set(booleanValueF, booleanValue)
+                .set(timeF, time)
+                .execute();
     }
 
 }
