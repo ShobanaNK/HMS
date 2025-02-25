@@ -13,6 +13,7 @@ import com.nedap.archie.rm.datastructures.*;
 import com.nedap.archie.rm.datavalues.DvBoolean;
 import com.nedap.archie.rm.datavalues.DvCodedText;
 import com.nedap.archie.rm.datavalues.DvText;
+import com.nedap.archie.rm.datavalues.quantity.DvProportion;
 import com.nedap.archie.rm.datavalues.quantity.DvQuantity;
 import com.nedap.archie.rm.datavalues.quantity.datetime.DvDateTime;
 import org.jooq.DSLContext;
@@ -139,6 +140,14 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             } else if (element.getValue() instanceof DvBoolean) {
                 DvBoolean dvb = (DvBoolean) element.getValue();
                 booleanValue = dvb.getValue();
+            } else if (element.getValue() instanceof DvProportion) {
+                // assuming all proportions are percentages with denominator of 100.
+                // To Do: consult and verify.
+                DvProportion dvp = (DvProportion) element.getValue();
+                magnitude = dvp.getNumerator();
+                unit = "percentage";
+            }else {
+                throw new InternalServerException(String.format("HMS could not process %s of type %s.", nodeName, element.getValue()));
             }
 
             logger.info(compositionId.toString());
