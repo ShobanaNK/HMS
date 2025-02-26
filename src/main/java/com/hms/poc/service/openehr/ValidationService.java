@@ -149,8 +149,9 @@ public class ValidationService{
         }
     }
 
-    private static void compositionMandatoryProperty(Object value, String attribute) {
+    private void compositionMandatoryProperty(Object value, String attribute) {
         if (value == null) {
+            logger.error("Composition missing mandatory attribute: %s".formatted(attribute));
             throw new HMSBadParams("Composition missing mandatory attribute: %s".formatted(attribute));
         }
     }

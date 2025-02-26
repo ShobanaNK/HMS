@@ -1,5 +1,6 @@
 package com.hms.poc.service.common;
 
+import com.hms.poc.utilities.Exceptions.InternalServerException;
 import com.hms.poc.utilities.Exceptions.StorageException;
 import com.hms.poc.utilities.configs.StorageConfig;
 import org.slf4j.Logger;
@@ -10,9 +11,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.core.io.Resource;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -62,6 +65,47 @@ public class FileStorageService {
         }
         catch (IOException e) {
             throw new StorageException("Failed to store file." + e);
+        }
+    }
+
+    public Path storeTemplate(String templateId, String content) {
+
+        logger.info(String.format("Storing template %s locally at %s/templates ", templateId, this.rootLocation.toString()));
+        try {
+            if (content == null) {
+                throw new StorageException("template content in empty");
+            }
+            Path directory = this.rootLocation.resolve("templates");
+            Files.createDirectories(directory);
+            Path destinationFile = directory.resolve(
+                    Paths.get(templateId)
+            ).normalize().toAbsolutePath();
+
+            if (!destinationFile.getParent().getParent().equals(this.rootLocation.toAbsolutePath())) {
+                // This is a security check
+                throw new StorageException("Cannot store file outside current directory.");
+            }
+            try (InputStream inputStream = new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8))) {
+                Files.copy(inputStream, destinationFile);
+            }
+
+            return destinationFile;
+        }
+        catch (IOException e) {
+            throw new StorageException("Failed to store file." + e);
+        }
+    }
+
+    public byte[] readTemplate(String templateId) {
+        Path directory = this.rootLocation.resolve("templates");
+        Path fileToRead = directory.resolve(
+                Paths.get(templateId)
+        ).normalize().toAbsolutePath();
+
+        try {
+            return Files.readAllBytes(fileToRead);
+        } catch (IOException e) {
+            throw new InternalServerException(String.format("Couldn't read the local template file - %s", templateId));
         }
     }
 

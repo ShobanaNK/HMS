@@ -3,6 +3,7 @@ package com.hms.poc.controller.ehr;
 import com.hms.poc.service.openehr.TemplateService;
 import com.hms.poc.utilities.Exceptions.HMSBadParams;
 import org.apache.xmlbeans.XmlException;
+import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplate;
 import org.openehr.schemas.v1.TemplateDocument;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,10 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.*;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -53,10 +51,24 @@ public class TemplateController extends OpenEHRBaseController{
         return bodyBuilder.body(responseTemplate);
     }
 
+    @GetMapping(
+            path = "/{template_id}/webtemplate")
+    public ResponseEntity<WebTemplate> getWebTemplate(
+            @PathVariable(value = "template_id") String templateId) {
+
+        final WebTemplate webTemplate = templateService.findTemplate(templateId);
+
+        final String linkPrefix = "%s/%s".formatted(getContextPath(), "swagger-ui/index.html?urls.primaryName=1.%20openEHR%20API#");
+
+        return ResponseEntity.ok()
+                .location(createLocationUri(EHR, TEMPLATE, templateId, WEB_TEMPLATE))
+                .body(webTemplate);
+    }
+
     private ResponseEntity.BodyBuilder templateResponseBuilder(
             HttpStatus status, String templateId, MediaType mediaType) {
 
-        URI uri = createLocationUri(EHR, TEMPLATE, templateId);
+        URI uri = createLocationUri(EHR, TEMPLATE, templateId, WEB_TEMPLATE);
 
         // initialize HTTP 201 Created body builder
         return ResponseEntity.status(status)
@@ -64,5 +76,4 @@ public class TemplateController extends OpenEHRBaseController{
                 .contentType(mediaType)
                 .eTag("\"%s\"".formatted(templateId));
     }
-
 }

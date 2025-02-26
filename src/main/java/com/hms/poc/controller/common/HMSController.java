@@ -40,7 +40,7 @@ public class HMSController {
         return mav;
     }
 
-    private HttpStatus resolveResponseStatus(HMSException ex) {
+    protected HttpStatus resolveResponseStatus(HMSException ex) {
         // Check if the exception has the @ResponseStatus annotation
         ResponseStatus annotation = ex.getClass().getAnnotation(ResponseStatus.class);
         if (annotation != null) {

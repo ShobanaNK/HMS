@@ -1,7 +1,9 @@
 package com.hms.poc.service.openehr;
 
+import com.hms.poc.utilities.Exceptions.HMSEntityNotFoundException;
 import com.hms.poc.utilities.Exceptions.InternalServerException;
 import org.apache.xmlbeans.XmlOptions;
+import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplate;
 import org.openehr.schemas.v1.OPERATIONALTEMPLATE;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,6 +37,16 @@ public class TemplateService {
             return existingTemplate.xmlText(opts);
         } else {
             throw new InternalServerException(String.format("Template with the specified id %s does not exist", templateId));
+        }
+    }
+
+    public WebTemplate findTemplate(String templateId) {
+        try {
+            return knowledgeCacheService.getWebTemplate(templateId);
+        } catch (NullPointerException | IllegalArgumentException e) {
+            throw new HMSEntityNotFoundException(String.format("Template %s does not exist",templateId));
+        } catch (Exception e) {
+            throw new InternalServerException("Could not generate web template.");
         }
     }
 }

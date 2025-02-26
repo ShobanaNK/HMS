@@ -50,12 +50,7 @@ public class CompositionService {
     private Long createInternal(Long ehrId, Composition composition) {
 
         // pre-step: validate
-        try {
-            validationService.check(composition);
-
-        }  catch (Exception e) {
-            throw new InternalServerException(e.toString());
-        }
+        validationService.check(composition);
         // commit via virtual thread.
         Optional<Long> compId = compositionRepository.commit(ehrId, composition);
 

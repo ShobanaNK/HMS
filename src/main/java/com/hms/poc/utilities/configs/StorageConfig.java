@@ -11,6 +11,7 @@ public class StorageConfig {
      * Folder location for storing files
      */
     private String localLocation = "upload-dir";
+    private Boolean storeTemplatesLocally = Boolean.FALSE;
 
     public String getLocalLocation() {
         return localLocation;
@@ -18,6 +19,14 @@ public class StorageConfig {
 
     public void setLocalLocation(String location) {
         this.localLocation = location;
+    }
+
+    public Boolean getStoreTemplatesLocally() {
+        return storeTemplatesLocally;
+    }
+
+    public void setStoreTemplatesLocally(Boolean storeTemplatesLocally) {
+        this.storeTemplatesLocally = storeTemplatesLocally;
     }
 
 }
