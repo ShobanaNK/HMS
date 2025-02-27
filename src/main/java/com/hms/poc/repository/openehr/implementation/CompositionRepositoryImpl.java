@@ -13,6 +13,7 @@ import com.nedap.archie.rm.datastructures.*;
 import com.nedap.archie.rm.datavalues.DvBoolean;
 import com.nedap.archie.rm.datavalues.DvCodedText;
 import com.nedap.archie.rm.datavalues.DvText;
+import com.nedap.archie.rm.datavalues.encapsulated.DvMultimedia;
 import com.nedap.archie.rm.datavalues.quantity.DvProportion;
 import com.nedap.archie.rm.datavalues.quantity.DvQuantity;
 import com.nedap.archie.rm.datavalues.quantity.datetime.DvDateTime;
@@ -86,6 +87,9 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             for (ContentItem item : ((Section) content).getItems()) {
                 processObservationRecursively(item, compositionId);
             }
+        } else {
+            logger.error(String.format("HMS could not process content of instance type %s", content.getClass()));
+            throw new InternalServerException("HMS could not process composition content");
         }
     }
 
@@ -146,8 +150,13 @@ public class CompositionRepositoryImpl implements CompositionRepository {
                 DvProportion dvp = (DvProportion) element.getValue();
                 magnitude = dvp.getNumerator();
                 unit = "percentage";
-            }else {
-                throw new InternalServerException(String.format("HMS could not process %s of type %s.", nodeName, element.getValue()));
+            } else if (element.getValue() instanceof DvMultimedia) {
+                // saving the uri of the image as string.
+                DvMultimedia dvm = (DvMultimedia) element.getValue();
+                stringValue = dvm.getUri().getValue().toString();
+
+            } else {
+                    throw new InternalServerException(String.format("HMS could not process %s of type %s.", nodeName, element.getValue()));
             }
 
             logger.info(compositionId.toString());
