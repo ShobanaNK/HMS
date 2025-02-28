@@ -101,7 +101,7 @@ DROP TABLE IF EXISTS ehr.template_store;
 create table ehr.template_store
 (
     id            serial PRIMARY KEY,
-    template_id   VARCHAR(20) not null,
+    template_id   VARCHAR(60) not null,
     content       text,
     created_on TIMESTAMPTZ not null,
     created_by VARCHAR(20) NOT NULL,
@@ -119,15 +119,130 @@ create table ehr.patient_ehr
 DROP TABLE IF EXISTS ehr.COMPOSITION;
 CREATE TABLE ehr.COMPOSITION (
     id            serial PRIMARY KEY,
-    ehr_id BIGINT NOT NULL REFERENCES ehr.patient_ehr(id)
+    ehr_id BIGINT NOT NULL REFERENCES ehr.patient_ehr(id),
+    template_id BIGINT REFERENCES ehr.template_store(id),
+    created_on TIMESTAMP DEFAULT now()
 );
 
+/*
+DROP TABLE IF EXISTS ehr.composition_types;
+CREATE TABLE ehr.composition_types (
+    id serial PRIMARY KEY,
+    type varchar(20) not null
+);
+
+insert into ehr.composition_types(type) values("OBSERVATION", "EVALUATION", "INSTRUCTION", "ACTION", "EVENT", "CLUSTER");
+*/
+-- this could be removed it we map templates and archetypes in separate tables as these will be maitained in template structure.
+DROP TABLE IF EXISTS ehr.composition_contents;
+CREATE TABLE ehr.composition_contents (
+    id            serial PRIMARY KEY,
+    composition_id BIGINT NOT NULL REFERENCES ehr.composition(id) ON DELETE CASCADE,
+    composition_type varchar(20), -- BIGINT NOT NULL REFERENCES ehr.composition_types(id), -- OBSERVATION/INSTRUCTION/EVALUATION/ACTION/CLUSTER
+    archetype_id TEXT NOT NULL, -- to do -- -- move to separate archetype table
+    parent_id BIGINT --present for clusters. Refers to rows from the same table.
+);
+/*
+-- dummy table - mapping handled in code. hms_notes should come here.
+DROP TABLE IF EXISTS ehr.composition_element_types;
+CREATE TABLE ehr.composition_element_types (
+    id serial PRIMARY KEY,
+    type varchar(20) not null,
+    table_name varchar(30) not null
+);*/
+
+DROP TABLE IF EXISTS ehr.measured_value_elements;
+CREATE TABLE ehr.measured_value_elements ( -- this contains recursive data
+    id serial PRIMARY KEY,
+    content_id BIGINT NOT NULL REFERENCES ehr.composition_contents(id) ON DELETE CASCADE,
+    archetype_id TEXT NOT NULL,      -- e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1" -- move to separate archetype table
+    node_id TEXT NOT NULL,         -- e.g., "/blood_pressure/any_event:0/systolic" -- remove it not required. or manage in template
+    node_name TEXT NOT NULL, -- e.d systolic -- move to separate archetype table
+    terminology varchar(20), -- move to separate archetype table - SNOMED CT/LOINC
+    hms_notes TEXT, -- move to separate archetype table
+    code varchar(20), -- move to separate archetype table - 271649006 / 8480-6
+    magnitude DOUBLE PRECISION,      -- Numeric value (e.g., BP, HR, Temp)
+    unit TEXT,                       -- Unit (e.g., mmHg, bpm, °C, kg)
+    time TIMESTAMP,                  -- Observation time
+    created_on TIMESTAMP DEFAULT now(),
+    last_updated_on TIMESTAMP DEFAULT now()
+);
+
+DROP TABLE IF EXISTS ehr.string_value_elements;
+CREATE TABLE ehr.string_value_elements ( -- this contains recursive data
+    id serial PRIMARY KEY,
+    content_id BIGINT NOT NULL REFERENCES ehr.composition_contents(id) ON DELETE CASCADE,
+    archetype_id TEXT NOT NULL,      -- e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1" -- move to separate archetype table
+    node_id TEXT NOT NULL,         -- e.g., "/blood_pressure/any_event:0/systolic" -- remove it not required. or manage in template
+    node_name TEXT NOT NULL, -- e.d systolic -- move to separate archetype table
+    terminology varchar(20), -- move to separate archetype table
+    code varchar(20), -- move to separate archetype table
+    hms_notes TEXT, -- move to separate archetype table
+    string_value TEXT,               -- For non-numeric data (e.g., "Mild", "Severe", "Negative")
+    time TIMESTAMP,                  -- Observation time
+    created_on TIMESTAMP DEFAULT now(),
+    last_updated_on TIMESTAMP DEFAULT now()
+);
+
+DROP TABLE IF EXISTS ehr.coded_value_elements;
+CREATE TABLE ehr.coded_value_elements ( -- this contains recursive data
+    id serial PRIMARY KEY,
+    content_id BIGINT NOT NULL REFERENCES ehr.composition_contents(id) ON DELETE CASCADE,
+    archetype_id TEXT NOT NULL,      -- e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1" -- move to separate archetype table
+    node_id TEXT NOT NULL,         -- e.g., "/blood_pressure/any_event:0/systolic" -- remove it not required. or manage in template
+    node_name TEXT NOT NULL, -- e.d systolic -- move to separate archetype table
+    terminology varchar(20), -- move to separate archetype table
+    code varchar(20), -- move to separate archetype table
+    coded_value TEXT,                -- For coded elements (e.g., SNOMED CT codes)
+    coded_terminology TEXT,          -- Source terminology (e.g., SNOMED, LOINC)
+    hms_notes TEXT, -- move to separate archetype table
+    time TIMESTAMP,                  -- Observation time
+    created_on TIMESTAMP DEFAULT now(),
+    last_updated_on TIMESTAMP DEFAULT now()
+);
+
+DROP TABLE IF EXISTS ehr.boolean_value_elements;
+CREATE TABLE ehr.boolean_value_elements ( -- this contains recursive data
+    id serial PRIMARY KEY,
+    content_id BIGINT NOT NULL REFERENCES ehr.composition_contents(id) ON DELETE CASCADE,
+    archetype_id TEXT NOT NULL,      -- e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1" -- move to separate archetype table
+    node_id TEXT NOT NULL,         -- e.g., "/blood_pressure/any_event:0/systolic" -- remove it not required. or manage in template
+    node_name TEXT NOT NULL, -- e.d systolic -- move to separate archetype table
+    terminology varchar(20), -- move to separate archetype table
+    code varchar(20), -- move to separate archetype table
+    boolean_value BOOLEAN,           -- For binary values (e.g., "Present" vs "Absent")
+    hms_notes TEXT, -- move to separate archetype table
+    time TIMESTAMP,                  -- Observation time
+    created_on TIMESTAMP DEFAULT now(),
+    last_updated_on TIMESTAMP DEFAULT now()
+);
+
+DROP TABLE IF EXISTS ehr.time_value_elements;
+CREATE TABLE ehr.time_value_elements ( -- this contains recursive data
+    id serial PRIMARY KEY,
+    content_id BIGINT NOT NULL REFERENCES ehr.composition_contents(id) ON DELETE CASCADE,
+    archetype_id TEXT NOT NULL,      -- e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1" -- move to separate archetype table
+    node_id TEXT NOT NULL,         -- e.g., "/blood_pressure/any_event:0/systolic" -- remove it not required. or manage in template
+    node_name TEXT NOT NULL, -- e.d systolic -- move to separate archetype table
+    terminology varchar(20), -- move to separate archetype table
+    code varchar(20), -- move to separate archetype table
+    date_value DATE,
+    time_value TIME WITH TIME ZONE,
+    hms_notes TEXT, -- move to separate archetype table
+    time TIMESTAMP,                  -- Observation time
+    created_on TIMESTAMP DEFAULT now(),
+    last_updated_on TIMESTAMP DEFAULT now()
+);
+
+
+
+/*
 DROP TABLE IF EXISTS ehr.composition_observation;
 CREATE TABLE ehr.composition_observation (
     id serial PRIMARY KEY,
-    composition_id BIGINT NOT NULL REFERENCES ehr.composition(id) ON DELETE CASCADE,
-    archetype_id TEXT NOT NULL,      -- e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1"
-    node_path TEXT NOT NULL,         -- e.g., "/blood_pressure/any_event:0/systolic"
+    entry_id BIGINT NOT NULL REFERENCES ehr.composition_entry(id) ON DELETE CASCADE,
+    archetype_id TEXT NOT NULL,      -- -- to do -- make this to references if possible e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1"
+    node_path TEXT NOT NULL,         -- e.g., "/blood_pressure/any_event:0/systolic" -- remove it not required. or manage in template
     node_name TEXT NOT NULL, -- e.f systolic
     magnitude DOUBLE PRECISION,      -- Numeric value (e.g., BP, HR, Temp)
     unit TEXT,                       -- Unit (e.g., mmHg, bpm, °C, kg)
@@ -138,6 +253,7 @@ CREATE TABLE ehr.composition_observation (
     time TIMESTAMP,                  -- Observation time
     created_on TIMESTAMP DEFAULT now()
 );
+*/
 
 
 INSERT INTO patients.insurance_company(name, last_updated_by, last_updated_on) VALUES('Sample Company 1', 'AutoInsert', null);
