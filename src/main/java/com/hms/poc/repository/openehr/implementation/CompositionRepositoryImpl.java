@@ -137,13 +137,13 @@ public class CompositionRepositoryImpl implements CompositionRepository {
                 throw new InternalServerException("Error processing composition content.");
             }
             for (Item item : event.getData().getItems()) {
-                processItem(compositionId, item, eventName, archetypeId, contentId.get(), time);
+                processItem(compositionId, item, eventName, contentId.get(), time);
             }
         }
     }
 
     public void processInstructionAttributes(Instruction instruction, Long compositionId, Long parentId) {
-        String archetypeId = instruction.getArchetypeNodeId();
+        //String archetypeId = instruction.getArchetypeNodeId();
 
         for (Activity activity : instruction.getActivities()) {
             String activityName = activity.getName().getValue();
@@ -159,12 +159,12 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             }
             // To Do - store the activity timing.
             for (Item item : activity.getDescription().getItems()) {
-                processItem(compositionId, item, activityName, archetypeId, contentId.get(), null);
+                processItem(compositionId, item, activityName, contentId.get(), null);
             }
         }
     }
 
-    private void processItem(Long compositionId, Item item, String itemName, String archetypeId, Long parentId, DvDateTime time) {
+    private void processItem(Long compositionId, Item item, String itemName, Long parentId, DvDateTime time) {
         if (item instanceof Cluster) {
             Cluster cluster = (Cluster) item;
             Optional<Long> contentId = insertCompositionContents(compositionId, "CLUSTER", cluster.getArchetypeNodeId(), parentId);
@@ -174,11 +174,11 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             }
 
             for (Item nestedItem : cluster.getItems()) {
-                processItem(compositionId, nestedItem, itemName + "/" + cluster.getName().getValue(), archetypeId, contentId.get(), time);
+                processItem(compositionId, nestedItem, itemName + "/" + cluster.getName().getValue(), contentId.get(), time);
             }
         } else if (item instanceof Element) {
             Element element = (Element) item;
-            archetypeId = archetypeId + "/" + item.getArchetypeNodeId();
+            String archetypeId = item.getArchetypeNodeId(); //archetypeId + "/" + item.getArchetypeNodeId();
             String nodeId = itemName + item.getPath();  // Ensure event context is included
             //String nodePath = eventName + item.getName().getValue();
             String nodeName = item.getName().getValue();
