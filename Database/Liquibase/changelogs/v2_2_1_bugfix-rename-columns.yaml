@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-rename-last-update-column
+      author: your-name
+      changes:
+        - renameColumn:
+            tableName: insurance_company
+            schemaName: patients
+            oldColumnName: last_update_on
+            newColumnName: last_updated_on
+            columnDataType: TIMESTAMPTZ
+        - renameColumn:
+            tableName: insurance_company
+            schemaName: patients
+            oldColumnName: last_update_by
+            newColumnName: last_updated_by
+            columnDataType: VARCHAR(50)

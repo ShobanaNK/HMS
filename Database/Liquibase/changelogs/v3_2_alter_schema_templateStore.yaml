@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-increase_template_id_size
+      author: shobanank
+      changes:
+        - modifyDataType:
+            tableName: template_store
+            schemaName: ehr
+            columnName: template_id
+            newDataType: VARCHAR(60)
+      rollback:
+        - modifyDataType:
+            tableName: template_store
+            schemaName: ehr
+            columnName: template_id
+            newDataType: VARCHAR(20)

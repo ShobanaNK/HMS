@@ -2,6 +2,7 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '3.3.5'
 	id 'io.spring.dependency-management' version '1.1.6'
+	id 'gg.jte.gradle' version '3.1.12'
 }
 
 group = 'com.hms'
@@ -23,8 +24,23 @@ java {
 	targetCompatibility = JavaVersion.VERSION_23
 }
 
+sourceSets {
+	integrationTest {
+		java {
+			compileClasspath += main.output + test.output
+			runtimeClasspath += main.output + test.output
+		}
+	}
+}
+
 repositories {
 	mavenCentral()
+}
+
+
+configurations {
+	integrationTestImplementation.extendsFrom(testImplementation)
+	integrationTestRuntimeOnly.extendsFrom(testRuntimeOnly)
 }
 
 dependencies {
@@ -33,33 +49,68 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
 	runtimeOnly 'org.postgresql:postgresql'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.3.0'
-	implementation 'org.springdoc:springdoc-openapi-ui:1.6.10'
 	implementation 'org.hibernate.orm:hibernate-core:6.6.3.Final'
+	implementation 'gg.jte:jte:3.1.12'
+	implementation 'gg.jte:jte-spring-boot-starter-3:3.1.12'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	implementation 'org.mapstruct:mapstruct:1.5.3.Final'
 	annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.3.Final'
+	implementation 'org.jooq:jooq:3.19.16'
+	// Apache PDFBox for PDF parsing
+	implementation 'org.apache.pdfbox:pdfbox:2.0.30'
+	// Tesseract OCR for image text extraction
+	implementation 'net.sourceforge.tess4j:tess4j:4.5.5'
+	// detect filetype - reads the actual file contents (MIME type) instead of relying on the name.
+	implementation 'org.apache.tika:tika-core:2.9.1'
 	if (appProfile == 'dev') {
 		developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
 		developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	}
+	// openehr
+	implementation 'com.nedap.healthcare.archie:openehr-rm:+'
+	implementation 'javax.annotation:javax.annotation-api:1.3.2'
+	//implementation 'org.apache.xmlbeans:xmlbeans:5.2.0'
+	implementation 'org.ehrbase.openehr.sdk:opt-1.4:2.19.0'
+	implementation 'org.ehrbase.openehr.sdk:web-template:2.21.0'
+	implementation 'org.ehrbase.openehr.sdk:validation:2.21.0'
+}
+
+tasks.register('integrationTest', Test) {
+	if (appProfile == 'dev') {
+		enabled = false
+	}
+	description = "Run integration tests"
+	group = "verification"
+	testClassesDirs = sourceSets.integrationTest.output.classesDirs
+	classpath = sourceSets.integrationTest.runtimeClasspath
+	useJUnitPlatform()
+	mustRunAfter("test")
+}
+check.dependsOn integrationTest
+
+jte {
+	generate()
+	binaryStaticContent = true
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
 }
 
+
+// Do not generate Jar in dev
 tasks.named('bootJar') {
 	if (appProfile == 'dev') {
 		enabled = false
 	}
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 // Run without docker in dev environment
 tasks.named('bootRun') {
-	enabled = appProfile == "dev" // Can be invoked only in dev profile
+	enabled = appProfile == "dev" || appProfile == "test" // Can be invoked only in dev profile
 	systemProperty 'spring.profiles.active', appProfile
 	environment 'COMPOSE_PROFILES', appProfile // Environment variables for dev can be placed here. For all other profiles/environment update the corresponding env file in environment/
 }

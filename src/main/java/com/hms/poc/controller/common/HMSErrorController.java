@@ -1,5 +1,6 @@
 package com.hms.poc.controller.common;
 
+import com.hms.poc.utilities.constants.ViewConstants;
 import io.swagger.v3.oas.annotations.Hidden;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +21,9 @@ public class HMSErrorController implements ErrorController{
 
     @RequestMapping("/error")
     public String handleError(HttpServletRequest request){
+
+        //Throwable exception = (Throwable) request.getAttribute(RequestDispatcher.ERROR_EXCEPTION);
+        //logger.info(exception.getMessage());
         logger.error("inside hande error");
         Object status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
     
@@ -27,13 +31,13 @@ public class HMSErrorController implements ErrorController{
             Integer statusCode = Integer.valueOf(status.toString());
         
             if(statusCode == HttpStatus.NOT_FOUND.value()) {
-                return "error/404";
+                return ViewConstants.ERROR_404.getDescription();
             }
             else if(statusCode == HttpStatus.INTERNAL_SERVER_ERROR.value()) {
-                return "error/500";
+                return ViewConstants.ERROR_500.getDescription();
             }
         }
-        return "error";
+        return ViewConstants.ERROR.getDescription();
     }
 
 }

@@ -1,0 +1,40 @@
+println "TEsting"
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Clone Repository') {
+            steps {
+                checkout scm
+            }
+        }
+
+        // always build image using prod profile.
+        stage('Build JAR') {
+            steps {
+                 bat "./gradlew clean build -Pprofile=prod"
+            }
+        }
+
+        stage('Build and Push Docker Image with Docker Compose') {
+            steps {
+                script {
+                    bat """
+                        docker-compose -f compose.yaml --profile prod --env-file environment/.env.buildimage build
+                        docker-compose -f compose.yaml --profile prod --env-file environment/.env.buildimage push
+                    """
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed. Check logs for details.'
+        }
+    }
+}

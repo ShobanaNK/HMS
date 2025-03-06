@@ -1,32 +1,51 @@
 package com.hms.poc.model.dto;
 
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
-@Getter
-@Setter
-@ToString
-public class PatientDto {
-    private Long id;
-    private String name;
-    private String dob;
-    private String gender;
-    private String aadharId;
-    private Boolean isDeleted = false;
+public record PatientDto(
+        Optional<Long> id, // Optional to represent possible null id for add
+        String name,
+        String dob,
+        String gender,
+        String address,
+        String location,
+        String aadharId,
+        String abhaId,
+        String phoneNumber,
+        String emailId,
+        String emergencyContactName,
+        String emergencyRelation,
+        String emergencyContactNumber,
+        String emergencyEmailId,
+        String createdByName,
+        String createdDate,
+        String lastUpdatedByName,
+        String lastUpdatedByDate,
+        String deletedByName,
+        Optional<String> deletedDate
+) {
+    public String getAgeString() {
+        if (dob == null) {
+            return "DOB unknown";
+        }
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+        Period period = Period.between(LocalDate.parse(dob, formatter), LocalDate.now());
+        int years = period.getYears();
+        int months = period.getMonths();
 
-
-    public PatientDto() {
-        super();
+        return years + " years " + (months > 0 ? months + " months" : "");
     }
 
-    public PatientDto(Long id, String name, String dob, String gender, String aadharId, Boolean isDeleted) {
-        this.id = id;
-        this.name = name;
-        this.dob = dob;
-        this.gender = gender;
-        this.aadharId = aadharId;
-        this.isDeleted = isDeleted;
+    public Boolean getDeletedFlag() {
+        return deletedDate.isPresent()? true: false;
+    }
+
+    public Long getId() {
+        return id.isPresent()? id.get() : 0;
     }
 }
+
 

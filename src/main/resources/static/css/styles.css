@@ -1,0 +1,219 @@
+/* General Reset */
+body, h1, h2, h3, h4, h5, h6, p, ul, ol, li, dl, dt, dd, blockquote, figure, form, input, button, textarea, select {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Body */
+body {
+    font-family: 'Georgia', 'Times New Roman', serif; /* Classic serif font */
+    font-size: 16px;
+    line-height: 1.6;
+    background-color: #f9f9f9; /* Soft background */
+    color: #333; /* Neutral text color */
+    padding: 20px;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+    color: #222; /* Slightly darker for contrast */
+    margin-bottom: 10px;
+    line-height: 1.3;
+}
+
+h1 {
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+h2 {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+h3 {
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+h4, h5, h6 {
+    font-size: 1rem;
+    font-weight: normal;
+}
+
+/* Paragraphs */
+p {
+    margin-bottom: 15px;
+}
+
+/* Links */
+a {
+    color: #007BFF; /* Classic blue */
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+a:hover {
+    color: #0056b3; /* Slightly darker blue */
+    text-decoration: underline;
+}
+
+/* Lists */
+ul, ol {
+    margin-left: 20px;
+    margin-bottom: 15px;
+}
+
+li {
+    margin-bottom: 5px;
+}
+
+/* Buttons */
+button {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 10px 20px;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button:disabled {
+    background-color: #d3d3d3;  /* Light grey background */
+    color: #808080;  /* Grey text color */
+    cursor: not-allowed;  /* Change the cursor to indicate it's not clickable */
+    border: 1px solid #ccc;  /* Light grey border */
+    opacity: 0.6;  /* Reduce the opacity for a faded effect */
+}
+/* Forms */
+input, textarea, select {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+textarea {
+    min-height: 80px;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: #007BFF;
+    outline: none;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px;
+    border: 1px solid #ddd;
+}
+
+th {
+    background-color: #f1f1f1;
+}
+
+/* Miscellaneous */
+blockquote {
+    border-left: 4px solid #ddd;
+    padding-left: 15px;
+    font-style: italic;
+    color: #666;
+}
+
+hr {
+    border: 0;
+    height: 1px;
+    background: #ddd;
+    margin: 20px 0;
+}
+
+.top-right-box {
+    position: absolute; /* Position relative to the nearest positioned ancestor or the viewport */
+    top: 0;
+    right: 0;
+    width: 40%; /* Adjust width as needed */
+    height: 15vh; /* 20% of the viewport height */
+}
+
+
+.top-right-box table {
+    width: 100%;
+    border: none;
+}
+
+.top-right-box th, td {
+    text-align: left;
+    padding: 2px;
+    border: none;
+}
+
+.main-page {
+    position: absolute;  /* Or 'fixed' if you want it to stay fixed while scrolling */
+    top: 20vh;            /* Starts from 20% of the viewport height */
+    left: 0;              /* Align to the left (optional) */
+    width: 100%;          /* Full width or customize */
+    height: 85vh;         /* Adjust the height as needed */
+}
+
+.search-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+}
+
+.search-button img {
+    width: 25px;  /* Adjust size */
+    height: 25px;
+}
+
+.label-note {
+    font-style: italic;
+    color: #6c757d; /* Optional: Use a lighter color for notes */
+    font-size: 0.9em; /* Optional: Slightly smaller font size for notes */
+}
+
+.key-cell {
+    background-color: lightgrey;
+    width: 20%;
+}
+
+
+
+a.oval-link {
+    background-color: #4CAF50;  /* Green background color */
+    color: white;              /* White text color */
+    padding: 10px 20px;        /* Adjust padding for the oval shape */
+    text-decoration: none;     /* Remove underline */
+    border-radius: 50px;       /* Round corners for oval shape */
+    display: inline-block;     /* Ensure the `a` tag respects the padding */
+}
+
+a.oval-link:hover {
+    background-color: #45a049;  /* Darker green on hover */
+}

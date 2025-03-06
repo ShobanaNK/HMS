@@ -1,41 +1,34 @@
 package com.hms.poc.model.entity;
 
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 
-@Getter
-@Setter
-@ToString
+import java.sql.Date;
+import java.time.OffsetDateTime;
+
+// Patient as a record
 @Table(schema = "patients")
-//@Where(clause = "deletedon is null")
-public class Patient extends HMSEntity {
-      private String name;
-      private String dob;
-      private String gender;
-      private String aadharId;
-
-      public Patient() {
-            super();
-      }
-
-      // Used for assisting softDeletion
-      public Patient(Long id) {
-            this.id = id;
-            this.tablename = "patients.patient";
-            this.entityname = "Patient";
-      }
-
-      // Used in Tests
-      public Patient(Long id, String name, String dob, String gender, String aadharId, String deletedby, String deletedon) {
-            super(deletedby, deletedon, "patients.patient", "Patient");
-            this.id = id;
-            this.name = name;
-            this.dob = dob;
-            this.gender = gender;
-            this.aadharId = aadharId;
-
-      }
-}
+public record Patient(
+        @Id
+        Long id,
+        String name,
+        Date dob,
+        String gender,
+        String address,
+        String location,
+        String aadharId,
+        String abhaId,
+        String phoneNumber,
+        String emailId,
+        String emergencyContactName,
+        String emergencyRelation,
+        String emergencyContactNumber,
+        String emergencyEmailId,
+        String createdBy,
+        OffsetDateTime createdOn,
+        String lastUpdatedBy,
+        OffsetDateTime lastUpdatedOn,
+        String deletedBy,
+        OffsetDateTime deletedOn
+) { }
 

@@ -1,10 +1,13 @@
 package com.hms.poc.utilities.Exceptions;
 
 import com.hms.poc.utilities.HMSException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
+@ResponseStatus(HttpStatus.UNAUTHORIZED)
 public class AccessException extends HMSException{
     private final String user = "Test";
-    private static final String CATEGORY = "ACCESS EXCEPTION";
+    private static final String CATEGORY = "ACCESS_EXCEPTION";
     private final String target;
     public AccessException(String target) {
         super(CATEGORY);

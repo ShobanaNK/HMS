@@ -1,4 +1,4 @@
-package com.hms.poc.service;
+package com.hms.poc.service.common;
 
 import org.springframework.stereotype.Service;
 

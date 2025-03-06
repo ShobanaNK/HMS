@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-create-patient-schema
+      author: shobanank
+      changes:
+        - sql: # The createSchema change type is part of the Liquibase Pro features and not supported in the Community Edition.
+            sql: "CREATE SCHEMA patients;" # hence using raw sql
+      rollback:
+        - sql:
+            sql: "DROP SCHEMA patients CASCADE;"

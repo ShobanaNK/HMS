@@ -1,0 +1,93 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-create-ehr-composition-table
+      author: shobanank
+      changes:
+        - createTable:
+            schemaName: ehr
+            tableName: COMPOSITION
+            columns:
+              - column:
+                  name: id
+                  type: serial
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: ehr_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_composition_patient_ehr
+                    references: ehr.patient_ehr(id)
+      rollback:
+        - sql:
+          dbms: postgresql
+          sql: DROP TABLE ehr.COMPOSITION CASCADE;
+
+  - changeSet:
+      id: 2-create-composition-observation-table
+      author: shobanank
+      changes:
+        - createTable:
+            schemaName: ehr
+            tableName: composition_observation
+            columns:
+              - column:
+                  name: id
+                  type: serial
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: composition_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_observation_composition
+                    references: ehr.composition(id)
+                    deleteCascade: true
+              - column:
+                  name: archetype_id
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: node_name
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: node_path
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: magnitude
+                  type: DOUBLE PRECISION
+              - column:
+                  name: unit
+                  type: TEXT
+              - column:
+                  name: coded_value
+                  type: TEXT
+              - column:
+                  name: coded_terminology
+                  type: TEXT
+              - column:
+                  name: string_value
+                  type: TEXT
+              - column:
+                  name: boolean_value
+                  type: BOOLEAN
+              - column:
+                  name: time
+                  type: TIMESTAMP
+              - column:
+                  name: created_on
+                  type: TIMESTAMP
+                  defaultValueComputed: now()
+      rollback:
+        - sql:
+            dbms: postgresql
+            sql: DROP TABLE ehr.composition_observation CASCADE;
