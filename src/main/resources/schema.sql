@@ -121,6 +121,7 @@ CREATE TABLE ehr.COMPOSITION (
     id            serial PRIMARY KEY,
     ehr_id BIGINT NOT NULL REFERENCES ehr.patient_ehr(id),
     template_id BIGINT REFERENCES ehr.template_store(id),
+    node_id TEXT NOT NULL,         -- manage in template
     created_on TIMESTAMP DEFAULT now()
 );
 
@@ -140,8 +141,32 @@ CREATE TABLE ehr.composition_contents (
     composition_id BIGINT NOT NULL REFERENCES ehr.composition(id) ON DELETE CASCADE,
     composition_type varchar(20), -- BIGINT NOT NULL REFERENCES ehr.composition_types(id), -- OBSERVATION/INSTRUCTION/EVALUATION/ACTION/CLUSTER
     archetype_id TEXT NOT NULL, -- to do -- -- move to separate archetype table
+    node_id TEXT NOT NULL,         -- manage in template
+    member_index INT, -- for event , cluster,  activitis
     parent_id BIGINT --present for clusters. Refers to rows from the same table.
 );
+
+
+DROP TABLE IF EXISTS ehr.composition_observation;
+CREATE TABLE ehr.composition_observation (
+    id serial PRIMARY KEY,
+    content_id BIGINT NOT NULL REFERENCES ehr.composition_contents(id) ON DELETE CASCADE,
+    archetype_id TEXT NOT NULL,      -- -- to do -- make this to references if possible e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1"
+    node_id TEXT NOT NULL,         -- manage in template
+    node_name TEXT NOT NULL, -- e.f systolic
+    magnitude DOUBLE PRECISION,      -- Numeric value (e.g., BP, HR, Temp)
+    unit TEXT,                       -- Unit (e.g., mmHg, bpm, °C, kg)
+    coded_value TEXT,                -- For coded elements (e.g., SNOMED CT codes)
+    coded_terminology TEXT,          -- Source terminology (e.g., SNOMED, LOINC)
+    string_value TEXT,               -- For non-numeric data (e.g., "Mild", "Severe", "Negative")
+    boolean_value BOOLEAN,           -- For binary values (e.g., "Present" vs "Absent")
+    date_value DATE,
+    time_value TIME WITH TIME ZONE,
+    event_time TIMESTAMPTZ,                  -- Observation time
+    hms_notes TEXT, -- move to separate archetype table
+    created_on TIMESTAMPTZ DEFAULT now()
+);
+
 /*
 -- dummy table - mapping handled in code. hms_notes should come here.
 DROP TABLE IF EXISTS ehr.composition_element_types;
@@ -149,7 +174,7 @@ CREATE TABLE ehr.composition_element_types (
     id serial PRIMARY KEY,
     type varchar(20) not null,
     table_name varchar(30) not null
-);*/
+);
 
 DROP TABLE IF EXISTS ehr.measured_value_elements;
 CREATE TABLE ehr.measured_value_elements ( -- this contains recursive data
@@ -234,26 +259,8 @@ CREATE TABLE ehr.time_value_elements ( -- this contains recursive data
     last_updated_on TIMESTAMP DEFAULT now()
 );
 
-
-
-/*
-DROP TABLE IF EXISTS ehr.composition_observation;
-CREATE TABLE ehr.composition_observation (
-    id serial PRIMARY KEY,
-    entry_id BIGINT NOT NULL REFERENCES ehr.composition_entry(id) ON DELETE CASCADE,
-    archetype_id TEXT NOT NULL,      -- -- to do -- make this to references if possible e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1"
-    node_path TEXT NOT NULL,         -- e.g., "/blood_pressure/any_event:0/systolic" -- remove it not required. or manage in template
-    node_name TEXT NOT NULL, -- e.f systolic
-    magnitude DOUBLE PRECISION,      -- Numeric value (e.g., BP, HR, Temp)
-    unit TEXT,                       -- Unit (e.g., mmHg, bpm, °C, kg)
-    coded_value TEXT,                -- For coded elements (e.g., SNOMED CT codes)
-    coded_terminology TEXT,          -- Source terminology (e.g., SNOMED, LOINC)
-    string_value TEXT,               -- For non-numeric data (e.g., "Mild", "Severe", "Negative")
-    boolean_value BOOLEAN,           -- For binary values (e.g., "Present" vs "Absent")
-    time TIMESTAMP,                  -- Observation time
-    created_on TIMESTAMP DEFAULT now()
-);
 */
+
 
 
 INSERT INTO patients.insurance_company(name, last_updated_by, last_updated_on) VALUES('Sample Company 1', 'AutoInsert', null);
