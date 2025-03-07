@@ -133,7 +133,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
     }
 
     public void processObservationAttributes(Observation observation, Long compositionId, Long parentId){
-        //String archetypeId = observation.getArchetypeNodeId();
+        String archetypeId = observation.getArchetypeNodeId();
         Integer eventIndex = 0;
         for (Event event : observation.getData().getEvents()) {
 
@@ -155,7 +155,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             for (Item item : event.getData().getItems()) {
                 //processItem(compositionId, item, null, contentId.get(), time);
                 String nodeName = item.getNameAsString();
-                processItem(compositionId, item, itemCount.getOrDefault(nodeName, null), contentId.get(), time);
+                processItem(compositionId, item, archetypeId, itemCount.getOrDefault(nodeName, null), contentId.get(), time);
                 itemCount.put(nodeName, itemCount.getOrDefault(nodeName, 0) + 1);
             }
             eventIndex++;
@@ -163,7 +163,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
     }
 
     public void processInstructionAttributes(Instruction instruction, Long compositionId, Long parentId) {
-        //String archetypeId = instruction.getArchetypeNodeId();
+        String archetypeId = instruction.getArchetypeNodeId();
         Integer activityIndex = 0;
         for (Activity activity : instruction.getActivities()) {
             String activityName = activity.getName().getValue();
@@ -183,14 +183,14 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             for (Item item : activity.getDescription().getItems()) {
                 //processItem(compositionId, item, null, contentId.get(), null);
                 String nodeName = item.getNameAsString();
-                processItem(compositionId, item, itemCount.getOrDefault(nodeName, null), contentId.get(), null);
+                processItem(compositionId, item, archetypeId, itemCount.getOrDefault(nodeName, null), contentId.get(), null);
                 itemCount.put(nodeName, itemCount.getOrDefault(nodeName, 0) + 1);
             }
             activityIndex++;
         }
     }
 
-    private void processItem(Long compositionId, Item item, Integer index, Long parentId, DvDateTime time) {
+    private void processItem(Long compositionId, Item item, String parentArchetypeID, Integer index, Long parentId, DvDateTime time) {
         String archetypeId = item.getArchetypeNodeId();
         String nodeName = item.getName().getValue();
         String nodeId = getNodeIdFromName(item.getNameAsString()); //String.valueOf(item.getUid());
@@ -206,10 +206,15 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             for (Item nestedItem : cluster.getItems()) {
                 //processItem(compositionId, nestedItem, clusterIndex, contentId.get(), time);
                 String nestedNodeName = nestedItem.getNameAsString();
-                processItem(compositionId, nestedItem, itemCount.getOrDefault(nestedNodeName, null), contentId.get(), time);
-                itemCount.put(nodeName, itemCount.getOrDefault(nestedNodeName, 0) + 1);
+                processItem(compositionId, nestedItem, archetypeId, itemCount.getOrDefault(nestedNodeName, null), contentId.get(), time);
+                itemCount.put(nestedNodeName, itemCount.getOrDefault(nestedNodeName, 0) + 1);
             }
         } else if (item instanceof Element) {
+            Optional<Long> contentId = insertCompositionContents(compositionId, "ELEMENT", archetypeId, nodeId, index, parentId);
+            if (contentId.isEmpty()) {
+                logger.error("Error while inserting into compositionContent.");
+                throw new InternalServerException("Error processing composition content.");
+            }
             Element element = (Element) item;
 
             // Dynamic type handling
@@ -222,6 +227,8 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             LocalDate dateValue = null;
             OffsetTime timeValue = null;
             String hmsNotes = null;
+            Double numerator = null;
+            Double denominator = null;
             //String terminology = null;
             //String code = null;
             OffsetDateTime offsetTime = null;
@@ -246,8 +253,8 @@ public class CompositionRepositoryImpl implements CompositionRepository {
                 // assuming all proportions are percentages with denominator of 100.
                 // To Do: consult and verify.
                 DvProportion dvp = (DvProportion) element.getValue();
-                magnitude = dvp.getNumerator();
-                unit = "percentage";
+                numerator = dvp.getNumerator();
+                denominator = dvp.getDenominator();
                 hmsNotes = "DvProportion storing numerator value and assuming always to have denominator 100.";
             } else if (element.getValue() instanceof DvMultimedia) {
                 // saving the uri of the image as string.
@@ -284,7 +291,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             }
 
 
-            insertObservation(parentId, archetypeId, nodeName, nodeId, magnitude, unit, codedValue, codedTerminology, stringValue, booleanValue, dateValue, timeValue, hmsNotes  ,offsetTime);
+            insertObservation(contentId.get(), parentArchetypeID + '/' + archetypeId, magnitude, unit, numerator, denominator, codedValue, codedTerminology, stringValue, booleanValue, dateValue, timeValue, hmsNotes  ,offsetTime);
         } else {
             logger.info(String.format("HMS could not process item %s of type %s.", item.getName(), item.getClass()));
             //throw new InternalServerException(String.format("HMS could not process %s of type %s.", nodeName, element.getValue()));
@@ -326,10 +333,10 @@ public class CompositionRepositoryImpl implements CompositionRepository {
 
     private Optional<Long> insertObservation(Long contentId,
                                              String archetypeId,
-                                             String nodeName,
-                                             String nodeId,
                                              Double magnitude,
                                              String unit,
+                                             Double numerator,
+                                             Double denominator,
                                              String codedValue,
                                              String codedTerminology,
                                              String stringValue,
@@ -340,10 +347,10 @@ public class CompositionRepositoryImpl implements CompositionRepository {
                                              OffsetDateTime time) {
         Field<Long> contentIdF = DSL.field("content_id", Long.class);
         Field<String> archetypeIdF = DSL.field("archetype_id", String.class);
-        Field<String> nodeNameF = DSL.field("node_name", String.class);
-        Field<String> nodeIdF = DSL.field("node_id", String.class);
         Field<Double> magnitudeF = DSL.field("magnitude", Double.class);
         Field<String> unitF = DSL.field("unit", String.class);
+        Field<Double> numeratorF = DSL.field("numerator", Double.class);
+        Field<Double> denominatorF = DSL.field("denominator", Double.class);
         Field<String> codedValueF = DSL.field("coded_value", String.class);
         Field<String> codedTerminologyF = DSL.field("coded_terminology", String.class);
         Field<String> stringValueF = DSL.field("string_value", String.class);
@@ -358,10 +365,10 @@ public class CompositionRepositoryImpl implements CompositionRepository {
         Record1<Long> result = dsl.insertInto(DSL.table("ehr.composition_observation"))
                 .set(contentIdF, contentId)
                 .set(archetypeIdF, archetypeId)
-                .set(nodeNameF, nodeName)
-                .set(nodeIdF, nodeId)
                 .set(magnitudeF,magnitude)
                 .set(unitF, unit)
+                .set(numeratorF, numerator)
+                .set(denominatorF, denominator)
                 .set(codedValueF, codedValue)
                 .set(codedTerminologyF, codedTerminology)
                 .set(stringValueF, stringValue)

@@ -152,10 +152,10 @@ CREATE TABLE ehr.composition_observation (
     id serial PRIMARY KEY,
     content_id BIGINT NOT NULL REFERENCES ehr.composition_contents(id) ON DELETE CASCADE,
     archetype_id TEXT NOT NULL,      -- -- to do -- make this to references if possible e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1"
-    node_id TEXT NOT NULL,         -- manage in template
-    node_name TEXT NOT NULL, -- e.f systolic
     magnitude DOUBLE PRECISION,      -- Numeric value (e.g., BP, HR, Temp)
     unit TEXT,                       -- Unit (e.g., mmHg, bpm, °C, kg)
+    numerator DOUBLE PRECISION,
+    denominator DOUBLE PRECISION,
     coded_value TEXT,                -- For coded elements (e.g., SNOMED CT codes)
     coded_terminology TEXT,          -- Source terminology (e.g., SNOMED, LOINC)
     string_value TEXT,               -- For non-numeric data (e.g., "Mild", "Severe", "Negative")
