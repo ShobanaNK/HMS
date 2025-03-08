@@ -17,6 +17,7 @@ import com.nedap.archie.rm.datavalues.quantity.DvQuantity;
 import com.nedap.archie.rm.datavalues.quantity.datetime.DvDateTime;
 import com.nedap.archie.rm.datavalues.quantity.datetime.DvDuration;
 import com.nedap.archie.rm.datavalues.quantity.datetime.DvTime;
+import com.nedap.archie.rm.generic.PartyIdentified;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.Record1;
@@ -58,7 +59,8 @@ public class CompositionRepositoryImpl implements CompositionRepository {
         } catch (JsonProcessingException e) {
             logger.info("Error while trying to print composition object..  processing continues");
         }
-        Optional<Long> compositionId = createComposition(ehrId, getNodeIdFromName(composition.getNameAsString()));
+        OffsetDateTime offsetTime =  OffsetDateTime.parse(composition.getContext().getStartTime().getValue().toString(), DateTimeFormatter.ISO_DATE_TIME);
+        Optional<Long> compositionId = createComposition(ehrId, getNodeIdFromName(composition.getNameAsString()), offsetTime, ((PartyIdentified) composition.getComposer()).getName(), composition.getTerritory().getCodeString(),composition.getTerritory().getTerminologyId().getValue());
         if(compositionId.isPresent()){
             logger.info("created composition");
             processComposition(composition, compositionId.get());
@@ -67,14 +69,22 @@ public class CompositionRepositoryImpl implements CompositionRepository {
         throw new InternalServerException("Error while creating composition");
     }
 
-    private Optional<Long> createComposition(Long ehrIdValue, String nodeId){
+    private Optional<Long> createComposition(Long ehrIdValue, String nodeId, OffsetDateTime contextStartTime, String composerName, String territoryCode, String territoryTerminology){
         Field<Long> ehrId = DSL.field("ehr_id", Long.class);
         Field<String> nodeIdF = DSL.field("node_id", String.class);
         Field<Long> id = DSL.field("id", Long.class);
+        Field<OffsetDateTime> contextStartTimeF = DSL.field("context_start_time", OffsetDateTime.class);
+        Field<String> composerNameF = DSL.field("composer_name", String.class);
+        Field<String> territoryCodeF = DSL.field("territory_code", String.class);
+        Field<String> territoryTerminologyF = DSL.field("territory_terminology", String.class);
 
         Record1<Long> result = dsl.insertInto(DSL.table("ehr.composition"))
                 .set(ehrId, ehrIdValue)
                 .set(nodeIdF, nodeId)
+                .set(contextStartTimeF, contextStartTime)
+                .set(composerNameF, composerName)
+                .set(territoryTerminologyF, territoryTerminology)
+                .set(territoryCodeF, territoryCode)
                 .returningResult(id) // Retrieves the generated ID
                 .fetchOne();
 
@@ -94,7 +104,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
         String nodeId = getNodeIdFromName(content.getNameAsString());
         if (content instanceof Observation) {
             // insert into contents table
-            Optional<Long> contentId = insertCompositionContents(compositionId, "OBSERVATION", content.getArchetypeNodeId(), nodeId, index, parentId);
+            Optional<Long> contentId = insertCompositionContents(compositionId, "OBSERVATION", content.getArchetypeNodeId(), nodeId, index, parentId, null);
             contentId.ifPresentOrElse(
                     id -> processObservationAttributes((Observation) content, compositionId, id),
                     () -> {
@@ -103,7 +113,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
                     }
             );
         } else if (content instanceof Instruction) {
-            Optional<Long> contentId = insertCompositionContents(compositionId, "INSTRUCTION", content.getArchetypeNodeId(), nodeId, index, parentId);
+            Optional<Long> contentId = insertCompositionContents(compositionId, "INSTRUCTION", content.getArchetypeNodeId(), nodeId, index, parentId, null);
             contentId.ifPresentOrElse(
                     id -> processInstructionAttributes((Instruction) content, compositionId, id),
                     () -> {
@@ -112,7 +122,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
                     }
             );
         } else if (content instanceof Section) {
-            Optional<Long> contentId = insertCompositionContents(compositionId, "SECTION", content.getArchetypeNodeId(), nodeId, index, parentId);
+            Optional<Long> contentId = insertCompositionContents(compositionId, "SECTION", content.getArchetypeNodeId(), nodeId, index, parentId, null);
             if (contentId.isEmpty()) {
                 logger.error("Error while inserting into compositionContent.");
                 throw new InternalServerException("Error processing composition content.");
@@ -146,7 +156,8 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             } else if (event instanceof IntervalEvent<?>) {
                 time = (DvDateTime) ((IntervalEvent<?>) event).getTime(); // Start time of interval
             }
-            Optional<Long> contentId = insertCompositionContents(compositionId, "EVENT", event.getArchetypeNodeId(), nodeId, eventIndex, parentId);
+            OffsetDateTime offsetTime =  OffsetDateTime.parse(time.getValue().toString(), DateTimeFormatter.ISO_DATE_TIME);
+            Optional<Long> contentId = insertCompositionContents(compositionId, "EVENT", event.getArchetypeNodeId(), nodeId, eventIndex, parentId, offsetTime);
             if (contentId.isEmpty()) {
                 logger.error("Error while inserting into compositionContent.");
                 throw new InternalServerException("Error processing composition content.");
@@ -168,7 +179,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
         for (Activity activity : instruction.getActivities()) {
             String activityName = activity.getName().getValue();
             String nodeId = getNodeIdFromName(activityName);
-            Optional<Long> contentId = insertCompositionContents(compositionId, "ACTIVITY", activity.getArchetypeNodeId(), nodeId, activityIndex, parentId);
+            Optional<Long> contentId = insertCompositionContents(compositionId, "ACTIVITY", activity.getArchetypeNodeId(), nodeId, activityIndex, parentId, null);
             if (contentId.isEmpty()) {
                 logger.error("Error while inserting into compositionContent.");
                 throw new InternalServerException("Error processing composition content.");
@@ -197,7 +208,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
         if (item instanceof Cluster) {
             Cluster cluster = (Cluster) item;
 
-            Optional<Long> contentId = insertCompositionContents(compositionId, "CLUSTER", cluster.getArchetypeNodeId(), nodeId, index, parentId);
+            Optional<Long> contentId = insertCompositionContents(compositionId, "CLUSTER", cluster.getArchetypeNodeId(), nodeId, index, parentId, null);
             if (contentId.isEmpty()) {
                 logger.error("Error while inserting into compositionContent.");
                 throw new InternalServerException("Error processing composition content.");
@@ -210,7 +221,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
                 itemCount.put(nestedNodeName, itemCount.getOrDefault(nestedNodeName, 0) + 1);
             }
         } else if (item instanceof Element) {
-            Optional<Long> contentId = insertCompositionContents(compositionId, "ELEMENT", archetypeId, nodeId, index, parentId);
+            Optional<Long> contentId = insertCompositionContents(compositionId, "ELEMENT", archetypeId, nodeId, index, parentId, null);
             if (contentId.isEmpty()) {
                 logger.error("Error while inserting into compositionContent.");
                 throw new InternalServerException("Error processing composition content.");
@@ -291,7 +302,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             }
 
 
-            insertObservation(contentId.get(), parentArchetypeID + '/' + archetypeId, magnitude, unit, numerator, denominator, codedValue, codedTerminology, stringValue, booleanValue, dateValue, timeValue, hmsNotes  ,offsetTime);
+            insertObservation(contentId.get(), parentArchetypeID + '/' + archetypeId, magnitude, unit, numerator, denominator, codedValue, codedTerminology, stringValue, booleanValue, dateValue, timeValue, hmsNotes);  //,offsetTime);
         } else {
             logger.info(String.format("HMS could not process item %s of type %s.", item.getName(), item.getClass()));
             //throw new InternalServerException(String.format("HMS could not process %s of type %s.", nodeName, element.getValue()));
@@ -305,7 +316,33 @@ public class CompositionRepositoryImpl implements CompositionRepository {
                         .toLowerCase();
     }
 
-    private Optional<Long> insertCompositionContents(Long compositionId, String compositionType, String archetypeId, String nodeId, Integer index, Long parentId ) {
+//    private Optional<Long> insertCompositionContents(Long compositionId, String compositionType, String archetypeId, String nodeId, Integer index, Long parentId ) {
+//
+//        Field<Long> compIdF = DSL.field("composition_id", Long.class);
+//        Field<String> compTypeF = DSL.field("composition_type", String.class);
+//        Field<String> archetypeIdF = DSL.field("archetype_id", String.class);
+//        Field<String> nodeIdF = DSL.field("node_id", String.class);
+//        Field<Integer> memberIndexF = DSL.field("member_index", Integer.class);
+//        Field<Long> parentIdF = DSL.field("parent_id", Long.class);
+//
+//        Field<Long> idF = DSL.field("id", Long.class);
+//
+//        Record1<Long> result = dsl.insertInto(DSL.table("ehr.composition_contents"))
+//                .set(compIdF, compositionId)
+//                .set(compTypeF, compositionType)
+//                .set(archetypeIdF, archetypeId)
+//                .set(nodeIdF, nodeId)
+//                .set(memberIndexF, index)
+//                .set(parentIdF, parentId)
+//                .returningResult(idF)
+//                .fetchOne();
+//
+//        logger.info(String.format("stored a new comp content value at %s", result.value1()));
+//        return Optional.ofNullable(result.value1());
+//
+//    }
+
+    private Optional<Long> insertCompositionContents(Long compositionId, String compositionType, String archetypeId, String nodeId, Integer index, Long parentId, OffsetDateTime time ) {
 
         Field<Long> compIdF = DSL.field("composition_id", Long.class);
         Field<String> compTypeF = DSL.field("composition_type", String.class);
@@ -313,6 +350,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
         Field<String> nodeIdF = DSL.field("node_id", String.class);
         Field<Integer> memberIndexF = DSL.field("member_index", Integer.class);
         Field<Long> parentIdF = DSL.field("parent_id", Long.class);
+        Field<OffsetDateTime> timeF = DSL.field("time", OffsetDateTime.class);
 
         Field<Long> idF = DSL.field("id", Long.class);
 
@@ -323,6 +361,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
                 .set(nodeIdF, nodeId)
                 .set(memberIndexF, index)
                 .set(parentIdF, parentId)
+                .set(timeF, time)
                 .returningResult(idF)
                 .fetchOne();
 
@@ -343,22 +382,22 @@ public class CompositionRepositoryImpl implements CompositionRepository {
                                              Boolean booleanValue,
                                              LocalDate dateValue,
                                              OffsetTime timeValue,
-                                             String hmsNotes,
-                                             OffsetDateTime time) {
+                                             String hmsNotes/*,
+                                             OffsetDateTime time*/) {
         Field<Long> contentIdF = DSL.field("content_id", Long.class);
         Field<String> archetypeIdF = DSL.field("archetype_id", String.class);
         Field<Double> magnitudeF = DSL.field("magnitude", Double.class);
         Field<String> unitF = DSL.field("unit", String.class);
         Field<Double> numeratorF = DSL.field("numerator", Double.class);
         Field<Double> denominatorF = DSL.field("denominator", Double.class);
-        Field<String> codedValueF = DSL.field("coded_value", String.class);
-        Field<String> codedTerminologyF = DSL.field("coded_terminology", String.class);
+        Field<String> codedValueF = DSL.field("code", String.class);
+        Field<String> codedTerminologyF = DSL.field("terminology", String.class);
         Field<String> stringValueF = DSL.field("string_value", String.class);
         Field<Boolean> booleanValueF = DSL.field("boolean_value", Boolean.class);
         Field<LocalDate> dateValueF = DSL.field("date_value", LocalDate.class);
         Field<OffsetTime> timeValueF = DSL.field("time_value", OffsetTime.class);
         Field<String> hmsNotesF = DSL.field("hms_notes", String.class);
-        Field<OffsetDateTime> timeF = DSL.field("event_time", OffsetDateTime.class);
+       // Field<OffsetDateTime> timeF = DSL.field("event_time", OffsetDateTime.class);
 
         Field<Long> idF = DSL.field("id", Long.class);
 
@@ -376,7 +415,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
                 .set(dateValueF, dateValue)
                 .set(timeValueF, timeValue)
                 .set(hmsNotesF, hmsNotes)
-                .set(timeF, time)
+               // .set(timeF, time)
                 .returningResult(idF)
                 .fetchOne();
 

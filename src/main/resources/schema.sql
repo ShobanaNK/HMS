@@ -122,8 +122,36 @@ CREATE TABLE ehr.COMPOSITION (
     ehr_id BIGINT NOT NULL REFERENCES ehr.patient_ehr(id),
     template_id BIGINT REFERENCES ehr.template_store(id),
     node_id TEXT NOT NULL,         -- manage in template
+    context_start_time TIMESTAMPTZ NOT NULL,
+    composer_name varchar(60) NOT NULL,
+    territory_terminology varchar(20) NOT NULL,
+    territory_code varchar(20) NOT NULL,
     created_on TIMESTAMP DEFAULT now()
 );
+
+/*
+DROP TABLE IF EXISTS ehr.composition_context;
+CREATE TABLE ehr.composition_context (
+    id            serial PRIMARY KEY,
+    composition_id BIGINT NOT NULL REFERENCES ehr.composition(id) ON DELETE CASCADE,
+    start_time TIMESTAMPTZ NOT NULL
+);
+
+
+DROP TABLE IF EXISTS ehr.composition_composer;
+CREATE TABLE ehr.composition_composer (
+    id            serial PRIMARY KEY,
+    composition_id BIGINT NOT NULL REFERENCES ehr.composition(id) ON DELETE CASCADE,
+    name varchar(60) NOT NULL
+);
+
+DROP TABLE IF EXISTS ehr.composition_territory;
+CREATE TABLE ehr.composition_territory (
+    id            serial PRIMARY KEY,
+    composition_id BIGINT NOT NULL REFERENCES ehr.composition(id) ON DELETE CASCADE,
+    terminology varchar(20) NOT NULL,
+    code varchar(20) NOT NULL
+);*/
 
 /*
 DROP TABLE IF EXISTS ehr.composition_types;
@@ -134,6 +162,8 @@ CREATE TABLE ehr.composition_types (
 
 insert into ehr.composition_types(type) values("OBSERVATION", "EVALUATION", "INSTRUCTION", "ACTION", "EVENT", "CLUSTER");
 */
+
+
 -- this could be removed it we map templates and archetypes in separate tables as these will be maitained in template structure.
 DROP TABLE IF EXISTS ehr.composition_contents;
 CREATE TABLE ehr.composition_contents (
@@ -143,7 +173,8 @@ CREATE TABLE ehr.composition_contents (
     archetype_id TEXT NOT NULL, -- to do -- -- move to separate archetype table
     node_id TEXT NOT NULL,         -- manage in template
     member_index INT, -- for event , cluster,  activitis
-    parent_id BIGINT --present for clusters. Refers to rows from the same table.
+    parent_id BIGINT, --present for clusters. Refers to rows from the same table.
+    time TIMESTAMPTZ                  -- Observation event time
 );
 
 
@@ -156,13 +187,13 @@ CREATE TABLE ehr.composition_observation (
     unit TEXT,                       -- Unit (e.g., mmHg, bpm, °C, kg)
     numerator DOUBLE PRECISION,
     denominator DOUBLE PRECISION,
-    coded_value TEXT,                -- For coded elements (e.g., SNOMED CT codes)
-    coded_terminology TEXT,          -- Source terminology (e.g., SNOMED, LOINC)
+    code TEXT,                -- For coded elements (e.g., SNOMED CT codes)
+    terminology TEXT,          -- Source terminology (e.g., SNOMED, LOINC)
     string_value TEXT,               -- For non-numeric data (e.g., "Mild", "Severe", "Negative")
     boolean_value BOOLEAN,           -- For binary values (e.g., "Present" vs "Absent")
     date_value DATE,
     time_value TIME WITH TIME ZONE,
-    event_time TIMESTAMPTZ,                  -- Observation time
+ --   event_time TIMESTAMPTZ,                  -- Observation time
     hms_notes TEXT, -- move to separate archetype table
     created_on TIMESTAMPTZ DEFAULT now()
 );
