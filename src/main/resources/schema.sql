@@ -121,7 +121,7 @@ CREATE TABLE ehr.COMPOSITION (
     id            serial PRIMARY KEY,
     ehr_id BIGINT NOT NULL REFERENCES ehr.patient_ehr(id),
     template_id BIGINT REFERENCES ehr.template_store(id),
-    node_id TEXT NOT NULL,         -- manage in template
+    --node_id TEXT NOT NULL,         -- manage in template
     context_start_time TIMESTAMPTZ NOT NULL,
     composer_name varchar(60) NOT NULL,
     territory_terminology varchar(20) NOT NULL,

@@ -6,4 +6,5 @@ import java.util.Optional;
 
 public interface CompositionRepository {
     public Optional<Long> commit(Long ehrId, Composition composition);
+    public Composition read(Long compId);
 }

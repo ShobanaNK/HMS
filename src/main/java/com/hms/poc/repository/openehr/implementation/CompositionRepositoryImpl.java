@@ -21,6 +21,7 @@ import com.nedap.archie.rm.generic.PartyIdentified;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.Record1;
+import org.jooq.Records;
 import org.jooq.impl.DSL;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,9 +32,7 @@ import java.time.OffsetDateTime;
 import java.time.OffsetTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalQueries;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Repository
 public class CompositionRepositoryImpl implements CompositionRepository {
@@ -60,7 +59,9 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             logger.info("Error while trying to print composition object..  processing continues");
         }
         OffsetDateTime offsetTime =  OffsetDateTime.parse(composition.getContext().getStartTime().getValue().toString(), DateTimeFormatter.ISO_DATE_TIME);
-        Optional<Long> compositionId = createComposition(ehrId, getNodeIdFromName(composition.getNameAsString()), offsetTime, ((PartyIdentified) composition.getComposer()).getName(), composition.getTerritory().getCodeString(),composition.getTerritory().getTerminologyId().getValue());
+        Optional<Long> compositionId = createComposition(ehrId, offsetTime, ((PartyIdentified) composition.getComposer()).getName(), composition.getTerritory().getCodeString(),composition.getTerritory().getTerminologyId().getValue());
+
+
         if(compositionId.isPresent()){
             logger.info("created composition");
             processComposition(composition, compositionId.get());
@@ -69,9 +70,37 @@ public class CompositionRepositoryImpl implements CompositionRepository {
         throw new InternalServerException("Error while creating composition");
     }
 
-    private Optional<Long> createComposition(Long ehrIdValue, String nodeId, OffsetDateTime contextStartTime, String composerName, String territoryCode, String territoryTerminology){
-        Field<Long> ehrId = DSL.field("ehr_id", Long.class);
+    @Override
+    public Composition read(Long compId) {
+
+        record Content(Long id, String nodeId, List<Content> children) {};
+        Field<Long> compIdF = DSL.field("composition_id", Long.class);
+        Field<String> compTypeF = DSL.field("composition_type", String.class);
+        Field<String> archetypeIdF = DSL.field("archetype_id", String.class);
         Field<String> nodeIdF = DSL.field("node_id", String.class);
+        Field<Integer> memberIndexF = DSL.field("member_index", Integer.class);
+        Field<Long> parentIdF = DSL.field("parent_id", Long.class);
+        Field<OffsetDateTime> timeF = DSL.field("time", OffsetDateTime.class);
+
+        Field<Long> idF = DSL.field("id", Long.class);
+
+        List<Content> result =
+                dsl.select(idF, parentIdF, nodeIdF, memberIndexF)
+                        .from(DSL.table("ehr.composition_content"))
+                        .orderBy(idF)
+                        .collect(Records.intoHierarchy(
+                                r -> r.value1(),
+                                r -> r.value2(),
+                                r -> new Content(r.value1(), r.value3(), new ArrayList<>()),
+                                (p, c) -> p.children().add(c)
+                        ));
+
+        return null;
+    }
+
+    private Optional<Long> createComposition(Long ehrIdValue, OffsetDateTime contextStartTime, String composerName, String territoryCode, String territoryTerminology){
+        Field<Long> ehrId = DSL.field("ehr_id", Long.class);
+        //Field<String> nodeIdF = DSL.field("node_id", String.class);
         Field<Long> id = DSL.field("id", Long.class);
         Field<OffsetDateTime> contextStartTimeF = DSL.field("context_start_time", OffsetDateTime.class);
         Field<String> composerNameF = DSL.field("composer_name", String.class);
@@ -80,7 +109,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
 
         Record1<Long> result = dsl.insertInto(DSL.table("ehr.composition"))
                 .set(ehrId, ehrIdValue)
-                .set(nodeIdF, nodeId)
+                //.set(nodeIdF, nodeId)
                 .set(contextStartTimeF, contextStartTime)
                 .set(composerNameF, composerName)
                 .set(territoryTerminologyF, territoryTerminology)
@@ -92,10 +121,14 @@ public class CompositionRepositoryImpl implements CompositionRepository {
     }
 
     public void processComposition(Composition composition, Long compositionId) {
+        Optional<Long> contentId = insertCompositionContents(compositionId, "COMPOSITION", composition.getArchetypeNodeId(), getNodeIdFromName(composition.getNameAsString()), null, null, null);
         Map<String, Integer> contentCount = new HashMap<>();
         for (ContentItem content : composition.getContent()) {
             String nodeName = content.getNameAsString();
-            processContentRecursively(content, compositionId, contentCount.getOrDefault(nodeName, null), null);
+            processContentRecursively(content,
+                    compositionId,
+                    contentCount.getOrDefault(nodeName, null),
+                    contentId.orElseThrow());
             contentCount.put(nodeName, contentCount.getOrDefault(nodeName, 0) + 1);
         }
     }

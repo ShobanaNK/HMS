@@ -1,9 +1,14 @@
 with recursive tree_content as (
-	select cc.id, cc.composition_type, concat(c.node_id, '/', CONCAT_WS(':',cc.node_id, cc.member_index)) as node_id, cc.parent_id, cc.time from ehr.composition c inner join ehr.composition_contents cc on cc.composition_id = c.id where c.id = 2 and cc.parent_id is null
+	select cc.id, cc.composition_type, 
+		concat(c.node_id, '/', CONCAT_WS(':',cc.node_id, cc.member_index)) as node_id, 
+		cc.parent_id, cc.time 
+	from ehr.composition c inner join ehr.composition_contents cc on cc.composition_id = c.id 
+	where c.id = 1 and cc.parent_id is null
 
 	union all
 
-	select cc.id, cc.composition_type, concat(tc.node_id,'/', CONCAT_WS(':',cc.node_id, cc.member_index)) as node_id, cc.parent_id, cc.time from ehr.composition_contents cc inner join tree_content tc on cc.parent_id = tc.id
+	select cc.id, cc.composition_type, concat(tc.node_id,'/', CONCAT_WS(':',cc.node_id, cc.member_index)) as node_id, cc.parent_id, cc.time 
+	from ehr.composition_contents cc inner join tree_content tc on cc.parent_id = tc.id
 )
 select * from (
 	--magnitude,unit,numerator,denominator,code,terminology
@@ -40,7 +45,7 @@ select * from (
         	when key like 'context_%' then regexp_replace(key, '_', '/', '')
         	else regexp_replace(key, '_', '|', '')
     	end as column_name, value from (
-			select * from ehr.composition where id = 2
+			select * from ehr.composition where id = 1
 	) as composition_data,
 	jsonb_each_text(to_jsonb(composition_data) - 'id' - 'ehr_id' - 'template_id' -'node_id' - 'created_on')
 	WHERE value IS NOT NULL
