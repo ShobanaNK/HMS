@@ -1,5 +1,6 @@
 package com.hms.poc.controller.ehr;
 
+import com.hms.poc.model.dto.CompositionDto;
 import com.hms.poc.service.openehr.CompositionService;
 import com.hms.poc.service.openehr.EhrService;
 import com.hms.poc.utilities.Exceptions.HMSBadParams;
@@ -57,7 +58,7 @@ public class CompositionController extends OpenEHRBaseController {
             // create composition
             Composition compoObj = compositionService.buildComposition(composition, templateId);
             compositionId = compositionService
-                    .create(ehrId, compoObj)
+                    .create(ehrId, compoObj, templateId)
                     .orElseThrow(() -> new InternalServerException("Failed to create composition"));
 
             // Construct response headers
@@ -68,10 +69,11 @@ public class CompositionController extends OpenEHRBaseController {
             // not returning any data in body for now.
             // Need to get the composition by ID from database and send it as response data.
 
+            CompositionDto newComposition = compositionService.read(compositionId);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                                .headers(respHeaders)
+                                .body(newComposition);
 
-            return ResponseEntity.noContent()
-                                    .headers(respHeaders)
-                                    .build();
         } catch (ConstraintViolationException e) {
             List<ConstraintViolation> violations = e.getConstraintViolations();
             String message = violations.stream()

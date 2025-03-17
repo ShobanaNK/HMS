@@ -1,6 +1,8 @@
 package com.hms.poc.repository.openehr.implementation;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.hms.poc.repository.openehr.CompositionRepository;
 import com.hms.poc.service.openehr.KnowledgeCacheService;
 import com.hms.poc.utilities.Exceptions.InternalServerException;
@@ -33,6 +35,9 @@ import java.time.OffsetTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalQueries;
 import java.util.*;
+import java.util.stream.Collectors;
+
+import static com.hms.poc.repository.openehr.implementation.EHRTableSchemas.*;
 
 @Repository
 public class CompositionRepositoryImpl implements CompositionRepository {
@@ -59,7 +64,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             logger.info("Error while trying to print composition object..  processing continues");
         }
         OffsetDateTime offsetTime =  OffsetDateTime.parse(composition.getContext().getStartTime().getValue().toString(), DateTimeFormatter.ISO_DATE_TIME);
-        Optional<Long> compositionId = createComposition(ehrId, offsetTime, ((PartyIdentified) composition.getComposer()).getName(), composition.getTerritory().getCodeString(),composition.getTerritory().getTerminologyId().getValue());
+        Optional<Long> compositionId = createComposition(ehrId, composition.getArchetypeDetails().getTemplateId().getValue(), offsetTime, ((PartyIdentified) composition.getComposer()).getName(), composition.getTerritory().getCodeString(),composition.getTerritory().getTerminologyId().getValue());
 
 
         if(compositionId.isPresent()){
@@ -70,38 +75,11 @@ public class CompositionRepositoryImpl implements CompositionRepository {
         throw new InternalServerException("Error while creating composition");
     }
 
-    @Override
-    public Composition read(Long compId) {
-
-        record Content(Long id, String nodeId, List<Content> children) {};
-        Field<Long> compIdF = DSL.field("composition_id", Long.class);
-        Field<String> compTypeF = DSL.field("composition_type", String.class);
-        Field<String> archetypeIdF = DSL.field("archetype_id", String.class);
-        Field<String> nodeIdF = DSL.field("node_id", String.class);
-        Field<Integer> memberIndexF = DSL.field("member_index", Integer.class);
-        Field<Long> parentIdF = DSL.field("parent_id", Long.class);
-        Field<OffsetDateTime> timeF = DSL.field("time", OffsetDateTime.class);
-
-        Field<Long> idF = DSL.field("id", Long.class);
-
-        List<Content> result =
-                dsl.select(idF, parentIdF, nodeIdF, memberIndexF)
-                        .from(DSL.table("ehr.composition_content"))
-                        .orderBy(idF)
-                        .collect(Records.intoHierarchy(
-                                r -> r.value1(),
-                                r -> r.value2(),
-                                r -> new Content(r.value1(), r.value3(), new ArrayList<>()),
-                                (p, c) -> p.children().add(c)
-                        ));
-
-        return null;
-    }
-
-    private Optional<Long> createComposition(Long ehrIdValue, OffsetDateTime contextStartTime, String composerName, String territoryCode, String territoryTerminology){
+    private Optional<Long> createComposition(Long ehrIdValue, String templateId, OffsetDateTime contextStartTime, String composerName, String territoryCode, String territoryTerminology){
         Field<Long> ehrId = DSL.field("ehr_id", Long.class);
         //Field<String> nodeIdF = DSL.field("node_id", String.class);
         Field<Long> id = DSL.field("id", Long.class);
+        Field<String> templateIdF = DSL.field("template_id", String.class);
         Field<OffsetDateTime> contextStartTimeF = DSL.field("context_start_time", OffsetDateTime.class);
         Field<String> composerNameF = DSL.field("composer_name", String.class);
         Field<String> territoryCodeF = DSL.field("territory_code", String.class);
@@ -109,6 +87,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
 
         Record1<Long> result = dsl.insertInto(DSL.table("ehr.composition"))
                 .set(ehrId, ehrIdValue)
+                .set(templateIdF, templateId)
                 //.set(nodeIdF, nodeId)
                 .set(contextStartTimeF, contextStartTime)
                 .set(composerNameF, composerName)
@@ -455,6 +434,141 @@ public class CompositionRepositoryImpl implements CompositionRepository {
         logger.info(String.format("stored a new observation with id %s", result.value1()));
         return Optional.ofNullable(result.value1());
     }
+
+    @Override
+    public String read(Long compId) {
+
+        try {
+
+            Map<String, Object> allElementMap = new HashMap<String, Object>();
+
+            Map<String, Object> compMap = dsl.selectFrom(compositionTable)
+                    .where(idF.eq(compId))
+                    .fetchOne()
+                    .intoMap();
+
+            // To Do: find better way
+            String parentNodeIdValue = dsl.select(nodeIdF)
+                    .from(contentsTable)
+                    .where(compIdF.eq(compId))
+                    .and(parentIdF.isNull())
+                    .fetchOneInto(String.class);
+
+            Map<String, Object> otherCompMap = compMap.entrySet()
+                    .stream()
+                    .filter(entry -> entry.getValue() != null)
+                    .filter(entry -> entry.getKey().startsWith("territory_") || entry.getKey().startsWith("composer_"))
+                    .collect(Collectors.toMap(
+                            entry -> parentNodeIdValue + "/" + entry.getKey().replaceFirst("_", "|")
+                            , Map.Entry::getValue)
+                    );
+
+            Map<String, Object> contextMap = compMap.entrySet()
+                    .stream()
+                    .filter(entry -> entry.getValue() != null)
+                    .filter(entry -> entry.getKey().startsWith("context_"))
+                    .collect(Collectors.toMap(
+                            entry -> parentNodeIdValue + "/" + entry.getKey().replaceFirst("_", "/")
+                            , Map.Entry::getValue)
+                    );
+
+
+            List<ContentMap> hierarchy =
+            dsl.select(idCF, parentIdF, nodeIdF, magnitudeF, unitF, numeratorF, denominatorF, codedValueF, codedTerminologyF, stringValueF, booleanValueF)
+                    .from(contentsTable)
+                    .leftOuterJoin(observationsTable)
+                    .on(idCF.eq(contentIdF)) // Join condition
+                    .orderBy(idCF)
+                    .collect(Records.intoHierarchy(
+                            r -> r.value1(),
+                            r -> r.value2(),
+                            r -> new ContentMap(r.intoMap(), new ArrayList<>()),
+                            (p, c) -> p.children().add(c)//p.children().put(c.nodeId(), c)
+                    ));
+
+            System.out.println(hierarchy);
+            Map<String, Object> jsonStructure =  convertToJsonStructure(null, hierarchy);
+
+
+            //allElementMap.putAll(contextMap);
+            allElementMap.putAll(otherCompMap);
+            allElementMap.putAll(jsonStructure);
+
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.registerModule(new JavaTimeModule());
+            String json = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(allElementMap);
+            System.out.println(json);
+            return json;
+
+        } catch (Exception e) {
+            logger.info("error while building composition from database.");
+            e.printStackTrace();
+            throw new InternalServerException("error while building composition from database.");
+        }
+    }
+
+    public Map<String, Object> convertToJsonStructure(String parentString,List<ContentMap> contents) {
+        Map<String, Object> result = new LinkedHashMap<>();
+
+        Map <String, Integer> cCnt = new HashMap<>();
+        for (ContentMap content : contents) {
+            Integer memIndex = null;
+            String contentNodeId = (String) content.resultMap().get(nodeIdF.getName());
+            System.out.println(contentNodeId);
+            if(cCnt.containsKey(contentNodeId)) {
+                memIndex = cCnt.get(contentNodeId);
+            }
+            String newKey = contentNodeId;
+            if(memIndex != null) {
+                newKey = newKey + ":" + memIndex;
+            }
+            if (parentString != null) {
+                newKey = parentString + "/" + newKey;
+            }
+
+
+            if (content.children().isEmpty()) {
+                final String keyPrefix = newKey;
+                //result.put(newKey, null);
+                Map<String, Object> observationMap = content.resultMap().entrySet()
+                        .stream()
+                        .filter(entry -> entry.getValue() != null)
+                        .filter(entry -> !nonObservationElements.contains(entry.getKey()) )
+                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+                // Print the cleaned map
+                System.out.println("Filtered Map: " + observationMap);
+
+                observationMap.forEach( (key, value) -> {
+                    if (key.matches("[a-z]+_value")) {
+                        result.put(keyPrefix, value);
+                    } else {
+                        result.put(keyPrefix + '|' + key, value);
+                    }
+                });
+
+
+
+            } else {
+                result.putAll(convertToJsonStructure(newKey, content.children()));
+            }
+
+            cCnt.put(contentNodeId, cCnt.getOrDefault(contentNodeId, 0) + 1);
+        }
+        return result;
+    }
+
+    @Override
+    public String getTemplateId(Long compId) {
+        String templateId = dsl.select(templateIdF)
+                .from(compositionTable)
+                .where(idF.eq(compId))
+                .fetchOneInto(String.class);
+
+        return templateId;
+    }
+
 
     /*private Optional<Long> insertTimeValues(Long content_id,
                                                String archetypeId,
