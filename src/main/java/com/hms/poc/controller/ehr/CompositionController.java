@@ -2,7 +2,7 @@ package com.hms.poc.controller.ehr;
 
 import com.hms.poc.model.dto.CompositionDto;
 import com.hms.poc.service.openehr.CompositionService;
-import com.hms.poc.service.openehr.EhrService;
+import com.hms.poc.service.openehr.EHRService;
 import com.hms.poc.utilities.Exceptions.HMSBadParams;
 import com.hms.poc.utilities.Exceptions.InternalServerException;
 import com.nedap.archie.rm.composition.Composition;
@@ -21,14 +21,14 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Controller
-@RequestMapping({"/ehr/{ehrId}/composition", "/patient/{patientId}/composition"})
+@RequestMapping("/ehr/{ehrId}/composition")
 public class CompositionController extends OpenEHRBaseController {
     private final CompositionService compositionService;
-    private final EhrService ehrService;
+    private final EHRService ehrService;
     private final Logger logger = LoggerFactory.getLogger(CompositionController.class);
 
 
-    public CompositionController(CompositionService compositionService, EhrService ehrService) {
+    public CompositionController(CompositionService compositionService, EHRService ehrService) {
         this.compositionService = compositionService;
         this.ehrService = ehrService;
         logger.info("PatientEHRController controller invoked...");
@@ -38,19 +38,16 @@ public class CompositionController extends OpenEHRBaseController {
     @ResponseStatus(value = HttpStatus.CREATED)
     public ResponseEntity createComposition(
             @RequestHeader(value = CONTENT_TYPE) String contentType,
-            @PathVariable(value = "ehrId", required = false) String ehrIdString,
-            @PathVariable(value = "patientId", required = false) String patientId,
+            @PathVariable(value = "ehrId") String ehrIdString,
             @RequestParam(value = "templateId") String templateId,
             @RequestParam(value = "format", required = false) String format,
             @RequestBody String composition) {
 
         Long ehrId;
-        if (patientId != null){
-            ehrId = ehrService.getEhrId(Long.valueOf(patientId));
-        } else if (ehrIdString != null) {
+       if (ehrIdString != null) {
             ehrId = Long.valueOf(ehrIdString);
         } else {
-            throw new HMSBadParams("Either patientId or EhrId must be present.");
+            throw new HMSBadParams("EhrId must be present.");
         }
         Long compositionId = null;
 
@@ -72,7 +69,7 @@ public class CompositionController extends OpenEHRBaseController {
             CompositionDto newComposition = compositionService.read(compositionId);
             return ResponseEntity.status(HttpStatus.CREATED)
                                 .headers(respHeaders)
-                                .body(newComposition);
+                                .body(compositionService.serialise(newComposition));
 
         } catch (ConstraintViolationException e) {
             List<ConstraintViolation> violations = e.getConstraintViolations();
@@ -82,5 +79,14 @@ public class CompositionController extends OpenEHRBaseController {
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
                     .body(message);
         }
+    }
+
+    // TO DO - Add param to return as composition object.
+    @GetMapping("/{compositionId}")
+    public ResponseEntity getComposition(@PathVariable Long compositionId) {
+        // TO DO - check for valid composition ID.
+        CompositionDto newComposition = compositionService.read(compositionId);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(compositionService.serialise(newComposition));
     }
 }

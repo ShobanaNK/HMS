@@ -477,7 +477,8 @@ public class CompositionRepositoryImpl implements CompositionRepository {
             dsl.select(idCF, parentIdF, nodeIdF, magnitudeF, unitF, numeratorF, denominatorF, codedValueF, codedTerminologyF, stringValueF, booleanValueF)
                     .from(contentsTable)
                     .leftOuterJoin(observationsTable)
-                    .on(idCF.eq(contentIdF)) // Join condition
+                    .on(idCF.eq(contentIdF))
+                    .where(compIdF.eq(compId))// Join condition
                     .orderBy(idCF)
                     .collect(Records.intoHierarchy(
                             r -> r.value1(),

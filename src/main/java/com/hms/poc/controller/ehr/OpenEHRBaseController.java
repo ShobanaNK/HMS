@@ -36,7 +36,7 @@ public class OpenEHRBaseController extends HMSController {
                 .toUri();
     }
 
-    public String getContextPath() {
+    protected String getContextPath() {
         return ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
     }
 }

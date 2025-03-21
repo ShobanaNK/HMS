@@ -16,10 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.*;
 import java.util.stream.Stream;
 
 /**
@@ -87,6 +84,9 @@ public class FileStorageService {
             }
             try (InputStream inputStream = new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8))) {
                 Files.copy(inputStream, destinationFile);
+            } catch (FileAlreadyExistsException ex) {
+                // TO DO: To throw exception or prevent upload from user.
+                logger.info("File already exists in given path.. skipping storage");
             }
 
             return destinationFile;

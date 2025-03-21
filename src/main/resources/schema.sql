@@ -306,6 +306,8 @@ INSERT INTO patients.patient(
 	'EmerCOntact', '4567890432', null, 'Mother',
 	'AutoInsert', null,'AutoInsert', null, null, null);
 
+INSERT INTO ehr.patient_ehr(patient_id) VALUES(1);
+
 INSERT INTO patients.patient(
 	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
 	emergency_contact_name, emergency_contact_number, emergency_email_id, emergency_relation,

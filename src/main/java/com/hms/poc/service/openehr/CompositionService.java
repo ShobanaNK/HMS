@@ -79,7 +79,7 @@ public class CompositionService {
                         .unmarshal(content);
     }
 
-    public String serialise(CompositionDto compositionDto, String templateId) {
+    public String serialise(CompositionDto compositionDto) {
         return new FlatJasonProvider(createTemplateProvider())
                         .buildFlatJson(FlatFormat.SIM_SDT, compositionDto.templateId())
                         .marshal(compositionDto.composition());
@@ -103,7 +103,7 @@ public class CompositionService {
     }
 
     private UIDBasedId getUID(Long value) {
-        String uidString = "uuid:" + value;
+        String uidString = "Long:" + value;
         HierObjectId hierObjectId = new HierObjectId(uidString);
         return hierObjectId;
     }
