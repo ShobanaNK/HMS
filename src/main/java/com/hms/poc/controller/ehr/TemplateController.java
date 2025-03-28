@@ -1,5 +1,6 @@
 package com.hms.poc.controller.ehr;
 
+import com.hms.poc.model.dto.TemplateDto;
 import com.hms.poc.service.openehr.TemplateService;
 import com.hms.poc.utilities.Exceptions.HMSBadParams;
 import org.apache.xmlbeans.XmlException;
@@ -34,21 +35,21 @@ public class TemplateController extends OpenEHRBaseController{
     @ResponseStatus(value = HttpStatus.CREATED)
     public ResponseEntity createTemplate(@RequestBody String template){
         // create template
-        String templateId;
+        TemplateDto templateDto;
         try (var input = new ByteArrayInputStream(template.getBytes(StandardCharsets.UTF_8))) {
             TemplateDocument document = TemplateDocument.Factory.parse(input);
-            templateId = templateService.create(document.getTemplate());
+            templateDto = templateService.create(document.getTemplate());
         } catch (XmlException | IOException e) {
             throw new HMSBadParams("Could not parse input templare " + e.getMessage());
         }
 
         // initialize HTTP 201 Created body builder
         ResponseEntity.BodyBuilder bodyBuilder =
-                templateResponseBuilder(HttpStatus.CREATED, templateId, MediaType.APPLICATION_XML);
+                templateResponseBuilder(HttpStatus.CREATED, templateDto.templateId(), MediaType.APPLICATION_XML);
 
-        String responseTemplate =
-                templateService.findOperationalTemplate(templateId);
-        return bodyBuilder.body(responseTemplate);
+        /*String responseTemplate =
+                templateService.findOperationalTemplate(templateId)*/;
+        return bodyBuilder.body(templateDto);
     }
 
     @GetMapping(

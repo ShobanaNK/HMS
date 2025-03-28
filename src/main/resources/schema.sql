@@ -199,6 +199,29 @@ CREATE TABLE ehr.composition_observation (
     created_on TIMESTAMPTZ DEFAULT now()
 );
 
+DROP TABLE IF EXISTS ehr.template_elements;
+CREATE TABLE ehr.template_elements (
+    id serial PRIMARY KEY,
+    template_id BIGINT NOT NULL REFERENCES ehr.template_store(id) ON DELETE CASCADE,
+    path TEXT NOT NULL,
+    in_context BOOLEAN DEFAULT FALSE,
+    rmtype varchar(50) NOT NULL,
+    name varchar(50) NOT NULL,
+    mincount INT,
+    maxcount INT
+);
+
+DROP TABLE IF EXISTS ehr.template_element_inputs;
+CREATE TABLE ehr.template_element_inputs (
+    id serial PRIMARY KEY,
+    template_element_id BIGINT NOT NULL REFERENCES ehr.template_elements(id) ON DELETE CASCADE,
+    suffix varchar(50) NOT NULL,
+    type varchar(50) NOT NULL,
+    default_value TEXT,
+    validation JSONB,
+    list JSONB
+);
+
 /*
 -- dummy table - mapping handled in code. hms_notes should come here.
 DROP TABLE IF EXISTS ehr.composition_element_types;
