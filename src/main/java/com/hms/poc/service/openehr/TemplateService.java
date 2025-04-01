@@ -1,7 +1,9 @@
 package com.hms.poc.service.openehr;
 
+import com.hms.poc.model.dto.TemplateDto;
 import com.hms.poc.utilities.Exceptions.HMSEntityNotFoundException;
 import com.hms.poc.utilities.Exceptions.InternalServerException;
+import com.hms.poc.utilities.openehr.OptParser;
 import org.apache.xmlbeans.XmlOptions;
 import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplate;
 import org.openehr.schemas.v1.OPERATIONALTEMPLATE;
@@ -15,10 +17,12 @@ import javax.xml.namespace.QName;
 public class TemplateService {
 
     private final KnowledgeCacheService knowledgeCacheService;
+    private final OptParser optParser;
     private final Logger logger = LoggerFactory.getLogger(TemplateService.class);
 
-    public TemplateService(KnowledgeCacheService knowledgeCacheService){
+    public TemplateService(KnowledgeCacheService knowledgeCacheService, OptParser optParser){
         this.knowledgeCacheService = knowledgeCacheService;
+        this.optParser = optParser;
     }
 
     public String create(OPERATIONALTEMPLATE operationaltemplate) {
@@ -38,6 +42,11 @@ public class TemplateService {
         } else {
             throw new InternalServerException(String.format("Template with the specified id %s does not exist", templateId));
         }
+    }
+
+    public TemplateDto getTemplateElements(String templateId)
+            throws InternalServerException {
+        return optParser.parse(templateId);
     }
 
     public WebTemplate findTemplate(String templateId) {

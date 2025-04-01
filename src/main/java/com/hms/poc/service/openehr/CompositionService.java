@@ -1,8 +1,11 @@
 package com.hms.poc.service.openehr;
 
+import com.hms.poc.model.dto.CompositionDto;
 import com.hms.poc.repository.openehr.CompositionRepository;
 import com.hms.poc.utilities.Exceptions.InternalServerException;
 import com.nedap.archie.rm.composition.Composition;
+import com.nedap.archie.rm.support.identification.HierObjectId;
+import com.nedap.archie.rm.support.identification.UIDBasedId;
 import org.ehrbase.openehr.sdk.serialisation.flatencoding.FlatFormat;
 import org.ehrbase.openehr.sdk.serialisation.flatencoding.FlatJasonProvider;
 import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplate;
@@ -34,7 +37,7 @@ public class CompositionService {
     }
 
 
-    public Optional<Long> create(Long ehrId, Composition objData) {
+    public Optional<Long> create(Long ehrId, Composition objData, String templateId) {
         Long compositionId = createInternal(ehrId, objData);
         return Optional.of(compositionId);
     }
@@ -62,12 +65,25 @@ public class CompositionService {
         throw new InternalServerException("Error creating composition");
     }
 
+    public CompositionDto read(Long compositionId) {
+        String compositionJson = compositionRepository.read(compositionId);
+        String templateId = compositionRepository.getTemplateId(compositionId);
+        Composition comp = buildComposition(compositionJson, templateId);
+        comp.setUid(getUID(compositionId));
+        return new CompositionDto(templateId,comp);
+    }
+
     public Composition buildComposition(String content, String templateId) {
         return new FlatJasonProvider(createTemplateProvider())
                         .buildFlatJson(FlatFormat.SIM_SDT, templateId)
                         .unmarshal(content);
     }
 
+    public String serialise(CompositionDto compositionDto) {
+        return new FlatJasonProvider(createTemplateProvider())
+                        .buildFlatJson(FlatFormat.SIM_SDT, compositionDto.templateId())
+                        .marshal(compositionDto.composition());
+    }
     //    private
     private TemplateProvider createTemplateProvider() {
         return new TemplateProvider() {
@@ -84,5 +100,11 @@ public class CompositionService {
                 return Optional.ofNullable(knowledgeCacheService.getWebTemplate(templateId));
             }
         };
+    }
+
+    private UIDBasedId getUID(Long value) {
+        String uidString = "Long:" + value;
+        HierObjectId hierObjectId = new HierObjectId(uidString);
+        return hierObjectId;
     }
 }

@@ -75,6 +75,7 @@ dependencies {
 	implementation 'org.ehrbase.openehr.sdk:opt-1.4:2.19.0'
 	implementation 'org.ehrbase.openehr.sdk:web-template:2.21.0'
 	implementation 'org.ehrbase.openehr.sdk:validation:2.21.0'
+	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.0'
 }
 
 tasks.register('integrationTest', Test) {

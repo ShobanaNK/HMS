@@ -1,5 +1,6 @@
 package com.hms.poc.controller.ehr;
 
+import com.hms.poc.model.dto.TemplateDto;
 import com.hms.poc.service.openehr.TemplateService;
 import com.hms.poc.utilities.Exceptions.HMSBadParams;
 import org.apache.xmlbeans.XmlException;
@@ -58,17 +59,27 @@ public class TemplateController extends OpenEHRBaseController{
 
         final WebTemplate webTemplate = templateService.findTemplate(templateId);
 
-        final String linkPrefix = "%s/%s".formatted(getContextPath(), "swagger-ui/index.html?urls.primaryName=1.%20openEHR%20API#");
-
         return ResponseEntity.ok()
                 .location(createLocationUri(EHR, TEMPLATE, templateId, WEB_TEMPLATE))
                 .body(webTemplate);
     }
 
+    @GetMapping(
+            path = "/{template_id}/getelements")
+    public ResponseEntity<TemplateDto> getTemplateElements(
+            @PathVariable(value = "template_id") String templateId) {
+
+        TemplateDto templateDto = templateService.getTemplateElements(templateId);
+
+        return ResponseEntity.ok()
+                .location(createLocationUri(EHR, TEMPLATE, templateId, GET_ELEMENTS))
+                .body(templateDto);
+    }
+
     private ResponseEntity.BodyBuilder templateResponseBuilder(
             HttpStatus status, String templateId, MediaType mediaType) {
 
-        URI uri = createLocationUri(EHR, TEMPLATE, templateId, WEB_TEMPLATE);
+        URI uri = createLocationUri(EHR, TEMPLATE, templateId, GET_ELEMENTS);
 
         // initialize HTTP 201 Created body builder
         return ResponseEntity.status(status)

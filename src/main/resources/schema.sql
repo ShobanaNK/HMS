@@ -120,10 +120,39 @@ DROP TABLE IF EXISTS ehr.COMPOSITION;
 CREATE TABLE ehr.COMPOSITION (
     id            serial PRIMARY KEY,
     ehr_id BIGINT NOT NULL REFERENCES ehr.patient_ehr(id),
-    template_id BIGINT REFERENCES ehr.template_store(id),
-    node_id TEXT NOT NULL,         -- manage in template
+    --template_id BIGINT REFERENCES ehr.template_store(id),
+    template_id TEXT NOT NULL,
+    --node_id TEXT NOT NULL,         -- manage in template
+    context_start_time TIMESTAMPTZ NOT NULL,
+    composer_name varchar(60) NOT NULL,
+    territory_terminology varchar(20) NOT NULL,
+    territory_code varchar(20) NOT NULL,
     created_on TIMESTAMP DEFAULT now()
 );
+
+/*
+DROP TABLE IF EXISTS ehr.composition_context;
+CREATE TABLE ehr.composition_context (
+    id            serial PRIMARY KEY,
+    composition_id BIGINT NOT NULL REFERENCES ehr.composition(id) ON DELETE CASCADE,
+    start_time TIMESTAMPTZ NOT NULL
+);
+
+
+DROP TABLE IF EXISTS ehr.composition_composer;
+CREATE TABLE ehr.composition_composer (
+    id            serial PRIMARY KEY,
+    composition_id BIGINT NOT NULL REFERENCES ehr.composition(id) ON DELETE CASCADE,
+    name varchar(60) NOT NULL
+);
+
+DROP TABLE IF EXISTS ehr.composition_territory;
+CREATE TABLE ehr.composition_territory (
+    id            serial PRIMARY KEY,
+    composition_id BIGINT NOT NULL REFERENCES ehr.composition(id) ON DELETE CASCADE,
+    terminology varchar(20) NOT NULL,
+    code varchar(20) NOT NULL
+);*/
 
 /*
 DROP TABLE IF EXISTS ehr.composition_types;
@@ -134,6 +163,8 @@ CREATE TABLE ehr.composition_types (
 
 insert into ehr.composition_types(type) values("OBSERVATION", "EVALUATION", "INSTRUCTION", "ACTION", "EVENT", "CLUSTER");
 */
+
+
 -- this could be removed it we map templates and archetypes in separate tables as these will be maitained in template structure.
 DROP TABLE IF EXISTS ehr.composition_contents;
 CREATE TABLE ehr.composition_contents (
@@ -143,7 +174,8 @@ CREATE TABLE ehr.composition_contents (
     archetype_id TEXT NOT NULL, -- to do -- -- move to separate archetype table
     node_id TEXT NOT NULL,         -- manage in template
     member_index INT, -- for event , cluster,  activitis
-    parent_id BIGINT --present for clusters. Refers to rows from the same table.
+    parent_id BIGINT, --present for clusters. Refers to rows from the same table.
+    time TIMESTAMPTZ                  -- Observation event time
 );
 
 
@@ -152,19 +184,42 @@ CREATE TABLE ehr.composition_observation (
     id serial PRIMARY KEY,
     content_id BIGINT NOT NULL REFERENCES ehr.composition_contents(id) ON DELETE CASCADE,
     archetype_id TEXT NOT NULL,      -- -- to do -- make this to references if possible e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1"
-    node_id TEXT NOT NULL,         -- manage in template
-    node_name TEXT NOT NULL, -- e.f systolic
     magnitude DOUBLE PRECISION,      -- Numeric value (e.g., BP, HR, Temp)
     unit TEXT,                       -- Unit (e.g., mmHg, bpm, °C, kg)
-    coded_value TEXT,                -- For coded elements (e.g., SNOMED CT codes)
-    coded_terminology TEXT,          -- Source terminology (e.g., SNOMED, LOINC)
+    numerator DOUBLE PRECISION,
+    denominator DOUBLE PRECISION,
+    code TEXT,                -- For coded elements (e.g., SNOMED CT codes)
+    terminology TEXT,          -- Source terminology (e.g., SNOMED, LOINC)
     string_value TEXT,               -- For non-numeric data (e.g., "Mild", "Severe", "Negative")
     boolean_value BOOLEAN,           -- For binary values (e.g., "Present" vs "Absent")
     date_value DATE,
     time_value TIME WITH TIME ZONE,
-    event_time TIMESTAMPTZ,                  -- Observation time
+ --   event_time TIMESTAMPTZ,                  -- Observation time
     hms_notes TEXT, -- move to separate archetype table
     created_on TIMESTAMPTZ DEFAULT now()
+);
+
+DROP TABLE IF EXISTS ehr.template_elements;
+CREATE TABLE ehr.template_elements (
+    id serial PRIMARY KEY,
+    template_id BIGINT NOT NULL REFERENCES ehr.template_store(id) ON DELETE CASCADE,
+    path TEXT NOT NULL,
+    in_context BOOLEAN DEFAULT FALSE,
+    rmtype varchar(50) NOT NULL,
+    name varchar(50) NOT NULL,
+    mincount INT,
+    maxcount INT
+);
+
+DROP TABLE IF EXISTS ehr.template_element_inputs;
+CREATE TABLE ehr.template_element_inputs (
+    id serial PRIMARY KEY,
+    template_element_id BIGINT NOT NULL REFERENCES ehr.template_elements(id) ON DELETE CASCADE,
+    suffix varchar(50) NOT NULL,
+    type varchar(50) NOT NULL,
+    default_value TEXT,
+    validation JSONB,
+    list JSONB
 );
 
 /*
@@ -273,6 +328,8 @@ INSERT INTO patients.patient(
 	VALUES('Sample Patient 1', '1990-01-01', 'Male', '123456789823', 'address 1', 'Chennai', '1245678904', null, 'test@gmail.com',
 	'EmerCOntact', '4567890432', null, 'Mother',
 	'AutoInsert', null,'AutoInsert', null, null, null);
+
+INSERT INTO ehr.patient_ehr(patient_id) VALUES(1);
 
 INSERT INTO patients.patient(
 	name, dob, gender, aadhar_id, address, location, phone_number, abha_id, email_id,
