@@ -35,21 +35,21 @@ public class TemplateController extends OpenEHRBaseController{
     @ResponseStatus(value = HttpStatus.CREATED)
     public ResponseEntity createTemplate(@RequestBody String template){
         // create template
-        TemplateDto templateDto;
+        String templateId;
         try (var input = new ByteArrayInputStream(template.getBytes(StandardCharsets.UTF_8))) {
             TemplateDocument document = TemplateDocument.Factory.parse(input);
-            templateDto = templateService.create(document.getTemplate());
+            templateId = templateService.create(document.getTemplate());
         } catch (XmlException | IOException e) {
             throw new HMSBadParams("Could not parse input templare " + e.getMessage());
         }
 
         // initialize HTTP 201 Created body builder
         ResponseEntity.BodyBuilder bodyBuilder =
-                templateResponseBuilder(HttpStatus.CREATED, templateDto.templateId(), MediaType.APPLICATION_XML);
+                templateResponseBuilder(HttpStatus.CREATED, templateId, MediaType.APPLICATION_XML);
 
-        /*String responseTemplate =
-                templateService.findOperationalTemplate(templateId)*/;
-        return bodyBuilder.body(templateDto);
+        String responseTemplate =
+                templateService.findOperationalTemplate(templateId);
+        return bodyBuilder.body(responseTemplate);
     }
 
     @GetMapping(
@@ -59,17 +59,27 @@ public class TemplateController extends OpenEHRBaseController{
 
         final WebTemplate webTemplate = templateService.findTemplate(templateId);
 
-        final String linkPrefix = "%s/%s".formatted(getContextPath(), "swagger-ui/index.html?urls.primaryName=1.%20openEHR%20API#");
-
         return ResponseEntity.ok()
                 .location(createLocationUri(EHR, TEMPLATE, templateId, WEB_TEMPLATE))
                 .body(webTemplate);
     }
 
+    @GetMapping(
+            path = "/{template_id}/getelements")
+    public ResponseEntity<TemplateDto> getTemplateElements(
+            @PathVariable(value = "template_id") String templateId) {
+
+        TemplateDto templateDto = templateService.getTemplateElements(templateId);
+
+        return ResponseEntity.ok()
+                .location(createLocationUri(EHR, TEMPLATE, templateId, GET_ELEMENTS))
+                .body(templateDto);
+    }
+
     private ResponseEntity.BodyBuilder templateResponseBuilder(
             HttpStatus status, String templateId, MediaType mediaType) {
 
-        URI uri = createLocationUri(EHR, TEMPLATE, templateId, WEB_TEMPLATE);
+        URI uri = createLocationUri(EHR, TEMPLATE, templateId, GET_ELEMENTS);
 
         // initialize HTTP 201 Created body builder
         return ResponseEntity.status(status)

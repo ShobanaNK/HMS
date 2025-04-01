@@ -25,9 +25,8 @@ public class TemplateService {
         this.optParser = optParser;
     }
 
-    public TemplateDto create(OPERATIONALTEMPLATE operationaltemplate) {
-        String templateId = knowledgeCacheService.addOperationalTemplate(operationaltemplate);
-        return optParser.parse(templateId);
+    public String create(OPERATIONALTEMPLATE operationaltemplate) {
+        return knowledgeCacheService.addOperationalTemplate(operationaltemplate);
     }
 
     public String findOperationalTemplate(String templateId)
@@ -43,6 +42,11 @@ public class TemplateService {
         } else {
             throw new InternalServerException(String.format("Template with the specified id %s does not exist", templateId));
         }
+    }
+
+    public TemplateDto getTemplateElements(String templateId)
+            throws InternalServerException {
+        return optParser.parse(templateId);
     }
 
     public WebTemplate findTemplate(String templateId) {

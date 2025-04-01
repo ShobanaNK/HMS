@@ -20,6 +20,7 @@ public class OpenEHRBaseController extends HMSController {
     public static final String TEMPLATE = "template";
     public static final String API_CONTEXT_PATH = "/";
     public static final String WEB_TEMPLATE = "webtemplate";
+    public static final String GET_ELEMENTS = "getelements";
 
     /**
      * Returns a URI for list of segments.
