@@ -85,7 +85,7 @@ public class CompositionService {
                         .marshal(compositionDto.composition());
     }
     //    private
-    private TemplateProvider createTemplateProvider() {
+    public TemplateProvider createTemplateProvider() {
         return new TemplateProvider() {
             @Override
             public Optional<OPERATIONALTEMPLATE> find(String s) {
