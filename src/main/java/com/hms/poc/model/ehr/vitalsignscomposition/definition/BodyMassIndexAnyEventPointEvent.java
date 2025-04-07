@@ -2,15 +2,14 @@ package com.hms.poc.model.ehr.vitalsignscomposition.definition;
 
 import com.nedap.archie.rm.archetyped.FeederAudit;
 import com.nedap.archie.rm.datastructures.ItemTree;
-import java.lang.Double;
-import java.lang.String;
-import java.time.temporal.TemporalAccessor;
-import javax.annotation.processing.Generated;
 import org.ehrbase.openehr.sdk.generator.commons.annotations.Entity;
 import org.ehrbase.openehr.sdk.generator.commons.annotations.OptionFor;
 import org.ehrbase.openehr.sdk.generator.commons.annotations.Path;
 import org.ehrbase.openehr.sdk.generator.commons.interfaces.PointEventEntity;
 import org.ehrbase.openehr.sdk.generator.commons.shareddefinition.NullFlavour;
+
+import javax.annotation.processing.Generated;
+import java.time.temporal.TemporalAccessor;
 
 @Entity
 @Generated(
@@ -32,7 +31,7 @@ public class BodyMassIndexAnyEventPointEvent implements PointEventEntity, BodyMa
    * Description: Index describing ratio of weight to height.
    */
   @Path("/data[at0003]/items[at0004]/value|units")
-  private String bodyMassIndexUnits;
+  private String bodyMassIndexUnits = "kg/m2";
 
   /**
    * Path: vital_signs2/Body mass index/Any event/Single/Body mass index/null_flavour

@@ -83,7 +83,7 @@ public class VitalController extends OpenEHRBaseController{
         BodyMassIndexObservation bodyMassIndexObservation = new BodyMassIndexObservation();
         BodyMassIndexAnyEventChoice bodyMassIndexAnyEventChoice = new BodyMassIndexAnyEventPointEvent();
         bodyMassIndexAnyEventChoice.setBodyMassIndexMagnitude(vitalSign.bodyMassIndex());
-        bodyMassIndexAnyEventChoice.setBodyMassIndexUnits("kg/m2"); // should be from template itself
+        //bodyMassIndexAnyEventChoice.setBodyMassIndexUnits("kg/m2"); // should be from template itself
 
         OffsetDateTime recordedTime = vitalSign.recordedTime();
         if (recordedTime == null) {
@@ -98,7 +98,7 @@ public class VitalController extends OpenEHRBaseController{
         vitalSignsComposition.setBodyMassIndex(bodyMassIndexObservation);
 
         vitalSignsComposition.setTerritory(Territory.IN); //??
-        vitalSignsComposition.setLanguage(Language.EN); //??
+        //vitalSignsComposition.setLanguage(Language.EN); //??
         vitalSignsComposition.setComposer(new PartyIdentified(null, "Test", null)); // from defaults
         vitalSignsComposition.setStartTimeValue(recordedTime);
 

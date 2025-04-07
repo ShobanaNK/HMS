@@ -146,7 +146,8 @@ public class VitalSignsComposition implements CompositionEntity {
    * Path: vital_signs2/language
    */
   @Path("/language")
-  private Language language;
+  //@Builder.Default
+  private Language language = Language.EN;
 
   /**
    * Path: vital_signs2/feeder_audit
