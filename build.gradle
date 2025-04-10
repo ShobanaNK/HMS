@@ -98,6 +98,10 @@ dependencies {
 	implementation 'org.ehrbase.openehr.sdk:util:2.22.0'
 	//implementation('org.ehrbase.openehr.sdk:generator-commons:2.21.0')
 
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'io.micrometer:micrometer-registry-prometheus'
+
+
 }
 
 tasks.register('integrationTest', Test) {

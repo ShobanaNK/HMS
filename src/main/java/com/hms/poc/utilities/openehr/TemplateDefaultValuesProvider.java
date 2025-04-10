@@ -1,6 +1,8 @@
 package com.hms.poc.utilities.openehr;
 
+import org.ehrbase.openehr.sdk.generator.commons.shareddefinition.Territory;
 import org.ehrbase.openehr.sdk.serialisation.dto.DefaultValuesProvider;
+import org.ehrbase.openehr.sdk.serialisation.walker.defaultvalues.DefaultValuePath;
 import org.ehrbase.openehr.sdk.serialisation.walker.defaultvalues.DefaultValues;
 
 import java.time.OffsetDateTime;
@@ -17,7 +19,8 @@ public class TemplateDefaultValuesProvider implements DefaultValuesProvider {
         // Refer calss DefaultValuePath
         defaults.put("language", "EN");
         defaults.put("territory", "IN");
-        defaults.put("composer_name", "TEST");
+        //defaults.put("vital_signs2/composer|name", "TEST_DEFAULT");
+        //((VitalSignsComposition)o).setTerritory(Territory.IN);
         defaults.put("time", OffsetDateTime.now().toString());
         //defaults.addDefaultValue(DefaultValuePath.LANGUAGE, new CodePhrase(new TerminologyId("ISO_639-1"), "en"));
         //defaults.setLanguage();
@@ -28,6 +31,9 @@ public class TemplateDefaultValuesProvider implements DefaultValuesProvider {
         // Optionally:
         defaults.setSetting(new DvCodedText("primary medical care", new CodePhrase("openehr", "238")));*/
 
-        return new DefaultValues(defaults);
+        DefaultValues d =  new DefaultValues(defaults);
+        d.addDefaultValue(DefaultValuePath.TERRITORY, Territory.IN);
+        d.addDefaultValue(DefaultValuePath.COMPOSER_NAME, "TEST_DEFAULT");
+        return d;
     }
 }

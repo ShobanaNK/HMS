@@ -13,7 +13,6 @@ import com.hms.poc.utilities.openehr.TemplateDefaultValuesProvider;
 import com.nedap.archie.rm.composition.Composition;
 import com.nedap.archie.rm.generic.PartyIdentified;
 import org.ehrbase.openehr.sdk.generator.commons.shareddefinition.Language;
-import org.ehrbase.openehr.sdk.generator.commons.shareddefinition.Territory;
 import org.ehrbase.openehr.sdk.serialisation.dto.DefaultValuesProvider;
 import org.ehrbase.openehr.sdk.serialisation.dto.GeneratedDtoToRmConverter;
 import org.ehrbase.openehr.sdk.validation.ConstraintViolation;
@@ -97,9 +96,9 @@ public class VitalController extends OpenEHRBaseController{
 
         vitalSignsComposition.setBodyMassIndex(bodyMassIndexObservation);
 
-        vitalSignsComposition.setTerritory(Territory.IN); //??
+        //vitalSignsComposition.setTerritory(Territory.IN); //??
         //vitalSignsComposition.setLanguage(Language.EN); //??
-        vitalSignsComposition.setComposer(new PartyIdentified(null, "Test", null)); // from defaults
+        //vitalSignsComposition.setComposer(new PartyIdentified(null, "Test_conteoller", null)); // from defaults
         vitalSignsComposition.setStartTimeValue(recordedTime);
 
 
