@@ -3,15 +3,17 @@ package com.hms.poc.model.ehr.vitalsignscomposition.definition;
 import com.nedap.archie.rm.archetyped.FeederAudit;
 import com.nedap.archie.rm.datastructures.Cluster;
 import com.nedap.archie.rm.generic.PartyProxy;
-import java.time.temporal.TemporalAccessor;
-import java.util.List;
-import javax.annotation.processing.Generated;
+import com.nedap.archie.rm.generic.PartySelf;
 import org.ehrbase.openehr.sdk.generator.commons.annotations.Archetype;
 import org.ehrbase.openehr.sdk.generator.commons.annotations.Choice;
 import org.ehrbase.openehr.sdk.generator.commons.annotations.Entity;
 import org.ehrbase.openehr.sdk.generator.commons.annotations.Path;
 import org.ehrbase.openehr.sdk.generator.commons.interfaces.EntryEntity;
 import org.ehrbase.openehr.sdk.generator.commons.shareddefinition.Language;
+
+import javax.annotation.processing.Generated;
+import java.time.temporal.TemporalAccessor;
+import java.util.List;
 
 @Entity
 @Archetype("openEHR-EHR-OBSERVATION.body_mass_index.v2")
@@ -39,7 +41,7 @@ public class BodyMassIndexObservation implements EntryEntity {
    * Path: vital_signs2/Body mass index/subject
    */
   @Path("/subject")
-  private PartyProxy subject;
+  private PartyProxy subject = new PartySelf();
 
   /**
    * Path: vital_signs2/Body mass index/language
