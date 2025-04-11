@@ -33,9 +33,20 @@ sourceSets {
 	}
 }
 
+//repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 repositories {
 	mavenCentral()
+	maven { url 'https://jitpack.io' }
 }
+/*
+repositories {
+	mavenCentral()
+	// Required to resolve EHRbase artifacts
+	/*maven {
+		url 'https://nexus.ehrbase.org/repository/maven-releases/'
+	}
+}*/
+
 
 
 configurations {
@@ -76,6 +87,21 @@ dependencies {
 	implementation 'org.ehrbase.openehr.sdk:web-template:2.21.0'
 	implementation 'org.ehrbase.openehr.sdk:validation:2.21.0'
 	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.0'
+
+	//openehr sdk
+	//implementation 'org.ehrbase:ehrbase-client-sdk:1.25.0'
+	implementation 'org.ehrbase.openehr.sdk:client:2.21.0'
+	//implementation 'org.ehrbase.openehr.sdk:web-template:2.22.0'
+	//implementation 'org.ehrbase:web-template:1.25.0'
+	//implementation("org.ehrbase:openEHR_SDK:1.26.0") // or the latest
+	implementation 'com.github.ehrbase:openEHR_SDK:2.20.0'
+	implementation 'org.ehrbase.openehr.sdk:util:2.22.0'
+	//implementation('org.ehrbase.openehr.sdk:generator-commons:2.21.0')
+
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'io.micrometer:micrometer-registry-prometheus'
+
+
 }
 
 tasks.register('integrationTest', Test) {
