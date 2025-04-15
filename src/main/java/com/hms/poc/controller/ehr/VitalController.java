@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.ehrbase.openehr.sdk.serialisation.dto.DefaultValuesProvider;
 import org.ehrbase.openehr.sdk.serialisation.dto.GeneratedDtoToRmConverter;
+import org.ehrbase.openehr.sdk.serialisation.dto.RmToGeneratedDtoConverter;
 import org.ehrbase.openehr.sdk.validation.ConstraintViolation;
 import org.ehrbase.openehr.sdk.validation.ConstraintViolationException;
 import org.ehrbase.openehr.sdk.webtemplate.templateprovider.TemplateProvider;
@@ -33,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.io.FileNotFoundException;
 import java.net.URI;
+import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -67,7 +69,7 @@ public class VitalController extends OpenEHRBaseController{
 
     @Operation(summary = "Store new vital sign data.")
     @PostMapping
-    public ResponseEntity<String> storeVitals(
+    public ResponseEntity<VitalSign> storeVitals(
             @PathVariable(value = "ehrId") String ehrIdString,
             @RequestBody(description = "Vital signs details",
                 required = true,
@@ -92,9 +94,9 @@ public class VitalController extends OpenEHRBaseController{
         vitalSignsComposition.setBodyMassIndex(bodyMassIndexObservation);
 
         // Convert to Composition RMObject
-        TemplateProvider provider = compositionService.createTemplateProvider();
+        TemplateProvider templateProvider = compositionService.createTemplateProvider();
         DefaultValuesProvider defaultProvider = new TemplateDefaultValuesProvider();
-        GeneratedDtoToRmConverter converter = new GeneratedDtoToRmConverter(provider, defaultProvider);
+        GeneratedDtoToRmConverter converter = new GeneratedDtoToRmConverter(templateProvider, defaultProvider);
         Composition compoObj = (Composition) converter.toRMObject(vitalSignsComposition);
 
         try {
@@ -114,9 +116,42 @@ public class VitalController extends OpenEHRBaseController{
             // Need to get the composition by ID from database and send it as response data.
 
             CompositionDto newComposition = compositionService.read(compositionId);
-            return ResponseEntity.status(HttpStatus.CREATED)
+            RmToGeneratedDtoConverter reverseConverter = new RmToGeneratedDtoConverter(templateProvider);
+            VitalSignsComposition newVitalSignCOmposition = reverseConverter.toGeneratedDto(newComposition.composition(), VitalSignsComposition.class);
+            System.out.println(newVitalSignCOmposition);
+
+
+            // build new VitalSigns
+            Long id = compositionId;
+            Double temperature = null;
+            if (newVitalSignCOmposition.getBodyTemperature() != null
+                    && !newVitalSignCOmposition.getBodyTemperature().getAnyEvent().isEmpty()) {
+                temperature = newVitalSignCOmposition.getBodyTemperature().getAnyEvent().get(0).getTemperatureMagnitude();
+            }
+
+            Double sys = null;
+            Double dia = null;
+            if (newVitalSignCOmposition.getBloodPressure() != null
+                    && !newVitalSignCOmposition.getBloodPressure().getAnyEvent().isEmpty()) {
+                sys = newVitalSignCOmposition.getBloodPressure().getAnyEvent().get(0).getSystolicMagnitude();
+
+            }
+
+            Double bmi = null;
+            if (newVitalSignCOmposition.getBodyMassIndex() != null
+                    && !newVitalSignCOmposition.getBodyMassIndex().getAnyEvent().isEmpty()) {
+                bmi = newVitalSignCOmposition.getBodyMassIndex().getAnyEvent().get(0).getBodyMassIndexMagnitude();
+            }
+
+            OffsetDateTime recordedTime = null;
+            if (newVitalSignCOmposition.getStartTimeValue() != null) {
+                recordedTime = OffsetDateTime.from(newVitalSignCOmposition.getStartTimeValue());
+            }
+
+            VitalSign newVitalSign = new VitalSign(id, temperature, sys, dia, bmi, null, null, null, null, null, recordedTime);
+            return  ResponseEntity.status(HttpStatus.CREATED)
                     .headers(respHeaders)
-                    .body(compositionService.serialise(newComposition));
+                    .body(newVitalSign);
 
         } catch (ConstraintViolationException e) {
             List<ConstraintViolation> violations = e.getConstraintViolations();
@@ -124,7 +159,7 @@ public class VitalController extends OpenEHRBaseController{
                     .map(violation -> violation.getAqlPath() + ": " + violation.getMessage())
                     .collect(Collectors.joining(", "));
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
-                    .body(message);
+                    .body(vitalSign);
         }
     }
 }

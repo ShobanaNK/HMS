@@ -5,8 +5,8 @@ import java.time.OffsetDateTime;
 public record VitalSign(
         Long Id, //compositionId
         Double temperature, // Celsius
-        Integer systolic, //mm[Hg]
-        Integer diastolic, // mm[Hg]
+        Double systolic, //mm[Hg]
+        Double diastolic, // mm[Hg]
         Double bodyMassIndex, // kg/m2
         Double height, //cm
         Double weight, //kg
