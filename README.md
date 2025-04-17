@@ -48,3 +48,11 @@ The last step pulls the required version of docker image from the registry and s
 Start by -
 
 java -jar jenkins.war --enable-future-java
+
+## Test with Authentication
+
+- Install Keycloak locally using docker.
+- configure realm.
+- configure the client service.
+- use the client code in https://github.com/ShobanaNK/hms-sample-client to generate the jwt token.
+- use the generated token in the API requests via postman/swagger.
