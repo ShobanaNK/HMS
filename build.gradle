@@ -88,6 +88,8 @@ dependencies {
 	implementation 'org.ehrbase.openehr.sdk:validation:2.21.0'
 	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.0'
 
+
+
 	//openehr sdk
 	//implementation 'org.ehrbase:ehrbase-client-sdk:1.25.0'
 	implementation 'org.ehrbase.openehr.sdk:client:2.21.0'
@@ -101,7 +103,10 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 	implementation 'io.micrometer:micrometer-registry-prometheus'
 
-
+	// API Authentication
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	testImplementation 'org.springframework.security:spring-security-test'
 }
 
 tasks.register('integrationTest', Test) {
