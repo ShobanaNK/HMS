@@ -52,7 +52,14 @@ java -jar jenkins.war --enable-future-java
 ## Test with Authentication
 
 - Install Keycloak locally using docker.
-- configure realm.
-- configure the client service.
+```
+docker run -p 8082:8080 \
+  -e KEYCLOAK_ADMIN=admin \
+  -e KEYCLOAK_ADMIN_PASSWORD=admin \
+  quay.io/keycloak/keycloak:24.0.1 start-dev
+```
+accessible via http://localhost:8082
+- configure realm (HMS).
+- configure the client service (hms-sample-client).
 - use the client code in https://github.com/ShobanaNK/hms-sample-client to generate the jwt token.
 - use the generated token in the API requests via postman/swagger.
