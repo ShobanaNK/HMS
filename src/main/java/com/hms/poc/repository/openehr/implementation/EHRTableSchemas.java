@@ -41,6 +41,8 @@ public class EHRTableSchemas {
     static Field<String> stringValueF = DSL.field("string_value", String.class);
     static Field<Boolean> booleanValueF = DSL.field("boolean_value", Boolean.class);
 
+    static Field<OffsetDateTime> deletedOnF = DSL.field("deleted_on", OffsetDateTime.class);
+
     static List<String> nonObservationElements = Arrays.asList(idCF.getName(), parentIdF.getName(), nodeIdF.getName());
 
     record ContentMap(Map<String, Object> resultMap,

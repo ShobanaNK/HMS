@@ -26,7 +26,15 @@ public class TemplateService {
     }
 
     public String create(OPERATIONALTEMPLATE operationaltemplate) {
-        return knowledgeCacheService.addOperationalTemplate(operationaltemplate);
+        String templateId = knowledgeCacheService.addOperationalTemplate(operationaltemplate);
+
+        // Parse and save the template elements
+        try {
+            TemplateDto templateDto = optParser.parse(templateId);
+        } catch (Exception ex) {
+            logger.error("Exception occurred while paring the uploaded template : {}", templateId);
+        }
+        return templateId;
     }
 
     public String findOperationalTemplate(String templateId)
