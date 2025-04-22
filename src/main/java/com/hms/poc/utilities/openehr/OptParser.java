@@ -10,7 +10,6 @@ import com.hms.poc.service.openehr.KnowledgeCacheService;
 import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplate;
 import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplateInput;
 import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplateNode;
-import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplateValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -82,24 +81,21 @@ public class OptParser {
                 if(!valueElement.getInputs().isEmpty()) {
                     //String minMaxString = String.format("[%d..%d]",valueElement.getMin(), valueElement.getMax());
                     String archetypeId = valueElement.getNodeId();
-                    element = new TemplateElement(path,
-                            //valueElement.getInContext(),
-                            //valueElement.getRmType(),
+                    element = new TemplateElement(null, null,
+                            path,
                             valueElement.getName(),
                             parentNodeId + "/" + archetypeId,
-                            //valueElement.getMin(),
-                            //valueElement.getMax(),
                             new ArrayList<TemplateInput>()
                     );
-
-
                     for (WebTemplateInput input : valueElement.getInputs()) {
-                        WebTemplateValidation webTemplateValidation = input.getValidation();
-                        element.addInput(new TemplateInput(input.getSuffix(),
+                        ObjectMapper mapper = new ObjectMapper();
+                        String webTemplateValidation = mapper.writeValueAsString(input.getValidation());
+                        String list = mapper.writeValueAsString(input.getList());
+                        element.addInput(new TemplateInput(null, null, input.getSuffix(),
                                 input.getType(),
                                 input.getDefaultValue(),
-                                input.getValidation(),
-                                input.getList()));
+                                webTemplateValidation,
+                                list));
                     }
 
                     templateDto.addElement(element);

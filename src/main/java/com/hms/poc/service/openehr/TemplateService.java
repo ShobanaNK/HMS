@@ -1,6 +1,7 @@
 package com.hms.poc.service.openehr;
 
 import com.hms.poc.model.dto.TemplateDto;
+import com.hms.poc.repository.openehr.TemplateRepository;
 import com.hms.poc.utilities.Exceptions.HMSEntityNotFoundException;
 import com.hms.poc.utilities.Exceptions.InternalServerException;
 import com.hms.poc.utilities.openehr.OptParser;
@@ -19,18 +20,23 @@ public class TemplateService {
     private final KnowledgeCacheService knowledgeCacheService;
     private final OptParser optParser;
     private final Logger logger = LoggerFactory.getLogger(TemplateService.class);
+    private final TemplateRepository templateRepository;
 
-    public TemplateService(KnowledgeCacheService knowledgeCacheService, OptParser optParser){
+    public TemplateService(KnowledgeCacheService knowledgeCacheService, OptParser optParser, TemplateRepository templateRepository){
         this.knowledgeCacheService = knowledgeCacheService;
         this.optParser = optParser;
+        this.templateRepository = templateRepository;
     }
 
     public String create(OPERATIONALTEMPLATE operationaltemplate) {
         String templateId = knowledgeCacheService.addOperationalTemplate(operationaltemplate);
 
         // Parse and save the template elements
+        // To Do - this can be sent to a queue and parsed by workers
+        // or use virtual thread and span to run as a separate thread with a push notification.
         try {
             TemplateDto templateDto = optParser.parse(templateId);
+            templateRepository.saveTemplateElements(templateDto);
         } catch (Exception ex) {
             logger.error("Exception occurred while paring the uploaded template : {}", templateId);
         }

@@ -102,10 +102,21 @@ DROP TABLE IF EXISTS ehr.archetypes;
 CREATE TABLE ehr.archetypes (
     id serial PRIMARY KEY,
     name varchar(50) NOT NULL,
-    archetypeId TEXT NOT NULL,
-    inputs JSONB NOT NULL,
+    archetype_id TEXT NOT NULL,
+    --inputs JSONB NOT NULL,
     active BOOLEAN NOT NULL
 );
+
+DROP TABLE IF EXISTS ehr.archetype_inputs;
+ CREATE TABLE ehr.archetype_inputs (
+     id serial PRIMARY KEY,
+     archetype_identifier BIGINT NOT NULL REFERENCES ehr.archetypes(id) ON DELETE CASCADE,
+     suffix varchar(50) NOT NULL,
+     type varchar(50) NOT NULL,
+     default_value TEXT,
+     validation JSONB,
+     list JSONB
+ );
 
 
 DROP TABLE IF EXISTS ehr.template_store;
@@ -123,10 +134,12 @@ create table ehr.template_store
 DROP TABLE IF EXISTS ehr.template_element;
 CREATE TABLE ehr.template_element (
     id serial PRIMARY KEY,
-    template_id BIGINT NOT NULL REFERENCES ehr.template_store(id) ON DELETE CASCADE,
+    template_identifier BIGINT NOT NULL REFERENCES ehr.template_store(id) ON DELETE CASCADE,
     path TEXT NOT NULL,
-    archetype_id BIGINT NOT NULL REFERENCES ehr.archetypes(id)
+    archetype_identifier BIGINT NOT NULL REFERENCES ehr.archetypes(id)
 );
+
+
 
 DROP TABLE IF EXISTS ehr.patient_ehr;
 create table ehr.patient_ehr
