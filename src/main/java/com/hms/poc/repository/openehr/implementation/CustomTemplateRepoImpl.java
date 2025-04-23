@@ -14,11 +14,15 @@ import org.jooq.impl.DSL;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Repository;
 
+import java.util.HashMap;
 import java.util.Optional;
 
 import static com.hms.poc.repository.openehr.implementation.EHRTableSchemas.*;
+import static com.hms.poc.utilities.constants.CacheConstants.ARCHETTYPES;
 
 @Repository
 public class CustomTemplateRepoImpl implements CustomTemplateRepo {
@@ -119,5 +123,35 @@ public class CustomTemplateRepoImpl implements CustomTemplateRepo {
             return false;
         }
         return true;
+    }
+
+    /**
+     * Returns all the active archetypes.
+     * @return
+     */
+    @Override
+    @Cacheable(ARCHETTYPES)
+    public HashMap<String, Long> getAppArchetypes() {
+        return fetchArchetypes();
+    }
+
+    @Override
+    @CachePut(ARCHETTYPES)
+    public HashMap<String, Long> fetchArchetypes() {
+        HashMap<String, Long> resultMap = new HashMap<>();
+        logger.debug("Loading the archetypes....");
+        // Assuming your generated JOOQ table class is called Ehr.ARACHETYPES
+        // and it's in the `ehr` schema
+        var records = dsl.select(archetypeIdF, idF)
+                .from(archetypesTable)
+                .where(activeF.eq(true))
+                .fetch();
+
+        records.forEach(record -> resultMap.put(
+                record.get(archetypeIdF),
+                record.get(idF)
+        ));
+
+        return resultMap;
     }
 }

@@ -174,12 +174,13 @@ CREATE TABLE ehr.composition_contents (
     time TIMESTAMPTZ                  -- Observation event time
 );
 
-
+-- more suitable name would be the composition_element
+--  as we are capturing the required children elements from the observations in this table.
 DROP TABLE IF EXISTS ehr.composition_observation;
 CREATE TABLE ehr.composition_observation (
     id serial PRIMARY KEY,
     content_id BIGINT NOT NULL REFERENCES ehr.composition_contents(id) ON DELETE CASCADE,
-    archetype_id TEXT NOT NULL,      -- -- to do -- make this to references if possible e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1"
+    archetype_identifier BIGINT NOT NULL REFERENCES ehr.archetypes(id),      -- -- to do -- make this to references if possible e.g., "openEHR-EHR-OBSERVATION.blood_pressure.v1"
     magnitude DOUBLE PRECISION,      -- Numeric value (e.g., BP, HR, Temp)
     unit TEXT,                       -- Unit (e.g., mmHg, bpm, °C, kg)
     numerator DOUBLE PRECISION,

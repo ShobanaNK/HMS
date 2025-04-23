@@ -37,6 +37,7 @@ public class TemplateService {
         try {
             TemplateDto templateDto = optParser.parse(templateId);
             templateRepository.saveTemplateElements(templateDto);
+            fetchArchetypes(); // reloads the archetypes in cache
         } catch (Exception ex) {
             logger.error("Exception occurred while paring the uploaded template : {}", templateId);
         }
@@ -71,5 +72,13 @@ public class TemplateService {
         } catch (Exception e) {
             throw new InternalServerException("Could not generate web template.");
         }
+    }
+
+    /**
+     * Force populates the archetypes cache.
+     * @return
+     */
+    public void fetchArchetypes() {
+        templateRepository.fetchArchetypes();
     }
 }
