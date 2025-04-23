@@ -1,14 +1,17 @@
 package com.hms.poc.model;
 
+import org.springframework.data.relational.core.mapping.Table;
+import org.springframework.data.annotation.Id;
 import java.util.List;
 
+@Table(schema = "ehr")
 public record TemplateElement(
+        @Id
+        Long Id,
+        Long templateIdentifier,
         String path,
-        //Boolean inContext,
-        //String rmtype,
         String name,
-        //Integer mincount,
-        //Integer maxcount,
+        String archetypeId,
         List<TemplateInput> inputs
 ) {
     public void addInput(TemplateInput templateInput) {

@@ -2,7 +2,9 @@ package com.hms.poc.model.ehr.vitalsignscomposition.definition;
 
 import com.nedap.archie.rm.archetyped.FeederAudit;
 import com.nedap.archie.rm.datastructures.ItemTree;
+import com.nedap.archie.rm.support.identification.ObjectVersionId;
 import org.ehrbase.openehr.sdk.generator.commons.annotations.Entity;
+import org.ehrbase.openehr.sdk.generator.commons.annotations.Id;
 import org.ehrbase.openehr.sdk.generator.commons.annotations.OptionFor;
 import org.ehrbase.openehr.sdk.generator.commons.annotations.Path;
 import org.ehrbase.openehr.sdk.generator.commons.interfaces.PointEventEntity;
@@ -19,7 +21,11 @@ import java.time.temporal.TemporalAccessor;
 )
 @OptionFor("POINT_EVENT")
 public class BodyMassIndexAnyEventPointEvent implements PointEventEntity, BodyMassIndexAnyEventChoice {
-  /**
+
+    @Id
+    private ObjectVersionId versionUid;
+
+    /**
    * Path: vital_signs2/Body mass index/Any event/Body mass index
    * Description: Index describing ratio of weight to height.
    */
@@ -106,4 +112,12 @@ public class BodyMassIndexAnyEventPointEvent implements PointEventEntity, BodyMa
   public TemporalAccessor getTimeValue() {
      return this.timeValue ;
   }
+
+    public ObjectVersionId getVersionUid() {
+        return this.versionUid ;
+    }
+
+    public void setVersionUid(ObjectVersionId versionUid) {
+        this.versionUid = versionUid;
+    }
 }

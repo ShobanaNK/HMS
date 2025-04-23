@@ -10,7 +10,6 @@ import com.hms.poc.service.openehr.KnowledgeCacheService;
 import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplate;
 import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplateInput;
 import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplateNode;
-import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplateValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -40,7 +39,7 @@ public class OptParser {
             WebTemplateNode rootNode = webTemplate.getTree();
 
             TemplateDto templateDto = new TemplateDto(templateId, new ArrayList<TemplateElement>());
-            parseRecursively(rootNode, "", templateDto);
+            parseRecursively(rootNode, "", "", templateDto);
 
             ObjectMapper objectMapper = new ObjectMapper();
             parsedJson = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(templateDto);
@@ -56,7 +55,7 @@ public class OptParser {
         return null;
     }
 
-    private void parseRecursively(WebTemplateNode node, String parentPath, TemplateDto templateDto) throws JsonProcessingException {
+    private void parseRecursively(WebTemplateNode node, String parentPath, String parentNodeId, TemplateDto templateDto) throws JsonProcessingException {
         String path = parentPath;
 
         // Do not store the in context elements as they will be handled separately and may not need input from form.
@@ -69,6 +68,10 @@ public class OptParser {
             path = path + "/" + node.getId() + minMaxString;
         }
 
+        if (node.getRmType().equals("OBSERVATION") || node.getRmType().equals("INSTRUCTION")) {
+            parentNodeId = node.getNodeId();
+        }
+
         if (node.getRmType().equals("ELEMENT")) {
 
             TemplateElement element;
@@ -77,23 +80,22 @@ public class OptParser {
             if (valueElement != null) {
                 if(!valueElement.getInputs().isEmpty()) {
                     //String minMaxString = String.format("[%d..%d]",valueElement.getMin(), valueElement.getMax());
-                    element = new TemplateElement(path,
-                            //valueElement.getInContext(),
-                            //valueElement.getRmType(),
+                    String archetypeId = valueElement.getNodeId();
+                    element = new TemplateElement(null, null,
+                            path,
                             valueElement.getName(),
-                            //valueElement.getMin(),
-                            //valueElement.getMax(),
+                            parentNodeId + "/" + archetypeId,
                             new ArrayList<TemplateInput>()
                     );
-
-
                     for (WebTemplateInput input : valueElement.getInputs()) {
-                        WebTemplateValidation webTemplateValidation = input.getValidation();
-                        element.addInput(new TemplateInput(input.getSuffix(),
+                        ObjectMapper mapper = new ObjectMapper();
+                        String webTemplateValidation = mapper.writeValueAsString(input.getValidation());
+                        String list = mapper.writeValueAsString(input.getList());
+                        element.addInput(new TemplateInput(null, null, input.getSuffix(),
                                 input.getType(),
                                 input.getDefaultValue(),
-                                input.getValidation(),
-                                input.getList()));
+                                webTemplateValidation,
+                                list));
                     }
 
                     templateDto.addElement(element);
@@ -104,7 +106,7 @@ public class OptParser {
 
         List<WebTemplateNode> children = node.getChildren();
         for (WebTemplateNode childNode : children) {
-            parseRecursively(childNode, path, templateDto);
+            parseRecursively(childNode, path, parentNodeId, templateDto);
         }
     }
 }

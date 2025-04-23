@@ -2,13 +2,17 @@ package com.hms.poc;
 
 import com.hms.poc.model.entity.Patient;
 import com.hms.poc.repository.PatientDBRepository;
+import com.hms.poc.service.openehr.TemplateService;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.info.Info;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 
 import java.sql.Date;
@@ -22,7 +26,9 @@ import java.time.format.DateTimeFormatter;
 		))
 @SpringBootApplication
 @ConfigurationPropertiesScan
+@EnableCaching
 public class PocApplication {
+	Logger logger = LoggerFactory.getLogger(PocApplication.class);
 
 	public static void main(String[] args) {
 		SpringApplication.run(PocApplication.class, args);
@@ -38,14 +44,22 @@ public class PocApplication {
 	@ConditionalOnProperty(name = "app.init.db", havingValue = "true")
 	public CommandLineRunner init_db(PatientDBRepository patientDBRepository) {
 		return args -> {
-			System.out.println("Conditional CommandLineRunner running!- db initi");
+			logger.debug("Conditional CommandLineRunner running!- db initi");
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd");
 			Date dob = Date.valueOf(LocalDate.parse("1990/10/14", formatter));
 			patientDBRepository.save(
 					new Patient(null,"Patient 1", dob, "Male", "", "Chennai", "123234567898", null, "1234567891", null, "Emergency Contact", "Father", "9087654321", null, "TEST_CREATOR_SAMPLE", null,"TEST_CREATOR_SAMPLE", null,null, null)
 			);
-			System.out.println("inserted test data successfully");
+			logger.debug("inserted test data successfully");
 		};
 	}
 
+	@Bean
+	public CommandLineRunner prePopulate(TemplateService templateService) {
+		//Prepopulate the active archetypes
+		return args -> {
+			logger.debug("Pre-populating constant data");
+			templateService.fetchArchetypes();
+		};
+	}
 }

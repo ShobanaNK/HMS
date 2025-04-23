@@ -9,6 +9,7 @@ import org.openehr.schemas.v1.OPERATIONALTEMPLATE;
 import org.openehr.schemas.v1.TemplateDocument;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -56,13 +57,16 @@ public class KnowledgeCacheService {
     }
 
 
-    public OPERATIONALTEMPLATE retrieveOperationalTemplate(String key) {
-        log.debug("retrieveOperationalTemplate({})", key);
+    @Cacheable(cacheNames = "OpTemplates", key = "#templateId")
+    public OPERATIONALTEMPLATE retrieveOperationalTemplate(String templateId) {
+        log.debug("retrieveOperationalTemplate({})", templateId);
 
-        return templateStorageService.readTemplate(key);
+        return templateStorageService.readTemplate(templateId);
     }
 
+    @Cacheable(cacheNames = "WebTemplates", key = "#templateId")
     public WebTemplate getWebTemplate(String templateId) {
+        log.debug("getWebTemplate({})", templateId);
         return retrieveWebTemplate(templateId);
     }
 
