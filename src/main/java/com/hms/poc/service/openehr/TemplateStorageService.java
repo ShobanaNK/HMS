@@ -16,7 +16,6 @@ import javax.xml.namespace.QName;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 @Service
@@ -41,6 +40,7 @@ public class TemplateStorageService {
      */
     public String storeTemplate(OPERATIONALTEMPLATE operationaltemplate) {
         String templateId = operationaltemplate.getTemplateId().getValue();
+        String archetypeId = operationaltemplate.getDefinition().getArchetypeId().getValue();
         if (templateRepository.findByTemplateId(templateId).isPresent()) {
             throw new InternalServerException(String.format("Template with template Id %s already exists", templateId));
         } else {
@@ -57,7 +57,7 @@ public class TemplateStorageService {
             }
             TemplateStore templateStore = new TemplateStore(
                     templateId,
-                    content
+                    archetypeId
             );
 
             TemplateStore templateStoreSaved = templateRepository.save(templateStore);
@@ -67,21 +67,20 @@ public class TemplateStorageService {
 
     public OPERATIONALTEMPLATE readTemplate(String templateId) {
         Optional<TemplateStore> templateStoreOptional= templateRepository.findByTemplateId(templateId);
-        return templateStoreOptional.map(templateStore -> buildOperationalTemplate(templateStore.content(), templateStore.templateId())).orElse(null);
+        if (templateStoreOptional.isEmpty()) {
+            logger.error("Unknown templateid {}", templateId);
+            throw new InternalServerException(String.format("Unknown template %s", templateId));
+        }
+        return templateStoreOptional.map(templateStore -> buildOperationalTemplate(templateStore.templateId())).orElse(null);
     }
 
-    private OPERATIONALTEMPLATE buildOperationalTemplate(String content, String templateId) {
-        byte[] contentbytes;
-        if(content != null) {
-            contentbytes = content.getBytes(StandardCharsets.UTF_8);
-        } else {
-            contentbytes = fileStorageService.readTemplate(templateId);
-        }
+    private OPERATIONALTEMPLATE buildOperationalTemplate(String templateId) {
+        byte[] contentbytes = fileStorageService.readTemplate(templateId);
         InputStream inputStream = new ByteArrayInputStream(contentbytes);
 
         org.openehr.schemas.v1.TemplateDocument document;
         try {
-            document = (org.openehr.schemas.v1.TemplateDocument) org.openehr.schemas.v1.TemplateDocument.Factory.parse(inputStream);
+            document = org.openehr.schemas.v1.TemplateDocument.Factory.parse(inputStream);
         } catch (XmlException | IOException e) {
             throw new InternalServerException(e.getMessage());
         }

@@ -10,14 +10,14 @@ public record TemplateStore (
         @Id
         Long id,
         String templateId,
-        String content,
+        String archetypeId,
         OffsetDateTime createdOn,
         String createdBy,
         OffsetDateTime deletedOn,
         String deletedBy
 )
 {
-    public TemplateStore(String templateId, String content) {
-        this(null, templateId, content, OffsetDateTime.now(), "TEST_CREATOR", null, null);
+    public TemplateStore(String templateId, String archetypeId) {
+        this(null, templateId, archetypeId, OffsetDateTime.now(), "TEST_CREATOR", null, null);
     }
 }
