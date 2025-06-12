@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -34,5 +35,20 @@ public class EHRController extends OpenEHRBaseController{
         List<PatientEhr> ehrList =ehrService.getPatientEhrs(patientId);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ehrList);
+    }
+
+    @GetMapping("/getobservation")
+    public ResponseEntity<List<String>> getObservation(@RequestParam Long archetypeID,
+                                                       @PathVariable Long patientId) {
+        logger.info(String.format("Retrieving observation vales for patient id %d and archetype id %d", patientId, archetypeID));
+
+        List<String> data = new ArrayList<>();
+        data.add("20");
+        data.add("35");
+        data.add("60");
+
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(data);
     }
 }
