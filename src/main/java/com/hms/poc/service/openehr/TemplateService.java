@@ -13,6 +13,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import javax.xml.namespace.QName;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class TemplateService {
@@ -78,7 +80,14 @@ public class TemplateService {
      * Force populates the archetypes cache.
      * @return
      */
-    public void fetchArchetypes() {
-        templateRepository.fetchArchetypes();
+    public Map fetchArchetypes() {
+
+        Map archetypes = templateRepository.fetchArchetypes();
+        if (archetypes.isEmpty()) {
+            Map<String, Long> sampleArchetypes = new HashMap();
+            sampleArchetypes.put("Body mass index", 4L);
+            return  sampleArchetypes;
+        }
+        return archetypes;
     }
 }

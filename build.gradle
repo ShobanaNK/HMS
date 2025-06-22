@@ -9,6 +9,7 @@ group = 'com.hms'
 version = '0.0.1-SNAPSHOT'
 
 ext {
+	set('springAiVersion', "1.0.0")
 	appProfile = project.hasProperty('profile') ? project.getProperty('profile') : 'test'
 }
 
@@ -107,6 +108,16 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 	testImplementation 'org.springframework.security:spring-security-test'
+
+	// Spring AI
+	implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+	implementation 'org.springframework.ai:spring-ai-starter-mcp-server'
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
+	}
 }
 
 tasks.register('integrationTest', Test) {

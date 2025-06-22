@@ -41,12 +41,7 @@ public class EHRController extends OpenEHRBaseController{
                                                        @PathVariable Long patientId) {
         logger.info(String.format("Retrieving observation vales for patient id %d and archetype id %d", patientId, archetypeID));
 
-        Map data = new HashMap();
-        data.put("01/20/2024", "20");
-        data.put("06/20/2024", "35");
-        data.put("12/20/2024", "50");
-
-
+        Map data = ehrService.getObservation(patientId, archetypeID);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(data);
     }

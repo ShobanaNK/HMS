@@ -8,7 +8,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class EHRService {
@@ -36,5 +38,14 @@ public class EHRService {
     public Long createEHR(Long patientId) {
         if(!patientService.isActivePatient(patientId)) throw new HMSEntityNotFoundException(String.format("Patient - %d does not exist or inactive.", patientId));
         return ehrRepository.save(new PatientEhr(null,patientId)).id();
+    }
+
+    public Map getObservation(Long patientId, Long archetypeId) {
+        Map data = new HashMap();
+        data.put("01/20/2024", "20");
+        data.put("06/20/2024", "35");
+        data.put("12/20/2024", "50");
+
+        return data;
     }
 }

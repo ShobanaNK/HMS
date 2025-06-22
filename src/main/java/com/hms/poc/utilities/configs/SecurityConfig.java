@@ -27,6 +27,8 @@ public class SecurityConfig {
 
         )*/
         http.authorizeHttpRequests(authz -> authz.anyRequest().permitAll());
+        http.csrf(csrf -> csrf.disable());
+
         return http.build();
     }
 }
