@@ -1,5 +1,6 @@
-package com.hms.poc.mcp;
+package com.hms.poc.ai;
 
+import com.hms.poc.ai.tools.EHRTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.context.annotation.Bean;
@@ -10,10 +11,10 @@ public class Config {
 
 
     @Bean
-    ChatClient chatClient(ChatModel chatModel) {//, SyncMcpToolCallbackProvider toolCallbackProvider) {
+    ChatClient chatClient(ChatModel chatModel, EHRTools ehrTools) {//, SyncMcpToolCallbackProvider toolCallbackProvider) {
         return ChatClient
                 .builder(chatModel)
-                //.defaultTools(toolCallbackProvider.getToolCallbacks())
+                .defaultTools(ehrTools)
                 .build();
     }
 }

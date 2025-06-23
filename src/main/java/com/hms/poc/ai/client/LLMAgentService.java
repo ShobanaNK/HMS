@@ -1,4 +1,4 @@
-package com.hms.poc.mcp.client;
+package com.hms.poc.ai.client;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

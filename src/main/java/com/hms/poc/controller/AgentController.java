@@ -1,7 +1,7 @@
 package com.hms.poc.controller;
 
 import com.hms.poc.controller.common.HMSController;
-import com.hms.poc.mcp.client.LLMAgentService;
+import com.hms.poc.ai.client.LLMAgentService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
