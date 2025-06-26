@@ -1,11 +1,14 @@
 package com.hms.poc.ai.client;
 
+import com.hms.poc.ai.tools.EHRTools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.SystemMessage;
+import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.template.TemplateRenderer;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
@@ -18,14 +21,17 @@ public class EHRAgentService {
 
     private final  ChatClient ehrChatClient;
     private final ChatMemory ehrChatMemory;
-    private final PromptTemplate systemPromptTemplate;
+    private final EHRTools ehrTools;
+    private final TemplateRenderer templateRenderer;
 
     public EHRAgentService(@Qualifier("ehrChatClient") ChatClient ehrChatClient,
-                           @Qualifier("ehrSystemPromptTemplate") PromptTemplate systemPromptTemplate,
-                           ChatMemory chatMemory) {
+                           ChatMemory chatMemory,
+                           EHRTools ehrTools,
+                           TemplateRenderer templateRenderer) {
         this.ehrChatClient = ehrChatClient;
         this.ehrChatMemory = chatMemory;
-        this.systemPromptTemplate = systemPromptTemplate;
+        this.ehrTools = ehrTools;
+        this.templateRenderer = templateRenderer;
     }
 
 
@@ -52,7 +58,7 @@ public class EHRAgentService {
     }
 
     private void ensureSystemPromptInMemory(String conversationId) {
-        logger.info(ehrChatMemory.get(conversationId).toString());
+        logger.debug(ehrChatMemory.get(conversationId).toString());
         if (ehrChatMemory.get(conversationId).isEmpty()) {
             SystemMessage systemPrompt = new SystemMessage(getEHRSystemPrompt());
             logger.info("Included system memory");
@@ -61,10 +67,20 @@ public class EHRAgentService {
     }
 
     private String getEHRSystemPrompt() {
-        String systemPrompt = systemPromptTemplate.create().getContents();
+        //String systemPrompt = systemPromptTemplate.create(ehrTools.getArchetypeResourse()).getContents();
 
-        logger.info(systemPrompt);
-        return systemPrompt;
+        PromptTemplate systemPromptTemplate = PromptTemplate.builder()
+                .template("ehragent-system-prompt.jte")         // just the file name
+                .renderer(templateRenderer)
+                .build();
+
+        Map<String,Object> templateInputs = Map.of("archetypes", ehrTools.getArchetypeResource());
+        logger.debug(templateInputs.toString());
+        Prompt prompt = systemPromptTemplate.create(templateInputs);
+        String content = prompt.getContents();  // works if JTE was picked up correctly
+
+        logger.debug(content);
+        return content;
     }
 }
 

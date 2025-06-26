@@ -86,6 +86,7 @@ public class TemplateService {
         if (archetypes.isEmpty()) {
             Map<String, Long> sampleArchetypes = new HashMap();
             sampleArchetypes.put("Body mass index", 4L);
+            sampleArchetypes.put("weight", 3L);
             return  sampleArchetypes;
         }
         return archetypes;
