@@ -16,10 +16,10 @@ public class AIUtils {
                                          String conversationId,
                                          String toolCallId,
                                          String toolName,
-                                         String jsonResult,
+                                         String toolResult,
                                          Message msg) {
         ToolResponseMessage toolMsg = new ToolResponseMessage(
-                List.of(new ToolResponseMessage.ToolResponse(toolCallId, toolName, jsonResult))
+                List.of(new ToolResponseMessage.ToolResponse(toolCallId, toolName, toolResult))
         );
         chatMemory.add(conversationId, msg);
         chatMemory.add(conversationId, toolMsg);

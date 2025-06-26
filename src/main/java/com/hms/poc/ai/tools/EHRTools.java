@@ -33,13 +33,14 @@ public class EHRTools{
     }
 
     @Tool(description = "Get all archetypes available in the system as a key value pair with key denoting the health record and value the archetype id corresponding to the health record.")
-    public Map getArchetypes(ToolContext toolContext) {
+    public String getArchetypes(ToolContext toolContext) {
         logger.info("Checking for archetypes in toolCall...");
 
         logger.info(toolContext.getToolCallHistory().toString());
         AssistantMessage msg = (AssistantMessage) toolContext.getToolCallHistory().getLast();
 
         Map archetypes;
+        StringBuilder response;
         try {
             archetypes = getArchetypes();
             ObjectMapper mapper = new ObjectMapper();
@@ -49,12 +50,26 @@ public class EHRTools{
                                     '-' + toolContext.getContext().get("patientId");
             logger.info("Persisting tool call....");
             logger.info(msg.getMetadata().toString());
-            AIUtils.persistToolResult(chatMemory, conversationId, (String) msg.getToolCalls().get(0).id(), "getArchetypes", jsonArchetypes, msg);
+
+            response = new StringBuilder("Here are the health record information available in the system along with their unique identifier archetypeId. " +
+                    "They are listed as comma separated strings of key value pairs with key the health record name and value the unique identifier 'archetypeId' representing the health record. " +
+                    "i.e healthInfo-1-name:healthInfo-1-value,healthInfo-2-name:healthInfo-2-value. " +
+                    "The following comma separated string are the actual data and any health information outside this are not available with the system.");
+
+            for( Object entryObj : archetypes.entrySet()) {
+                Map.Entry<String, Long> entry = (Map.Entry<String, Long>) entryObj;
+                String key = (String) entry.getKey();
+                Long value = (Long) entry.getValue();
+                response.append(String.format("%s:%d,", key, value));
+            };
+
+            response.replace(response.length()-1, response.length(), ".");
+            AIUtils.persistToolResult(chatMemory, conversationId, (String) msg.getToolCalls().get(0).id(), "getArchetypes", response.toString(), msg);
         } catch (Exception e) {
             logger.error(e.toString());
             throw new RuntimeException(e.getMessage());
         }
-        return archetypes;
+        return response.toString();
     }
 
     @Cacheable("archetypes")
