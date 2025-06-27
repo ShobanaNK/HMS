@@ -1,5 +1,6 @@
 package com.hms.poc.ai.tools;
 
+import com.hms.poc.model.entity.EHRObservation;
 import com.hms.poc.service.openehr.EHRService;
 import com.hms.poc.service.openehr.TemplateService;
 import org.slf4j.Logger;
@@ -8,7 +9,6 @@ import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -56,16 +56,17 @@ public class EHRTools{
         return archetypes;
     }
 
-    @Cacheable("archetypeResource")
     public Map getArchetypeResource() {
         logger.info("getting available archetypes");
-        return templateService.fetchArchetypes();
+        return templateService.getArchetypes();
     }
 
     @Tool(description = "Given the patient id and the archetype id, returns a Map of observation values for the archetype for the patient. The key is the date of the observation in MM/dd/yyyy format and the value is the observation value.")
-    public Map getObservationValues(ToolContext toolContext,
-                                    @ToolParam(description = "archetypeId. Id of the requested health record.") Long archetypeId) {
+    public EHRObservation getObservationValues(ToolContext toolContext,
+                                               @ToolParam(description = "archetypeId. Id of the requested health record.") Long archetypeId) {
         logger.info(String.format("getting observations for patient %d and archetype %d", (Long) toolContext.getContext().get("patientId"), archetypeId));
-        return ehrService.getObservation((Long) toolContext.getContext().get("patientId"), archetypeId);
+        return ehrService.getObservation(archetypeId,
+                (Long) toolContext.getContext().get("patientId"),
+                (Long) toolContext.getContext().get("ehrId"));
     }
 }

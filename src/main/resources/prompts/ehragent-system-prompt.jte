@@ -20,7 +20,7 @@ Remember to always follow the below steps and do not skip any of the below instr
 archetype-id-list (Health Info Name: archetypeId,):
 
 @for(Entry<String, Long> entry: (Set<Entry<String, Long>>)archetypes.entrySet())
-"${entry.getKey()}": "${entry.getValue()}",
+"${entry.getValue()}": "${entry.getKey()}",
 @endfor
 
 

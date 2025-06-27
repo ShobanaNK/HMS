@@ -10,10 +10,11 @@ import org.ehrbase.openehr.sdk.webtemplate.model.WebTemplate;
 import org.openehr.schemas.v1.OPERATIONALTEMPLATE;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import javax.xml.namespace.QName;
-import java.util.HashMap;
 import java.util.Map;
 
 @Service
@@ -23,6 +24,9 @@ public class TemplateService {
     private final OptParser optParser;
     private final Logger logger = LoggerFactory.getLogger(TemplateService.class);
     private final TemplateRepository templateRepository;
+
+    @Autowired
+    private Environment environment;
 
     public TemplateService(KnowledgeCacheService knowledgeCacheService, OptParser optParser, TemplateRepository templateRepository){
         this.knowledgeCacheService = knowledgeCacheService;
@@ -37,9 +41,22 @@ public class TemplateService {
         // To Do - this can be sent to a queue and parsed by workers
         // or use virtual thread and span to run as a separate thread with a push notification.
         try {
+            logger.debug("before templa pares archetyeps");
+            logger.debug(getArchetypes().toString());
+            logger.debug(templateRepository.getArchetypesMapping().toString());
+
             TemplateDto templateDto = optParser.parse(templateId);
             templateRepository.saveTemplateElements(templateDto);
-            fetchArchetypes(); // reloads the archetypes in cache
+            populateCaches();
+
+            logger.debug("after templa pares archetyeps");
+            logger.debug(getArchetypes().toString());
+            logger.debug(templateRepository.getArchetypesMapping().toString());
+
+            logger.debug("call again after templa pares archetyeps");
+            logger.debug(getArchetypes().toString());
+            logger.debug(templateRepository.getArchetypesMapping().toString());
+
         } catch (Exception ex) {
             logger.error("Exception occurred while paring the uploaded template : {}", templateId);
         }
@@ -76,19 +93,14 @@ public class TemplateService {
         }
     }
 
-    /**
-     * Force populates the archetypes cache.
-     * @return
-     */
-    public Map fetchArchetypes() {
-
-        Map archetypes = templateRepository.fetchArchetypes();
-        if (archetypes.isEmpty()) {
-            Map<String, Long> sampleArchetypes = new HashMap();
-            sampleArchetypes.put("Body mass index", 4L);
-            sampleArchetypes.put("weight", 3L);
-            return  sampleArchetypes;
-        }
-        return archetypes;
+    public Map<Long, String> getArchetypes() {
+        return templateRepository.getArchetypes();
     }
+
+    public void populateCaches() {
+        templateRepository.fetchArchetypes();
+        templateRepository.fetchArchetypesMapping();
+    }
+
+
 }

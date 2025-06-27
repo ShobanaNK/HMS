@@ -89,7 +89,9 @@ dependencies {
 	implementation 'org.ehrbase.openehr.sdk:validation:2.21.0'
 	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.0'
 
-
+	implementation 'org.springframework.boot:spring-boot-starter-cache'   // version comes from BOM
+	implementation 'org.springframework:spring-context'
+	implementation 'org.springframework:spring-context-support'
 
 	//openehr sdk
 	//implementation 'org.ehrbase:ehrbase-client-sdk:1.25.0'

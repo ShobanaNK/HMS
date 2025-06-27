@@ -1,5 +1,6 @@
 package com.hms.poc.controller.ehr;
 
+import com.hms.poc.model.entity.EHRObservation;
 import com.hms.poc.model.entity.PatientEhr;
 import com.hms.poc.service.openehr.EHRService;
 import org.slf4j.Logger;
@@ -37,11 +38,11 @@ public class EHRController extends OpenEHRBaseController{
     }
 
     @GetMapping("/getobservation")
-    public ResponseEntity<Map> getObservation(@RequestParam Long archetypeID,
-                                                       @PathVariable Long patientId) {
+    public ResponseEntity<EHRObservation> getObservation(@RequestParam Long archetypeID,
+                                                         @PathVariable Long patientId) {
         logger.info(String.format("Retrieving observation vales for patient id %d and archetype id %d", patientId, archetypeID));
 
-        Map data = ehrService.getObservation(patientId, archetypeID);
+        EHRObservation data = ehrService.getObservation(archetypeID, patientId, null);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(data);
     }
