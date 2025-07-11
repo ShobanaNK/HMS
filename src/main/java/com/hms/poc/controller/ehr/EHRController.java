@@ -1,5 +1,6 @@
 package com.hms.poc.controller.ehr;
 
+import com.hms.poc.model.entity.EHRObservation;
 import com.hms.poc.model.entity.PatientEhr;
 import com.hms.poc.service.openehr.EHRService;
 import org.slf4j.Logger;
@@ -9,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.util.*;
 
 @Controller
 @RequestMapping("/patient/{patientId}/ehr")
@@ -34,5 +35,15 @@ public class EHRController extends OpenEHRBaseController{
         List<PatientEhr> ehrList =ehrService.getPatientEhrs(patientId);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ehrList);
+    }
+
+    @GetMapping("/getobservation")
+    public ResponseEntity<EHRObservation> getObservation(@RequestParam Long archetypeID,
+                                                         @PathVariable Long patientId) {
+        logger.info(String.format("Retrieving observation vales for patient id %d and archetype id %d", patientId, archetypeID));
+
+        EHRObservation data = ehrService.getObservation(archetypeID, patientId, null);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(data);
     }
 }

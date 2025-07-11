@@ -59,7 +59,9 @@ public class PocApplication {
 		//Prepopulate the active archetypes
 		return args -> {
 			logger.debug("Pre-populating constant data");
-			templateService.fetchArchetypes();
+			templateService.populateCaches();
+			logger.debug("after pre populate");
+			logger.debug(templateService.getArchetypes().toString());
 		};
 	}
 }

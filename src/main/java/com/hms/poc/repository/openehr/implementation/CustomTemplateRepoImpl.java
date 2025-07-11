@@ -16,13 +16,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Repository;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import static com.hms.poc.repository.openehr.implementation.EHRTableSchemas.*;
 import static com.hms.poc.utilities.constants.CacheConstants.ARCHETTYPES;
+import static com.hms.poc.utilities.constants.CacheConstants.ARCHETTYPES_MAPPINGS;
 
 @Repository
 public class CustomTemplateRepoImpl implements CustomTemplateRepo {
@@ -33,6 +37,9 @@ public class CustomTemplateRepoImpl implements CustomTemplateRepo {
     public CustomTemplateRepoImpl(DSLContext dsl) {
         this.dsl = dsl;
     }
+
+    @Autowired
+    private Environment environment;
 
     @Override
     public Optional<TemplateStore> findByTemplateId(String templateId) {
@@ -125,20 +132,10 @@ public class CustomTemplateRepoImpl implements CustomTemplateRepo {
         return true;
     }
 
-    /**
-     * Returns all the active archetypes.
-     * @return
-     */
-    @Override
-    @Cacheable(ARCHETTYPES)
-    public HashMap<String, Long> getAppArchetypes() {
-        return fetchArchetypes();
-    }
 
-    @Override
     @CachePut(ARCHETTYPES)
-    public HashMap<String, Long> fetchArchetypes() {
-        HashMap<String, Long> resultMap = new HashMap<>();
+    public Map<Long, String> fetchArchetypes() {
+        HashMap<Long, String> resultMap = new HashMap<>();
         logger.debug("Loading the archetypes....");
         // Assuming your generated JOOQ table class is called Ehr.ARACHETYPES
         // and it's in the `ehr` schema
@@ -148,10 +145,46 @@ public class CustomTemplateRepoImpl implements CustomTemplateRepo {
                 .fetch();
 
         records.forEach(record -> resultMap.put(
-                record.get(archetypeIdF),
-                record.get(idF)
+                record.get(idF),
+                record.get(archetypeIdF)
         ));
 
+        logger.debug("---- Archetypes in system -----");
+        logger.debug(resultMap.toString());
+        // loading test data in dev
+        if (resultMap.isEmpty() && Arrays.asList(environment.getActiveProfiles()).contains("dev")) {
+            resultMap.put(4L, "Body mass index");
+            resultMap.put(3L, "weight");
+        }
+
+        logger.debug("Archetypes returned.");
+        logger.debug(resultMap.toString());
+
         return resultMap;
+    }
+
+    @CachePut(ARCHETTYPES_MAPPINGS)
+    public Map<String, Long> fetchArchetypesMapping() {
+        logger.info("fetch arch mapp...");
+        Map<String, Long> flipped = new HashMap<>();
+        Map<Long, String> resultMap = getArchetypes();
+        for (Map.Entry<Long, String> e : resultMap.entrySet()) {
+            flipped.putIfAbsent(e.getValue(), e.getKey());   // or use put() to overwrite
+        }
+
+        return flipped;
+    }
+
+    @Cacheable(ARCHETTYPES)
+    public Map<Long, String> getArchetypes() {
+        logger.debug("getting arche...");
+        return fetchArchetypes();
+    }
+
+    // Used by Composition Repository to identify the identifier of archetypes from archetypeID string.
+    @Cacheable(ARCHETTYPES_MAPPINGS)
+    public Map<String, Long> getArchetypesMapping() {
+        logger.debug("getting arch mapping....");
+        return fetchArchetypesMapping();
     }
 }

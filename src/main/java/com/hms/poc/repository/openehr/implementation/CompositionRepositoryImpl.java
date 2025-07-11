@@ -484,7 +484,7 @@ public class CompositionRepositoryImpl implements CompositionRepository {
                                              String hmsNotes/*,
                                              OffsetDateTime time*/) {
         // Get the identifier for the archetypes and populate
-        Long archetypeIdentifier = templateRepository.getAppArchetypes().get(archetypeId);
+        Long archetypeIdentifier = templateRepository.getArchetypesMapping().get(archetypeId);
 
         if (archetypeIdentifier == null) {
             DebugUtil.printCacheContents(CacheConstants.ARCHETTYPES);

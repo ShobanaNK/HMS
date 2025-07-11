@@ -124,7 +124,7 @@ create table ehr.template_store
 (
     id            serial PRIMARY KEY,
     template_id   VARCHAR(60) not null,
-    content       text,
+    archetype_id  TEXT NOT NULL,
     created_on TIMESTAMPTZ not null,
     created_by VARCHAR(20) NOT NULL,
     deleted_on TIMESTAMPTZ,

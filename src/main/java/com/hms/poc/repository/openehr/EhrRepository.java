@@ -6,7 +6,7 @@ import org.springframework.data.repository.CrudRepository;
 
 import java.util.List;
 
-public interface EhrRepository extends CrudRepository<PatientEhr, Long> {
+public interface EhrRepository extends CrudRepository<PatientEhr, Long>, ObservationRepository {
     @Query("select * from ehr.patient_ehr where patient_id = :patientId")
     List<PatientEhr> listEhrByPatientId(Long patientId);
 }
