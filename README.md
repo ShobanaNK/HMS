@@ -1,6 +1,34 @@
 # HMS
 
-POC using Spring Boot, postgres.
+POC for building a patient Maagement System using Spring Boot, postgres.
+
+The POC covers following technical aspects
+- Spring Boot
+- Liquibase
+- Swagger
+- Docker
+- Spring Security.
+- Unit and Integration tests with JUnit 5
+- Gradle build tool
+- Java 23
+- Postgres database
+- Spring Data JPA & JDBC
+- Lombok for reducing boilerplate code
+- MapStruct for object mapping
+- JOOQ for database interaction
+- Jte for templating
+- HTMX for dynamic HTML updates
+- JavaDoc for documentation
+- Spring Boot Actuator for monitoring
+- Spring AI for AI Agent
+- Error handling with Spring Boot
+
+Also from feature perspective, the POC covers
+- Patient Management - Create, Update, Delete, Search, List Patients
+- EHR handling using OpenEHR standards using OpenEHR Java SDK and archie
+- Spring AI based AI Agent for intuitive search and management of health records using Tool Calling feature. (under com.hms.poc.ai)
+
+# Development Setup
 
 swagger - http://localhost:8080/swagger-ui/index.html 
 
