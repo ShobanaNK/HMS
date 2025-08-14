@@ -61,3 +61,7 @@ docker run --rm `
        rollbackCount 2
     ```
     Rollbacks last 2 executed changesets.
+
+# Spring boot database initialisation and migration
+
+Ref - https://docs.spring.io/spring-boot/docs/2.0.0.M5/reference/html/howto-database-initialization.html 
